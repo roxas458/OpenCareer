@@ -122,7 +122,8 @@ static func transfer_offer(profile: Dictionary, target_club_id: String) -> Dicti
 	var overall := clampi(int(player.get("overall_rating",1)),1,99)
 	var reputation := maxi(1,int(target.get("reputation",1)))
 	var wage_factor := clampf(0.85 + float(overall - reputation) * 0.01,0.65,1.35)
-	var offered_wage := maxi(100,roundi(float(target.get("weekly_wage",100)) * wage_factor))
+	var minimum_wage := maxi(100,overall * 8)
+	var offered_wage := maxi(minimum_wage,roundi(float(target.get("weekly_wage",100)) * wage_factor))
 	var role := "Prospect"
 	if overall >= reputation - 10:
 		role = "Rotation"
