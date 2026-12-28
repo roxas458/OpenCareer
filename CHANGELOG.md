@@ -14,6 +14,7 @@
 - Expanded regression tests for position-weight totals, growth boundaries, backup recovery, invalid saves, transfer wage checks, and season rollover.
 - Safer save replacement using a temporary file and rollback backup, including recovery when a process stops between file renames.
 - Strict profile validation for player attributes, age, club identity, season state, and contract consistency.
+- Migration regression coverage for both schema v1 and v2 saves.
 - Training buttons display the actual age-adjusted attribute gain.
 - Contract renewal now accepts editable years and wage; transfer actions require explicit confirmation.
 - GitHub Actions changed to manual dispatch only; push and pull-request triggers removed.
