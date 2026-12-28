@@ -39,12 +39,17 @@ OpenCareer is in early pre-alpha. Roadmap items are plans unless marked complete
 - [ ] Expanded league schedule, standings, and season awards.
 
 ## 0.4.0 — Playable Football Match Prototype
-- [ ] Third-person footballer controller.
-- [ ] Ball movement and collision model.
-- [ ] Passing, shooting, and first-touch mechanics.
-- [ ] Basic goalkeeper and opponent behavior.
-- [ ] Small-sided playable match prototype.
-- [ ] Match clock, score, fouls, and basic rules.
+- [x] Procedural 3D training pitch and goal geometry.
+- [x] Third-person footballer controller with acceleration, sprinting, and collision.
+- [x] Physics-driven football with kick impulses and collision.
+- [x] Shooting, passing, and directional first-touch controls.
+- [x] Basic opponent outfield AI.
+- [x] Two goalkeepers with lateral positioning and incoming-ball clearances.
+- [x] Goal detection, score tracking, match timer, full-time state, and restart.
+- [x] Match HUD and career-dashboard entry point.
+- [ ] Full small-sided team match with multiple outfield players per side.
+- [ ] Fouls, throw-ins, corners, free kicks, and referee logic.
+- [ ] Runtime validation and gameplay balancing.
 
 ## 0.5.0 — Match AI & Career Integration
 - [ ] Teammate and opponent positioning.
