@@ -43,30 +43,57 @@ static func create_profile(player_name: String, position: String, nationality: S
 static func save_profile(profile: Dictionary) -> Dictionary:
 	if profile.is_empty() or not profile.has("profile_id"):
 		return {"ok":false,"error":"Invalid career profile."}
+	var profile_id := str(profile.get("profile_id",""))
+	if profile_id.is_empty() or profile_id.contains("/") or profile_id.contains("\\") or profile_id.contains(".."):
+		return {"ok":false,"error":"Invalid career profile identifier."}
 	var dir_error := DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SAVE_DIRECTORY))
 	if dir_error != OK and dir_error != ERR_ALREADY_EXISTS:
 		return {"ok":false,"error":"Could not create the profile directory."}
-	profile["schema_version"] = PROFILE_SCHEMA_VERSION
-	var path := "%s/%s.json" % [SAVE_DIRECTORY,str(profile["profile_id"])]
+
+	var path := "%s/%s.json" % [SAVE_DIRECTORY,profile_id]
 	var temp_path := path + ".tmp"
+	var backup_path := path + ".bak"
+	var absolute_temp := ProjectSettings.globalize_path(temp_path)
+	var absolute_path := ProjectSettings.globalize_path(path)
+	var absolute_backup := ProjectSettings.globalize_path(backup_path)
+	if FileAccess.file_exists(temp_path):
+		DirAccess.remove_absolute(absolute_temp)
+
+	var save_data := profile.duplicate(true)
+	save_data["schema_version"] = PROFILE_SCHEMA_VERSION
 	var file := FileAccess.open(temp_path,FileAccess.WRITE)
 	if file == null:
 		return {"ok":false,"error":"Could not open temporary career save."}
-	file.store_string(JSON.stringify(profile,"\t"))
+	file.store_string(JSON.stringify(save_data,"\t"))
 	file.flush()
+	var write_error := file.get_error()
 	file.close()
-	var absolute_temp := ProjectSettings.globalize_path(temp_path)
-	var absolute_path := ProjectSettings.globalize_path(path)
-	if FileAccess.file_exists(path):
-		var remove_error := DirAccess.remove_absolute(absolute_path)
-		if remove_error != OK:
-			DirAccess.remove_absolute(absolute_temp)
-			return {"ok":false,"error":"Could not replace previous career save."}
-	var rename_error := DirAccess.rename_absolute(absolute_temp,absolute_path)
-	if rename_error != OK:
-		return {"ok":false,"error":"Could not finalize career save."}
-	return {"ok":true,"path":path}
+	if write_error != OK:
+		DirAccess.remove_absolute(absolute_temp)
+		return {"ok":false,"error":"Could not write the complete career save."}
 
+	var had_previous_save := FileAccess.file_exists(path)
+	if had_previous_save:
+		if FileAccess.file_exists(backup_path):
+			var stale_backup_error := DirAccess.remove_absolute(absolute_backup)
+			if stale_backup_error != OK:
+				DirAccess.remove_absolute(absolute_temp)
+				return {"ok":false,"error":"Could not clear the previous save backup."}
+		var backup_error := DirAccess.rename_absolute(absolute_path,absolute_backup)
+		if backup_error != OK:
+			DirAccess.remove_absolute(absolute_temp)
+			return {"ok":false,"error":"Could not protect the previous career save."}
+
+	var commit_error := DirAccess.rename_absolute(absolute_temp,absolute_path)
+	if commit_error != OK:
+		if had_previous_save:
+			DirAccess.rename_absolute(absolute_backup,absolute_path)
+		DirAccess.remove_absolute(absolute_temp)
+		return {"ok":false,"error":"Could not finalize the career save; the previous save was restored when possible."}
+
+	if had_previous_save and FileAccess.file_exists(backup_path):
+		DirAccess.remove_absolute(absolute_backup)
+	return {"ok":true,"path":path}
 
 static func list_profiles() -> Array[Dictionary]:
 	var profiles: Array[Dictionary] = []
