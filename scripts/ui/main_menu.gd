@@ -248,16 +248,6 @@ func _train_attribute(attribute: String) -> void:
 	_show_dashboard()
 
 
-func _advance_season() -> void:
-	var result := CareerService.advance_season(_active_profile)
-	if not result.get("ok", false):
-		_show_dashboard()
-		_content.add_child(_label(str(result.get("error", "Could not advance season.")), 12, Color("#ffb3a7")))
-		return
-	_active_profile = result["profile"]
-	_show_dashboard()
-
-
 func _save_current_profile() -> void:
 	var result := ProfileStore.save_profile(_active_profile)
 	_show_dashboard()
