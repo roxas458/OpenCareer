@@ -66,55 +66,6 @@ func _build_interface() -> void:
 
 func _show_home() -> void:
 	_clear_content()
-	var intro := VBoxContainer.new()
-	intro.add_theme_constant_override("separation",8)
-	_content.add_child(intro)
-	intro.add_child(_label("YOUR JOURNEY STARTS HERE",12,ACCENT))
-	intro.add_child(_label("Build your football legacy.",34,TEXT))
-	var subtitle := _label("Create a player. Earn your place. Make every season count.",16,MUTED)
-	intro.add_child(subtitle)
-
-	var feature_card := _make_card()
-	_content.add_child(feature_card)
-	var feature_body := VBoxContainer.new()
-	feature_body.add_theme_constant_override("separation",10)
-	feature_card.add_child(feature_body)
-	feature_body.add_child(_label("THE ROAD TO THE TOP",12,ACCENT))
-	feature_body.add_child(_label("Every great career begins with one opportunity.",23,TEXT))
-	feature_body.add_child(_label(
-		"Shape your player, develop your strengths, negotiate contracts and find the club where you belong. "
-		+ "A cooperative career for 2–4 players is planned for a future update.",
-		14,MUTED
-	))
-	var actions := HBoxContainer.new()
-	actions.add_theme_constant_override("separation",12)
-	feature_body.add_child(actions)
-	_add_button_to(actions,"START NEW CAREER",_show_career_form,true)
-	_add_button_to(actions,"CONTINUE CAREER",_show_profiles)
-
-	var info_grid := GridContainer.new()
-	info_grid.columns = 1 if get_viewport_rect().size.x < 820 else 3
-	info_grid.add_theme_constant_override("h_separation",12)
-	info_grid.add_theme_constant_override("v_separation",12)
-	_content.add_child(info_grid)
-	for item in [
-		["01","CREATE","Build your player and choose a position."],
-		["02","DEVELOP","Train attributes and manage your condition."],
-		["03","PROGRESS","Move through seasons, contracts and clubs."]
-	]:
-		var card := _make_card()
-		info_grid.add_child(card)
-		var body := VBoxContainer.new()
-		body.add_theme_constant_override("separation",7)
-		card.add_child(body)
-		body.add_child(_label(item[0],12,ACCENT))
-		body.add_child(_label(item[1],15,TEXT))
-		body.add_child(_label(item[2],12,MUTED))
-	var footer := _label("OPEN SOURCE  •  BUILT WITH GODOT  •  YOUR CAREER, YOUR CLUB, YOUR LEGACY",10,MUTED)
-	_content.add_child(footer)
-
-func _show_home() -> void:
-	_clear_content()
 	_content.add_child(_label("MAIN MENU", 13, ACCENT))
 	_content.add_child(_label("Start your story", 27, TEXT))
 	_content.add_child(_label("Create a player or continue a saved career.", 14, MUTED))
@@ -376,6 +327,7 @@ func _show_dashboard() -> void:
 	var action_row := HBoxContainer.new()
 	action_row.add_theme_constant_override("separation",10)
 	_content.add_child(action_row)
+	_add_button_to(action_row,"PLAY MATCH",_start_match,true)
 	_add_button_to(action_row,"CAREER MANAGEMENT",_show_career_management,true)
 	_add_button_to(action_row,"ADVANCE WEEK",_advance_week)
 	_add_button_to(action_row,"SAVE CAREER",_save_current_profile)
@@ -402,6 +354,10 @@ func _save_current_profile() -> void:
 	_show_dashboard()
 	var message := "Career saved successfully." if result.get("ok", false) else str(result.get("error", "Save failed."))
 	_content.add_child(_label(message, 12, ACCENT if result.get("ok", false) else Color("#ffb3a7")))
+
+
+func _start_match() -> void:
+	get_tree().change_scene_to_file("res://scenes/match.tscn")
 
 
 func _show_career_management() -> void:
