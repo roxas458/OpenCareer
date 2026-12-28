@@ -3,6 +3,7 @@ extends RefCounted
 
 const MAX_MORALE := 100
 const MAX_FITNESS := 100
+const MatchSimulator = preload("res://scripts/app/match_simulator.gd")
 
 
 static func train(profile: Dictionary, attribute: String) -> Dictionary:
@@ -37,6 +38,12 @@ static func advance_week(profile: Dictionary) -> Dictionary:
 	var updated := profile.duplicate(true)
 	var player: Dictionary = updated.get("player",{})
 	var career: Dictionary = updated.get("career",{})
+	var match_result := MatchSimulator.simulate_week(updated)
+	if not match_result.get("ok",false):
+		return match_result
+	updated = match_result["profile"]
+	player = updated.get("player",{})
+	career = updated.get("career",{})
 	var plan_id := str(career.get("training_plan","balanced"))
 	var plan := CareerRules.plan(plan_id)
 	var attributes: Dictionary = player.get("attributes",{}).duplicate(true)
