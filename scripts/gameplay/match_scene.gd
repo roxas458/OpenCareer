@@ -66,6 +66,7 @@ func _setup_input() -> void:
 	_add_key_action("sprint",KEY_SHIFT)
 	_add_key_action("shoot",KEY_SPACE)
 	_add_key_action("pass",KEY_E)
+	_add_key_action("first_touch",KEY_Q)
 	_add_key_action("restart_match",KEY_R)
 
 
@@ -197,7 +198,7 @@ func _build_hud() -> void:
 	row.add_child(_hud_clock)
 
 	var controls := Label.new()
-	controls.text = "WASD  MOVE     SHIFT  SPRINT     SPACE  SHOOT     E  PASS"
+	controls.text = "WASD MOVE   SHIFT SPRINT   SPACE SHOOT   E PASS   Q FIRST TOUCH"
 	controls.position = Vector2(24.0,104.0)
 	controls.add_theme_font_size_override("font_size",13)
 	controls.add_theme_color_override("font_color",Color("#f4f7f4"))
