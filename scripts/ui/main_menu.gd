@@ -41,7 +41,7 @@ func _build_interface() -> void:
 	root.add_child(header)
 	var brand := _label("OPENCAREER",20,TEXT)
 	header.add_child(brand)
-	var version := _label("PLAYER CAREER SIMULATOR  •  PRE-ALPHA 0.2.0",11,MUTED)
+	var version := _label("PLAYER CAREER SIMULATOR  •  PRE-ALPHA 0.3.0",11,MUTED)
 	version.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	version.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	header.add_child(version)
@@ -93,7 +93,7 @@ func _show_home() -> void:
 	_add_button_to(actions,"CONTINUE CAREER",_show_profiles)
 
 	var info_grid := GridContainer.new()
-	info_grid.columns = 3
+	info_grid.columns = 1 if get_viewport_rect().size.x < 820 else 3
 	info_grid.add_theme_constant_override("h_separation",12)
 	info_grid.add_theme_constant_override("v_separation",12)
 	_content.add_child(info_grid)
@@ -255,7 +255,7 @@ func _show_dashboard() -> void:
 	hero_row.add_child(rating_column)
 
 	var metrics := GridContainer.new()
-	metrics.columns = 4
+	metrics.columns = 2 if get_viewport_rect().size.x < 1050 else 4
 	metrics.add_theme_constant_override("h_separation",12)
 	metrics.add_theme_constant_override("v_separation",12)
 	_content.add_child(metrics)
@@ -312,7 +312,7 @@ func _show_dashboard() -> void:
 	section_header.add_child(_label("TRAIN TO IMPROVE  •  MAX 99",10,MUTED))
 
 	var attributes_grid := GridContainer.new()
-	attributes_grid.columns = 2
+	attributes_grid.columns = 1 if get_viewport_rect().size.x < 760 else 2
 	attributes_grid.add_theme_constant_override("h_separation",12)
 	attributes_grid.add_theme_constant_override("v_separation",10)
 	_content.add_child(attributes_grid)
@@ -341,7 +341,7 @@ func _show_dashboard() -> void:
 			_add_button_to(body,"TRAIN  +%d" % gain,_train_attribute.bind(attribute),false,34)
 
 	var lower_grid := GridContainer.new()
-	lower_grid.columns = 2
+	lower_grid.columns = 1 if get_viewport_rect().size.x < 760 else 2
 	lower_grid.add_theme_constant_override("h_separation",12)
 	lower_grid.add_theme_constant_override("v_separation",12)
 	_content.add_child(lower_grid)
