@@ -1,6 +1,9 @@
 class_name CareerService
 extends RefCounted
 
+const MAX_MORALE := 100
+const MAX_FITNESS := 100
+
 
 static func train(profile: Dictionary, attribute: String) -> Dictionary:
 	var updated := profile.duplicate(true)
@@ -8,35 +11,144 @@ static func train(profile: Dictionary, attribute: String) -> Dictionary:
 	var career: Dictionary = updated.get("career",{})
 	if int(career.get("training_points",0)) <= 0:
 		return {"ok":false,"error":"No training points remaining this season."}
-	var result := CareerRules.train_attribute(player.get("attributes",{}),attribute)
+	var result := CareerRules.train_attribute(player.get("attributes",{}),attribute,int(player.get("age",18)))
 	if not result.get("ok",false):
 		return result
 	player["attributes"] = result["attributes"]
 	player["overall_rating"] = CareerRules.calculate_overall(str(player.get("position","CM")),player["attributes"])
 	career["training_points"] = int(career["training_points"]) - 1
+	career["last_training"] = attribute
 	updated["player"] = player
 	updated["career"] = career
-	var saved := ProfileStore.save_profile(updated)
-	if not saved.get("ok",false):
-		return saved
-	return {"ok":true,"profile":updated}
+	return _save_result(updated)
 
 
-static func advance_season(profile: Dictionary) -> Dictionary:
+static func set_training_plan(profile: Dictionary, plan_id: String) -> Dictionary:
+	if not CareerRules.TRAINING_PLANS.has(plan_id):
+		return {"ok":false,"error":"Unknown training plan."}
+	var updated := profile.duplicate(true)
+	var career: Dictionary = updated.get("career",{})
+	career["training_plan"] = plan_id
+	updated["career"] = career
+	return _save_result(updated)
+
+
+static func advance_week(profile: Dictionary) -> Dictionary:
 	var updated := profile.duplicate(true)
 	var player: Dictionary = updated.get("player",{})
 	var career: Dictionary = updated.get("career",{})
-	var contract: Dictionary = career.get("contract",{})
-	player["age"] = int(player.get("age",18)) + 1
-	career["season"] = int(career.get("season",1)) + 1
-	career["training_points"] = 3
-	contract["years_remaining"] = maxi(0,int(contract.get("years_remaining",0)) - 1)
-	if int(contract["years_remaining"]) == 0:
-		contract["status"] = "Expired"
-	career["contract"] = contract
+	var plan_id := str(career.get("training_plan","balanced"))
+	var plan := CareerRules.plan(plan_id)
+	var attributes: Dictionary = player.get("attributes",{}).duplicate(true)
+	var focus: Array = plan.get("focus",[])
+	var growth := CareerRules.growth_factor(int(player.get("age",18)))
+	if not focus.is_empty():
+		var target := str(focus[int(career.get("week",1)) % focus.size()])
+		var current := int(attributes.get(target,1))
+		if current < 99:
+			var gain := 1 if growth >= 0.85 else 0
+			attributes[target] = mini(current + gain,99)
+	player["attributes"] = attributes
+	player["overall_rating"] = CareerRules.calculate_overall(str(player.get("position","CM")),attributes)
+
+	var fitness := clampi(int(player.get("fitness",90)) - int(plan.get("fitness_cost",5)),0,MAX_FITNESS)
+	if str(player.get("injury","")) != "":
+		fitness = mini(fitness + 8,MAX_FITNESS)
+		player["injury_weeks"] = maxi(0,int(player.get("injury_weeks",0))-1)
+		if int(player["injury_weeks"]) == 0:
+			player["injury"] = ""
+	else:
+		fitness = mini(fitness + 4,MAX_FITNESS)
+	player["fitness"] = fitness
+
+	var morale := clampi(int(player.get("morale",65)) + int(plan.get("morale_change",0)),0,MAX_MORALE)
+	player["morale"] = morale
+	var form := clampi(int(player.get("form",50)) + (2 if fitness >= 80 else -1),0,100)
+	player["form"] = form
+
+	var week := int(career.get("week",1)) + 1
+	var season := int(career.get("season",1))
+	if week > 38:
+		week = 1
+		season += 1
+		career["training_points"] = 3
+		_advance_contract(career)
+		player["age"] = int(player.get("age",18)) + 1
+	career["week"] = week
+	career["season"] = season
+	career["last_weekly_update_unix"] = int(Time.get_unix_time_from_system())
 	updated["player"] = player
 	updated["career"] = career
-	var saved := ProfileStore.save_profile(updated)
+	return _save_result(updated)
+
+
+static func renew_contract(profile: Dictionary, years: int, weekly_wage: int) -> Dictionary:
+	if years < 1 or years > 5 or weekly_wage < 1:
+		return {"ok":false,"error":"Contract terms are outside the allowed range."}
+	var updated := profile.duplicate(true)
+	var player: Dictionary = updated.get("player",{})
+	var career: Dictionary = updated.get("career",{})
+	var contract: Dictionary = career.get("contract",{}).duplicate(true)
+	var current_wage := int(contract.get("weekly_wage",0))
+	var minimum_wage := maxi(100, int(player.get("overall_rating",1)) * 8)
+	if weekly_wage < minimum_wage:
+		return {"ok":false,"error":"The proposed weekly wage is below the player's minimum expectation (%d)." % minimum_wage}
+	if weekly_wage < current_wage and int(player.get("morale",50)) < 60:
+		return {"ok":false,"error":"The player is unhappy and will not accept a wage reduction."}
+	contract["years_remaining"] = years
+	contract["weekly_wage"] = weekly_wage
+	contract["status"] = "Active"
+	contract["last_renewal_unix"] = int(Time.get_unix_time_from_system())
+	career["contract"] = contract
+	updated["career"] = career
+	return _save_result(updated)
+
+
+static func accept_transfer(profile: Dictionary, target_club_id: String) -> Dictionary:
+	var target := ClubCatalog.get_by_id(target_club_id)
+	if target.is_empty():
+		return {"ok":false,"error":"Unknown destination club."}
+	var current_club_id := str(profile.get("player",{}).get("club_id",""))
+	if current_club_id == target_club_id:
+		return {"ok":false,"error":"The player already belongs to this club."}
+	var player: Dictionary = profile.get("player",{}).duplicate(true)
+	var career: Dictionary = profile.get("career",{}).duplicate(true)
+	var contract: Dictionary = career.get("contract",{}).duplicate(true)
+	var current_overall := int(player.get("overall_rating",1))
+	var role := "Rotation"
+	if current_overall >= int(target.get("reputation",0)) + 5:
+		role = "First Team"
+	if current_overall >= int(target.get("reputation",0)) + 15:
+		role = "Key Player"
+	player["club_id"] = target_club_id
+	player["club_name"] = target["name"]
+	player["morale"] = clampi(int(player.get("morale",60))+8,0,100)
+	contract["club_id"] = target_club_id
+	contract["club_name"] = target["name"]
+	contract["years_remaining"] = 3
+	contract["weekly_wage"] = maxi(int(contract.get("weekly_wage",0)),int(target["weekly_wage"]))
+	contract["status"] = "Active"
+	career["contract"] = contract
+	career["squad_role"] = role
+	career["transfer_history"] = career.get("transfer_history",[])
+	career["transfer_history"].append({"club_id":target_club_id,"club_name":target["name"],"season":int(career.get("season",1)),"week":int(career.get("week",1))})
+	var updated := profile.duplicate(true)
+	updated["player"] = player
+	updated["career"] = career
+	return _save_result(updated)
+
+
+static func _advance_contract(career: Dictionary) -> void:
+	var contract: Dictionary = career.get("contract",{}).duplicate(true)
+	if str(contract.get("status","")) == "Active":
+		contract["years_remaining"] = maxi(0,int(contract.get("years_remaining",0))-1)
+		if int(contract["years_remaining"]) == 0:
+			contract["status"] = "Expired"
+	career["contract"] = contract
+
+
+static func _save_result(profile: Dictionary) -> Dictionary:
+	var saved := ProfileStore.save_profile(profile)
 	if not saved.get("ok",false):
 		return saved
-	return {"ok":true,"profile":updated}
+	return {"ok":true,"profile":profile}

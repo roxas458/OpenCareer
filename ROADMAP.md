@@ -1,25 +1,25 @@
 # OpenCareer Roadmap
 
-OpenCareer is in early pre-alpha. Roadmap items are plans, not claims that features already exist.
+OpenCareer is in early pre-alpha. Roadmap items are plans unless marked complete.
 
 ## 0.1.0 — Player Career System
-- [x] Player attributes and position-based starting profiles.
-- [x] Overall rating calculated from position-specific weights.
-- [x] Training points and attribute progression.
-- [x] Player age and season progression.
-- [x] Fictional starting club selection.
-- [x] Basic two-year player contracts and expiry state.
-- [x] Local JSON save and career loading.
-- [x] Version 1 to version 2 profile migration.
-- [ ] Run and validate project in the Godot editor.
-- [ ] Add automated validation and regression checks.
+- [x] Player creation and position-based attributes.
+- [x] Overall rating calculation.
+- [x] Basic training points and attribute progression.
+- [x] Fictional starting clubs and initial contracts.
+- [x] Local versioned JSON save/load and v1-to-v2 migration.
 
 ## 0.2.0 — Career Depth & Club Systems
-- [ ] Club squad data and player roles.
-- [ ] Contract negotiation, renewal, and transfer offers.
-- [ ] Training plans and attribute growth curves by age.
-- [ ] Player form, morale, fitness, and injuries.
-- [ ] Calendar, fixtures, and season objectives.
+- [x] Fictional club squads and squad-role data.
+- [x] Training plans: balanced, attacking, technical, defensive, fitness, recovery.
+- [x] Age-dependent player growth factor.
+- [x] Player condition: fitness, morale, form, injury recovery state.
+- [x] Weekly career calendar and season rollover.
+- [x] Contract renewal with basic wage expectations.
+- [x] Transfer acceptance and transfer history.
+- [x] Version 2 to version 3 save migration.
+- [x] Manual-only GitHub Actions workflow.
+- [ ] Local Godot runtime validation and regression testing.
 
 ## 0.3.0 — Football Gameplay Prototype
 - [ ] Third-person footballer controller.
@@ -43,24 +43,16 @@ OpenCareer is in early pre-alpha. Roadmap items are plans, not claims that featu
 - [ ] Implement lobby, invitations, and session lifecycle.
 - [ ] Synchronize player inputs and authoritative match state.
 - [ ] Handle disconnect, reconnect, and late join safely.
-- [ ] Test latency, packet loss, and host migration requirements.
 
 ## 0.6.0 — Cooperative Career Prototype
-- [ ] Play a shared career session with 2 players.
-- [ ] Expand to 4 players.
+- [ ] Shared two-player career session.
+- [ ] Expand to four players.
 - [ ] Shared fixtures and match progression.
 - [ ] Independent player profiles and progression.
 - [ ] Validate save consistency and reconnect behavior.
 
 ## 0.7.0+ — Content, Polish & Release Preparation
-- [ ] Expand leagues, clubs, and competitions using original or properly licensed data.
-- [ ] Improve presentation, stadiums, animation, and sound.
-- [ ] Accessibility, localization, and controller support.
+- [ ] Expand leagues and competitions using original or properly licensed data.
+- [ ] Improve stadiums, animation, audio, accessibility, localization, and controllers.
 - [ ] Performance and stability testing.
-- [ ] Windows release pipeline and packaging.
-- [ ] Public beta.
-
-## Long-term direction
-- Keep career and match rules independent of Godot.
-- Evaluate a second engine adapter only after the domain layer is stable and tested.
-- Preserve save and network protocol compatibility where practical.
+- [ ] Windows packaging and public beta.

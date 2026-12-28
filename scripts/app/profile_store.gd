@@ -2,7 +2,7 @@ class_name ProfileStore
 extends RefCounted
 
 const SAVE_DIRECTORY := "user://profiles"
-const PROFILE_SCHEMA_VERSION := 2
+const PROFILE_SCHEMA_VERSION := 3
 
 
 static func create_profile(player_name: String, position: String, nationality: String, club_id: String) -> Dictionary:
@@ -24,10 +24,12 @@ static func create_profile(player_name: String, position: String, nationality: S
 			"age":18,"attributes":attributes,
 			"overall_rating":CareerRules.calculate_overall(position,attributes),
 			"club_id":club_id,"club_name":club["name"],
+			"fitness":90,"morale":65,"form":50,"injury":"","injury_weeks":0,
 			"created_at_unix":int(Time.get_unix_time_from_system())
 		},
 		"career":{
-			"season":1,"appearances":0,"goals":0,"assists":0,"training_points":3,
+			"season":1,"week":1,"appearances":0,"goals":0,"assists":0,"training_points":3,
+			"training_plan":"balanced","squad_role":"Prospect",
 			"contract":{"club_id":club_id,"club_name":club["name"],"years_remaining":2,
 				"weekly_wage":int(club["weekly_wage"]),"status":"Active"}
 		}
@@ -44,6 +46,7 @@ static func save_profile(profile: Dictionary) -> Dictionary:
 	var dir_error := DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SAVE_DIRECTORY))
 	if dir_error != OK and dir_error != ERR_ALREADY_EXISTS:
 		return {"ok":false,"error":"Could not create the profile directory."}
+	profile["schema_version"] = PROFILE_SCHEMA_VERSION
 	var path := "%s/%s.json" % [SAVE_DIRECTORY,str(profile["profile_id"])]
 	var temp_path := path + ".tmp"
 	var file := FileAccess.open(temp_path,FileAccess.WRITE)
@@ -76,7 +79,7 @@ static func list_profiles() -> Array[Dictionary]:
 		if not directory.current_is_dir() and file_name.ends_with(".json"):
 			var profile := _read_profile(SAVE_DIRECTORY + "/" + file_name)
 			if not profile.is_empty():
-				profiles.append(profile)
+				profiles.append(_migrate_profile(profile))
 		file_name = directory.get_next()
 	directory.list_dir_end()
 	profiles.sort_custom(func(a: Dictionary,b: Dictionary) -> bool:
@@ -113,27 +116,41 @@ static func _migrate_profile(profile: Dictionary) -> Dictionary:
 	if version > PROFILE_SCHEMA_VERSION:
 		return {}
 	var migrated := profile.duplicate(true)
-	if version == 1:
-		var player: Dictionary = migrated.get("player",{})
+	var player: Dictionary = migrated.get("player",{}).duplicate(true)
+	var career: Dictionary = migrated.get("career",{}).duplicate(true)
+	if version < 2:
 		var position := str(player.get("position","CM"))
 		var attrs := CareerRules.starting_attributes(position)
 		player["attributes"] = attrs
 		player["overall_rating"] = CareerRules.calculate_overall(position,attrs)
-		var club := ClubCatalog.get_by_id("eastvale")
+		var fallback_club := ClubCatalog.get_by_id("eastvale")
 		var club_id := str(player.get("club_id",""))
 		var club_name := str(player.get("club",""))
 		if club_id.is_empty():
-			club_id = str(club["id"])
-			club_name = str(club["name"])
+			club_id = str(fallback_club["id"])
+			club_name = str(fallback_club["name"])
 		player["club_id"] = club_id
 		player["club_name"] = club_name
-		var career: Dictionary = migrated.get("career",{})
-		career["training_points"] = 3
+		career["training_points"] = int(career.get("training_points",3))
+		var club_for_contract := ClubCatalog.get_by_id(club_id)
+		if club_for_contract.is_empty():
+			club_for_contract = fallback_club
 		career["contract"] = {"club_id":club_id,"club_name":club_name,
-			"years_remaining":2,"weekly_wage":int(club["weekly_wage"]),"status":"Active"}
-		migrated["player"] = player
-		migrated["career"] = career
-		migrated["schema_version"] = 2
+			"years_remaining":2,"weekly_wage":int(club_for_contract["weekly_wage"]),"status":"Active"}
+		version = 2
+	if version < 3:
+		player["fitness"] = int(player.get("fitness",90))
+		player["morale"] = int(player.get("morale",65))
+		player["form"] = int(player.get("form",50))
+		player["injury"] = str(player.get("injury",""))
+		player["injury_weeks"] = int(player.get("injury_weeks",0))
+		career["week"] = int(career.get("week",1))
+		career["training_plan"] = str(career.get("training_plan","balanced"))
+		career["squad_role"] = str(career.get("squad_role","Prospect"))
+		version = 3
+	migrated["player"] = player
+	migrated["career"] = career
+	migrated["schema_version"] = version
 	return migrated
 
 

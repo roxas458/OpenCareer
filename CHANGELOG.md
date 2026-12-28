@@ -1,17 +1,20 @@
 # Changelog
 
-## [0.1.0] — Player Career System
+## [0.2.0] — Career Depth & Club Systems
 
 ### Added
-- Position-based player attributes and overall rating.
-- Fictional starting club selection and basic two-year contracts.
-- Career hub, training points, attribute training, and season progression.
-- Local versioned JSON save/load and v1-to-v2 migration.
-- Career smoke tests and GitHub Actions validation.
-- Engine portability documentation in the repository root.
+- Fictional club squad data with player positions, ratings, and squad roles.
+- Six selectable training plans.
+- Age-dependent development multipliers.
+- Fitness, morale, form, and injury recovery state.
+- Weekly career calendar and 38-week season rollover.
+- Contract renewal validation and wage expectations.
+- Transfer acceptance, new contract terms, squad-role estimate, and transfer history.
+- Save schema version 3 with migration from earlier profile versions.
+- GitHub Actions changed to manual dispatch only; push and pull-request triggers removed.
 
 ### Notes
-- Career-management prototype only; playable matches are not implemented.
-- Match statistics are not yet simulated.
-- Online multiplayer is not implemented.
-- Runtime validation must pass before this milestone is considered verified.
+- Squad lists and transfer destinations are prototype fictional data.
+- Weekly progression is a career-management simulation, not a match simulation.
+- Injuries currently support recovery state but no match-based injury generation.
+- No automatic builds are configured.

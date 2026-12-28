@@ -3,7 +3,14 @@ extends RefCounted
 
 const ATTRIBUTE_KEYS := ["pace", "shooting", "passing", "dribbling", "defending", "physical", "goalkeeping"]
 const MAX_ATTRIBUTE := 99
-
+const TRAINING_PLANS := {
+	"balanced":{"name":"Balanced","focus":["pace","shooting","passing","dribbling","defending","physical"],"fitness_cost":5,"morale_change":1},
+	"attacking":{"name":"Attacking","focus":["pace","shooting","dribbling"],"fitness_cost":9,"morale_change":1},
+	"technical":{"name":"Technical","focus":["passing","dribbling"],"fitness_cost":6,"morale_change":1},
+	"defensive":{"name":"Defensive","focus":["defending","physical"],"fitness_cost":7,"morale_change":1},
+	"fitness":{"name":"Fitness","focus":["pace","physical"],"fitness_cost":3,"morale_change":0},
+	"recovery":{"name":"Recovery","focus":[],"fitness_cost":-18,"morale_change":2}
+}
 const POSITION_WEIGHTS := {
 	"ST":{"pace":0.15,"shooting":0.30,"passing":0.10,"dribbling":0.20,"defending":0.05,"physical":0.15,"goalkeeping":0.05},
 	"LW":{"pace":0.22,"shooting":0.16,"passing":0.14,"dribbling":0.25,"defending":0.06,"physical":0.12,"goalkeeping":0.05},
@@ -43,12 +50,36 @@ static func calculate_overall(position: String, attributes: Dictionary) -> int:
 	return clampi(roundi(total), 1, MAX_ATTRIBUTE)
 
 
-static func train_attribute(attributes: Dictionary, attribute: String) -> Dictionary:
+static func train_attribute(attributes: Dictionary, attribute: String, age: int = 18) -> Dictionary:
 	if not ATTRIBUTE_KEYS.has(attribute):
 		return {"ok":false,"error":"Unknown attribute."}
 	var updated := attributes.duplicate(true)
 	var current := int(updated.get(attribute, 1))
 	if current >= MAX_ATTRIBUTE:
 		return {"ok":false,"error":"This attribute is already at its maximum."}
-	updated[attribute] = mini(current + 1, MAX_ATTRIBUTE)
-	return {"ok":true,"attributes":updated}
+	var age_factor := growth_factor(age)
+	var increase := 2 if age_factor >= 1.15 and current < 75 else 1
+	updated[attribute] = mini(current + increase, MAX_ATTRIBUTE)
+	return {"ok":true,"attributes":updated,"increase":mini(increase,MAX_ATTRIBUTE-current)}
+
+
+static func growth_factor(age: int) -> float:
+	if age <= 20:
+		return 1.25
+	if age <= 23:
+		return 1.10
+	if age <= 27:
+		return 1.0
+	if age <= 30:
+		return 0.85
+	if age <= 33:
+		return 0.65
+	return 0.45
+
+
+static func plan(plan_id: String) -> Dictionary:
+	return (TRAINING_PLANS.get(plan_id, TRAINING_PLANS["balanced"]) as Dictionary).duplicate(true)
+
+
+static func training_plan_ids() -> Array[String]:
+	return ["balanced","attacking","technical","defensive","fitness","recovery"]
