@@ -24,3 +24,10 @@
 - Weekly progression is a career-management simulation, not a match simulation.
 - Injuries are currently a basic training-fatigue prototype; match-based injury events are not implemented.
 - No automatic builds are configured.
+
+
+## Unreleased — Interface overhaul
+- Replaced the narrow split-screen landing layout with a full-width application shell.
+- Added a redesigned home screen with clear new-career and continue-career actions.
+- Rebuilt the player dashboard with a player identity hero, overall rating, condition metrics, attribute cards, contract summary, and season progress.
+- Improved spacing and scrolling by removing the cramped nested dashboard panel.

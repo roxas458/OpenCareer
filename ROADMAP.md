@@ -27,6 +27,7 @@ OpenCareer is in early pre-alpha. Roadmap items are plans unless marked complete
 - [x] Position-weight and growth-boundary regression checks.
 - [x] Manual-only GitHub Actions workflow.
 - [ ] User-run Godot runtime validation and regression testing.
+- [x] Initial full-width UI/UX overhaul for the home screen and player dashboard.
 
 ## 0.3.0 — Football Gameplay Prototype
 - [ ] Third-person footballer controller.
