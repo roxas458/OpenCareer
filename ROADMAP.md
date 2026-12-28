@@ -11,15 +11,16 @@ OpenCareer is in early pre-alpha. Roadmap items are plans unless marked complete
 
 ## 0.2.0 — Career Depth & Club Systems
 - [x] Fictional club squads and squad-role data.
-- [x] Training plans: balanced, attacking, technical, defensive, fitness, recovery.
-- [x] Age-dependent player growth factor.
-- [x] Player condition: fitness, morale, form, injury recovery state.
-- [x] Weekly career calendar and season rollover.
+- [x] Six training plans: balanced, attacking, technical, defensive, fitness, recovery.
+- [x] Age-dependent player growth curve.
+- [x] Player condition: fitness, morale, form, and injury recovery state.
+- [x] Basic low-fitness training injury risk and recovery timer.
+- [x] Weekly career calendar and 38-week season rollover.
 - [x] Contract renewal with basic wage expectations.
 - [x] Transfer acceptance and transfer history.
 - [x] Version 2 to version 3 save migration.
 - [x] Manual-only GitHub Actions workflow.
-- [ ] Local Godot runtime validation and regression testing.
+- [ ] User-run Godot runtime validation and regression testing.
 
 ## 0.3.0 — Football Gameplay Prototype
 - [ ] Third-person footballer controller.

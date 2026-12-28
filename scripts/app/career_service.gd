@@ -43,7 +43,8 @@ static func advance_week(profile: Dictionary) -> Dictionary:
 	var focus: Array = plan.get("focus",[])
 	var growth := CareerRules.growth_factor(int(player.get("age",18)))
 	if not focus.is_empty() and int(career.get("week",1)) % 4 == 0:
-		var target := str(focus[int(career.get("week",1)) / 4 % focus.size()])
+		var focus_index := int(floor(float(career.get("week",1)) / 4.0)) % focus.size()
+		var target := str(focus[focus_index])
 		var current := int(attributes.get(target,1))
 		if current < 99:
 			var gain := 1 if growth >= 0.85 else 0
@@ -59,6 +60,10 @@ static func advance_week(profile: Dictionary) -> Dictionary:
 			player["injury"] = ""
 	else:
 		fitness = mini(fitness + 4,MAX_FITNESS)
+		if fitness <= 25 and int(plan.get("fitness_cost",0)) >= 7:
+			player["injury"] = "Muscle strain"
+			player["injury_weeks"] = 2
+			player["morale"] = maxi(0, int(player.get("morale",65)) - 5)
 	player["fitness"] = fitness
 
 	var morale := clampi(int(player.get("morale",65)) + int(plan.get("morale_change",0)),0,MAX_MORALE)

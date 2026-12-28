@@ -79,7 +79,9 @@ static func list_profiles() -> Array[Dictionary]:
 		if not directory.current_is_dir() and file_name.ends_with(".json"):
 			var profile := _read_profile(SAVE_DIRECTORY + "/" + file_name)
 			if not profile.is_empty():
-				profiles.append(_migrate_profile(profile))
+				var migrated := _migrate_profile(profile)
+				if not migrated.is_empty():
+					profiles.append(migrated)
 		file_name = directory.get_next()
 	directory.list_dir_end()
 	profiles.sort_custom(func(a: Dictionary,b: Dictionary) -> bool:

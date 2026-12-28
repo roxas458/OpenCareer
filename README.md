@@ -4,13 +4,22 @@
 
 OpenCareer is an independent football project focused on the journey of an individual footballer: developing a player, earning a place in a team, progressing through a career, and eventually playing together with friends in a cooperative career.
 
-> Early pre-alpha: roadmap features are planned unless explicitly marked implemented.
+> Early pre-alpha. Roadmap features are plans unless explicitly marked implemented.
 
 ## Current development
 **Milestone:** 0.2.0 — Career Depth & Club Systems  
 **Engine:** Godot 4.x · **Language:** GDScript · **Initial target:** Windows x64
 
-The prototype includes player creation, position-based attributes, fictional clubs and squads, contracts, training plans, player condition, weekly progression, and versioned local JSON saves. Match gameplay and online multiplayer are not implemented yet.
+The career prototype includes:
+- Player creation and position-based attributes.
+- Fictional clubs with squad members, positions, ratings, and roles.
+- Six training plans and age-dependent development.
+- Fitness, morale, form, and basic injury recovery state.
+- A 38-week career calendar and season rollover.
+- Contract renewal and transfers between fictional clubs.
+- Versioned local JSON saves with migration from earlier profile schemas.
+
+Match gameplay and online multiplayer are not implemented yet.
 
 ## Engine portability
 Godot is the current engine, not a permanent architectural dependency. See [README-ENGINE-PORTABILITY.md](README-ENGINE-PORTABILITY.md) before adding major gameplay systems. Career rules and persistent data must remain independent from Godot scene APIs.
@@ -40,8 +49,8 @@ OpenCareer/
 └── LICENSE
 ~~~
 
-## Development policy
-GitHub Actions validation is manual-only and runs only when explicitly started from the Actions tab. No push or pull-request builds are configured.
+## Build policy
+GitHub Actions validation is manual-only. No automatic push or pull-request builds are configured. Do not trigger a workflow unless explicitly requested.
 
 ## License
 MIT. See [LICENSE](LICENSE).

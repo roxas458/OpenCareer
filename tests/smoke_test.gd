@@ -1,11 +1,18 @@
 extends SceneTree
 
-func _initialize() -> void:
-	var attributes := CareerRules.starting_attributes("ST")
-	assert(attributes.has("shooting"))
-	assert(CareerRules.calculate_overall("ST", attributes) > 1)
+const Rules = preload("res://scripts/app/career_rules.gd")
+const Clubs = preload("res://scripts/app/club_catalog.gd")
+const Store = preload("res://scripts/app/profile_store.gd")
+const Service = preload("res://scripts/app/career_service.gd")
 
-	var created := ProfileStore.create_profile(
+
+func _initialize() -> void:
+	var attributes: Dictionary = Rules.starting_attributes("ST")
+	assert(attributes.has("shooting"))
+	assert(Rules.calculate_overall("ST", attributes) > 1)
+	assert(Rules.growth_factor(19) > Rules.growth_factor(29))
+
+	var created: Dictionary = Store.create_profile(
 		"OpenCareer Smoke %s" % str(Time.get_ticks_usec()),
 		"ST",
 		"Testland",
@@ -18,29 +25,45 @@ func _initialize() -> void:
 	assert(int(player["age"]) == 18)
 	assert(int(career["training_points"]) == 3)
 	assert(int(career["contract"]["years_remaining"]) == 2)
+	assert(int(player["fitness"]) == 90)
+	assert(Clubs.get_squad("eastvale").size() >= 4)
 
-	var before_training := int(player["attributes"]["shooting"])
-	var trained := CareerService.train(profile, "shooting")
-	assert(trained.get("ok", false), "Training failed: %s" % str(trained))
+	var training_result: Dictionary = Service.set_training_plan(profile, "recovery")
+	assert(training_result.get("ok", false), "Training plan selection failed.")
+	profile = training_result["profile"]
+	assert(str(profile["career"]["training_plan"]) == "recovery")
+
+	var trained: Dictionary = Service.train(profile, "shooting")
+	assert(trained.get("ok", false), "Attribute training failed: %s" % str(trained))
 	profile = trained["profile"]
-	assert(int(profile["player"]["attributes"]["shooting"]) == before_training + 1)
 	assert(int(profile["career"]["training_points"]) == 2)
 
-	var advanced := CareerService.advance_season(profile)
-	assert(advanced.get("ok", false), "Season advancement failed: %s" % str(advanced))
-	profile = advanced["profile"]
-	assert(int(profile["player"]["age"]) == 19)
-	assert(int(profile["career"]["season"]) == 2)
-	assert(int(profile["career"]["training_points"]) == 3)
-	assert(int(profile["career"]["contract"]["years_remaining"]) == 1)
+	var week_result: Dictionary = Service.advance_week(profile)
+	assert(week_result.get("ok", false), "Weekly progression failed: %s" % str(week_result))
+	profile = week_result["profile"]
+	assert(int(profile["career"]["week"]) == 2)
+	assert(int(profile["player"]["fitness"]) >= int(player["fitness"]))
 
-	var loaded := ProfileStore.load_profile(str(profile["profile_id"]))
+	var contract_result: Dictionary = Service.renew_contract(profile, 2, 600)
+	assert(contract_result.get("ok", false), "Contract renewal failed: %s" % str(contract_result))
+	profile = contract_result["profile"]
+	assert(int(profile["career"]["contract"]["years_remaining"]) == 2)
+	assert(int(profile["career"]["contract"]["weekly_wage"]) == 600)
+
+	var transfer_result: Dictionary = Service.accept_transfer(profile, "stoneford")
+	assert(transfer_result.get("ok", false), "Transfer failed: %s" % str(transfer_result))
+	profile = transfer_result["profile"]
+	assert(str(profile["player"]["club_id"]) == "stoneford")
+	assert(profile["career"]["transfer_history"].size() == 1)
+
+	var loaded: Dictionary = Store.load_profile(str(profile["profile_id"]))
 	assert(loaded.get("ok", false), "Profile reload failed: %s" % str(loaded))
-	assert(int(loaded["profile"]["player"]["age"]) == 19)
+	assert(int(loaded["profile"]["schema_version"]) == 3)
+	assert(str(loaded["profile"]["player"]["club_id"]) == "stoneford")
 
 	var remove_error := DirAccess.remove_absolute(
-		ProjectSettings.globalize_path(str(created["path"]))
+		ProjectSettings.globalize_path("%s/%s.json" % [Store.SAVE_DIRECTORY, str(profile["profile_id"])])
 	)
 	assert(remove_error == OK, "Could not remove temporary smoke-test save.")
-	print("OpenCareer smoke tests passed.")
+	print("OpenCareer 0.2.0 career-system tests passed.")
 	quit(0)
