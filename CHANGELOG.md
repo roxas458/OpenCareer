@@ -11,7 +11,10 @@
 - Contract renewal validation and wage expectations.
 - Transfer acceptance, new contract terms, estimated squad role, and transfer history.
 - Save schema version 3 with migration from earlier profile versions.
-- Expanded smoke tests for career progression and club systems.
+- Expanded regression tests for progression, invalid actions, save migration, and season rollover.
+- Safer save replacement using a temporary file and rollback backup.
+- Training buttons display the actual age-adjusted attribute gain.
+- Contract renewal now accepts editable years and wage; transfer actions require explicit confirmation.
 - GitHub Actions changed to manual dispatch only; push and pull-request triggers removed.
 
 ### Notes

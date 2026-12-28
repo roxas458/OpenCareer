@@ -19,6 +19,9 @@ OpenCareer is in early pre-alpha. Roadmap items are plans unless marked complete
 - [x] Contract renewal with basic wage expectations.
 - [x] Transfer acceptance and transfer history.
 - [x] Version 2 to version 3 save migration.
+- [x] Safer save replacement with backup rollback.
+- [x] Editable contract renewal terms and transfer confirmation.
+- [x] Expanded regression coverage for invalid actions and season rollover.
 - [x] Manual-only GitHub Actions workflow.
 - [ ] User-run Godot runtime validation and regression testing.
 
