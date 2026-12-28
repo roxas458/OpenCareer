@@ -1,49 +1,68 @@
 class_name ProfileStore
 extends RefCounted
 
-## Stores local career profiles in user://profiles as versioned JSON.
 const SAVE_DIRECTORY := "user://profiles"
-const PROFILE_SCHEMA_VERSION := 1
+const PROFILE_SCHEMA_VERSION := 2
 
 
-static func create_profile(player_name: String, position: String, nationality: String) -> Dictionary:
+static func create_profile(player_name: String, position: String, nationality: String, club_id: String) -> Dictionary:
 	var clean_name := player_name.strip_edges()
 	if clean_name.is_empty():
-		return {"ok": false, "error": "Player name cannot be empty."}
-
-	var absolute_directory := ProjectSettings.globalize_path(SAVE_DIRECTORY)
-	var directory_error := DirAccess.make_dir_recursive_absolute(absolute_directory)
-	if directory_error != OK and directory_error != ERR_ALREADY_EXISTS:
-		return {"ok": false, "error": "Could not create the profile directory."}
-
+		return {"ok":false,"error":"Player name cannot be empty."}
+	if not CareerRules.POSITION_BASE.has(position):
+		return {"ok":false,"error":"Choose a valid playing position."}
+	var club := ClubCatalog.get_by_id(club_id)
+	if club.is_empty():
+		return {"ok":false,"error":"Choose a valid starting club."}
+	var attributes := CareerRules.starting_attributes(position)
 	var profile_id := _make_profile_id(clean_name)
 	var profile := {
-		"schema_version": PROFILE_SCHEMA_VERSION,
-		"profile_id": profile_id,
-		"player": {
-			"name": clean_name,
-			"position": position,
-			"nationality": nationality.strip_edges(),
-			"overall_rating": 60,
-			"age": 18,
-			"club": "",
-			"created_at_unix": int(Time.get_unix_time_from_system())
+		"schema_version":PROFILE_SCHEMA_VERSION,
+		"profile_id":profile_id,
+		"player":{
+			"name":clean_name,"position":position,"nationality":nationality.strip_edges(),
+			"age":18,"attributes":attributes,
+			"overall_rating":CareerRules.calculate_overall(position,attributes),
+			"club_id":club_id,"club_name":club["name"],
+			"created_at_unix":int(Time.get_unix_time_from_system())
 		},
-		"career": {
-			"season": 1,
-			"appearances": 0,
-			"goals": 0,
-			"assists": 0
+		"career":{
+			"season":1,"appearances":0,"goals":0,"assists":0,"training_points":3,
+			"contract":{"club_id":club_id,"club_name":club["name"],"years_remaining":2,
+				"weekly_wage":int(club["weekly_wage"]),"status":"Active"}
 		}
 	}
+	var saved := save_profile(profile)
+	if not saved.get("ok",false):
+		return saved
+	return {"ok":true,"profile":profile,"path":saved["path"]}
 
-	var file_path := "%s/%s.json" % [SAVE_DIRECTORY, profile_id]
-	var file := FileAccess.open(file_path, FileAccess.WRITE)
+
+static func save_profile(profile: Dictionary) -> Dictionary:
+	if profile.is_empty() or not profile.has("profile_id"):
+		return {"ok":false,"error":"Invalid career profile."}
+	var dir_error := DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SAVE_DIRECTORY))
+	if dir_error != OK and dir_error != ERR_ALREADY_EXISTS:
+		return {"ok":false,"error":"Could not create the profile directory."}
+	var path := "%s/%s.json" % [SAVE_DIRECTORY,str(profile["profile_id"])]
+	var temp_path := path + ".tmp"
+	var file := FileAccess.open(temp_path,FileAccess.WRITE)
 	if file == null:
-		return {"ok": false, "error": "Could not open the profile save file."}
-	file.store_string(JSON.stringify(profile, "\t"))
+		return {"ok":false,"error":"Could not open temporary career save."}
+	file.store_string(JSON.stringify(profile,"\t"))
+	file.flush()
 	file.close()
-	return {"ok": true, "profile": profile, "path": file_path}
+	var absolute_temp := ProjectSettings.globalize_path(temp_path)
+	var absolute_path := ProjectSettings.globalize_path(path)
+	if FileAccess.file_exists(path):
+		var remove_error := DirAccess.remove_absolute(absolute_path)
+		if remove_error != OK:
+			DirAccess.remove_absolute(absolute_temp)
+			return {"ok":false,"error":"Could not replace previous career save."}
+	var rename_error := DirAccess.rename_absolute(absolute_temp,absolute_path)
+	if rename_error != OK:
+		return {"ok":false,"error":"Could not finalize career save."}
+	return {"ok":true,"path":path}
 
 
 static func list_profiles() -> Array[Dictionary]:
@@ -51,7 +70,6 @@ static func list_profiles() -> Array[Dictionary]:
 	var directory := DirAccess.open(SAVE_DIRECTORY)
 	if directory == null:
 		return profiles
-
 	directory.list_dir_begin()
 	var file_name := directory.get_next()
 	while not file_name.is_empty():
@@ -61,11 +79,26 @@ static func list_profiles() -> Array[Dictionary]:
 				profiles.append(profile)
 		file_name = directory.get_next()
 	directory.list_dir_end()
+	profiles.sort_custom(func(a: Dictionary,b: Dictionary) -> bool:
+		return int(a.get("player",{}).get("created_at_unix",0)) > int(b.get("player",{}).get("created_at_unix",0))
+	)
 	return profiles
 
 
+static func load_profile(profile_id: String) -> Dictionary:
+	if profile_id.is_empty() or profile_id.contains("/") or profile_id.contains("\\"):
+		return {"ok":false,"error":"Invalid profile identifier."}
+	var profile := _read_profile("%s/%s.json" % [SAVE_DIRECTORY,profile_id])
+	if profile.is_empty():
+		return {"ok":false,"error":"Career save could not be read."}
+	var migrated := _migrate_profile(profile)
+	if migrated.is_empty():
+		return {"ok":false,"error":"Unsupported career save format."}
+	return {"ok":true,"profile":migrated}
+
+
 static func _read_profile(path: String) -> Dictionary:
-	var file := FileAccess.open(path, FileAccess.READ)
+	var file := FileAccess.open(path,FileAccess.READ)
 	if file == null:
 		return {}
 	var parsed: Variant = JSON.parse_string(file.get_as_text())
@@ -75,12 +108,40 @@ static func _read_profile(path: String) -> Dictionary:
 	return parsed
 
 
+static func _migrate_profile(profile: Dictionary) -> Dictionary:
+	var version := int(profile.get("schema_version",1))
+	if version > PROFILE_SCHEMA_VERSION:
+		return {}
+	var migrated := profile.duplicate(true)
+	if version == 1:
+		var player: Dictionary = migrated.get("player",{})
+		var position := str(player.get("position","CM"))
+		var attrs := CareerRules.starting_attributes(position)
+		player["attributes"] = attrs
+		player["overall_rating"] = CareerRules.calculate_overall(position,attrs)
+		var club := ClubCatalog.get_by_id("eastvale")
+		var club_id := str(player.get("club_id",""))
+		var club_name := str(player.get("club",""))
+		if club_id.is_empty():
+			club_id = str(club["id"])
+			club_name = str(club["name"])
+		player["club_id"] = club_id
+		player["club_name"] = club_name
+		var career: Dictionary = migrated.get("career",{})
+		career["training_points"] = 3
+		career["contract"] = {"club_id":club_id,"club_name":club_name,
+			"years_remaining":2,"weekly_wage":int(club["weekly_wage"]),"status":"Active"}
+		migrated["player"] = player
+		migrated["career"] = career
+		migrated["schema_version"] = 2
+	return migrated
+
+
 static func _make_profile_id(player_name: String) -> String:
-	var normalized := player_name.to_lower().strip_edges().replace(" ", "_")
 	var safe_name := ""
-	for character in normalized:
+	for character in player_name.to_lower().strip_edges().replace(" ","_"):
 		if character.is_valid_identifier() or character == "_":
 			safe_name += character
 	if safe_name.is_empty():
 		safe_name = "player"
-	return "%s_%s" % [safe_name, str(Time.get_unix_time_from_system())]
+	return "%s_%s" % [safe_name,str(Time.get_ticks_usec())]
