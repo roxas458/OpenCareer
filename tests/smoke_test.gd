@@ -98,6 +98,18 @@ func _initialize() -> void:
 	assert(int(migrated["schema_version"]) == 3)
 	assert(int(migrated["player"]["fitness"]) == 90)
 	assert(int(migrated["career"]["week"]) == 1)
+	var legacy_v1: Dictionary = loaded["profile"].duplicate(true)
+	legacy_v1["schema_version"] = 1
+	legacy_v1["player"].erase("attributes")
+	legacy_v1["player"].erase("overall_rating")
+	legacy_v1["career"].erase("contract")
+	legacy_v1["career"].erase("week")
+	legacy_v1["career"].erase("training_plan")
+	legacy_v1["career"].erase("squad_role")
+	var migrated_v1: Dictionary = Store._migrate_profile(legacy_v1)
+	assert(int(migrated_v1["schema_version"]) == 3)
+	assert(not str(migrated_v1["player"]["club_name"]).is_empty())
+	assert(Store._validate_profile(migrated_v1), "Version 1 profile migration did not produce a valid profile.")
 
 	for i in range(37):
 		var next_week: Dictionary = Service.advance_week(profile)
