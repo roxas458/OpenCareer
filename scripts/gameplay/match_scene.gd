@@ -3,6 +3,7 @@ extends Node3D
 const PLAYER_SCRIPT = preload("res://scripts/gameplay/footballer_controller.gd")
 const BALL_SCRIPT = preload("res://scripts/gameplay/football_ball.gd")
 const OPPONENT_SCRIPT = preload("res://scripts/gameplay/opponent_ai.gd")
+const GOALKEEPER_SCRIPT = preload("res://scripts/gameplay/goalkeeper_ai.gd")
 
 const FIELD_WIDTH := 30.0
 const FIELD_LENGTH := 50.0
@@ -10,6 +11,8 @@ const MATCH_DURATION := 180.0
 
 var _player: CharacterBody3D
 var _opponent: CharacterBody3D
+var _player_keeper: CharacterBody3D
+var _opponent_keeper: CharacterBody3D
 var _ball: RigidBody3D
 var _camera_rig: Node3D
 var _camera: Camera3D
@@ -69,6 +72,8 @@ func _setup_input() -> void:
 func _add_key_action(action: String, keycode: Key) -> void:
 	if not InputMap.has_action(action):
 		InputMap.add_action(action)
+	if not InputMap.action_get_events(action).is_empty():
+		return
 	var event := InputEventKey.new()
 	event.physical_keycode = keycode
 	InputMap.action_add_event(action,event)
@@ -120,6 +125,24 @@ func _build_players() -> void:
 	_opponent.set("goal_position",Vector3(0.0,0.0,FIELD_LENGTH/2.0-1.0))
 	add_child(_opponent)
 
+	_opponent_keeper = CharacterBody3D.new()
+	_opponent_keeper.name = "OpponentGoalkeeper"
+	_opponent_keeper.set_script(GOALKEEPER_SCRIPT)
+	_opponent_keeper.position = Vector3(0.0,0.0,-FIELD_LENGTH/2.0+2.0)
+	_opponent_keeper.set("defended_goal_z",-FIELD_LENGTH/2.0+1.0)
+	_opponent_keeper.set("clear_direction",Vector3(0.0,0.0,1.0))
+	_opponent_keeper.set("team_color",Color("#e6c46a"))
+	add_child(_opponent_keeper)
+
+	_player_keeper = CharacterBody3D.new()
+	_player_keeper.name = "PlayerGoalkeeper"
+	_player_keeper.set_script(GOALKEEPER_SCRIPT)
+	_player_keeper.position = Vector3(0.0,0.0,FIELD_LENGTH/2.0-2.0)
+	_player_keeper.set("defended_goal_z",FIELD_LENGTH/2.0-1.0)
+	_player_keeper.set("clear_direction",Vector3(0.0,0.0,-1.0))
+	_player_keeper.set("team_color",Color("#9be2bd"))
+	add_child(_player_keeper)
+
 
 func _build_ball() -> void:
 	_ball = RigidBody3D.new()
@@ -129,6 +152,8 @@ func _build_ball() -> void:
 	add_child(_ball)
 	_player.set("ball",_ball)
 	_opponent.set("ball",_ball)
+	_player_keeper.set("ball",_ball)
+	_opponent_keeper.set("ball",_ball)
 
 
 func _build_camera() -> void:
@@ -140,7 +165,7 @@ func _build_camera() -> void:
 	_camera.current = true
 	_camera.fov = 68.0
 	_camera_rig.add_child(_camera)
-	_camera.look_at_from_position(_camera.position,Vector3.ZERO,Vector3.UP)
+	_camera.look_at(Vector3(0.0,0.0,-1.0),Vector3.UP)
 
 
 func _build_hud() -> void:
@@ -273,6 +298,8 @@ func _on_goal_entered(body: Node3D, player_scores: bool) -> void:
 func _reset_positions() -> void:
 	_player.global_position = Vector3(0.0,0.0,9.0)
 	_opponent.global_position = Vector3(0.0,0.0,-8.0)
+	_opponent_keeper.global_position = Vector3(0.0,0.0,-FIELD_LENGTH/2.0+2.0)
+	_player_keeper.global_position = Vector3(0.0,0.0,FIELD_LENGTH/2.0-2.0)
 	_reset_ball()
 
 
@@ -302,6 +329,8 @@ func _finish_match() -> void:
 	_match_finished = true
 	_player.set("can_control",false)
 	_opponent.set_physics_process(false)
+	_player_keeper.set_physics_process(false)
+	_opponent_keeper.set_physics_process(false)
 	var result := "FULL TIME  •  VICTORY" if _player_score > _opponent_score else ("FULL TIME  •  DEFEAT" if _player_score < _opponent_score else "FULL TIME  •  DRAW")
 	_show_message(result + "   •   PRESS R TO RESTART")
 
@@ -313,6 +342,8 @@ func _restart_match() -> void:
 	_match_finished = false
 	_player.set("can_control",true)
 	_opponent.set_physics_process(true)
+	_player_keeper.set_physics_process(true)
+	_opponent_keeper.set_physics_process(true)
 	_reset_positions()
 	_show_message("KICK-OFF")
 
