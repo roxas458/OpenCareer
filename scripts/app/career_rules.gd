@@ -51,7 +51,7 @@ static func calculate_overall(position: String, attributes: Dictionary) -> int:
 
 
 static func expected_training_gain(age: int, current_value: int) -> int:
-	if current_value >= MAX_ATTRIBUTE:
+	if current_value < 1 or current_value >= MAX_ATTRIBUTE:
 		return 0
 	return mini(2 if growth_factor(age) >= 1.15 and current_value < 75 else 1, MAX_ATTRIBUTE - current_value)
 
@@ -61,6 +61,8 @@ static func train_attribute(attributes: Dictionary, attribute: String, age: int 
 		return {"ok":false,"error":"Unknown attribute."}
 	var updated := attributes.duplicate(true)
 	var current := int(updated.get(attribute, 1))
+	if current < 1 or current > MAX_ATTRIBUTE:
+		return {"ok":false,"error":"Attribute value is outside the valid range."}
 	if current >= MAX_ATTRIBUTE:
 		return {"ok":false,"error":"This attribute is already at its maximum."}
 	var increase := expected_training_gain(age, current)
@@ -68,6 +70,7 @@ static func train_attribute(attributes: Dictionary, attribute: String, age: int 
 	return {"ok":true,"attributes":updated,"increase":increase}
 
 static func growth_factor(age: int) -> float:
+	age = clampi(age,16,60)
 	if age <= 20:
 		return 1.25
 	if age <= 23:
