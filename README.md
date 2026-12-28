@@ -41,7 +41,13 @@ OpenCareer/
 ├── docs/ENGINE_PORTABILITY.md
 ├── scenes/main.tscn
 ├── scenes/match.tscn
-├── scripts/gameplay/\n│   ├── footballer_controller.gd\n│   ├── football_ball.gd\n│   ├── opponent_ai.gd\n│   ├── goalkeeper_ai.gd\n│   └── match_scene.gd\n├── scripts/app/
+├── scripts/gameplay/
+│   ├── footballer_controller.gd
+│   ├── football_ball.gd
+│   ├── opponent_ai.gd
+│   ├── goalkeeper_ai.gd
+│   └── match_scene.gd
+├── scripts/app/
 │   ├── career_rules.gd
 │   ├── career_service.gd
 │   ├── club_catalog.gd
