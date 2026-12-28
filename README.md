@@ -7,12 +7,12 @@ OpenCareer is an independent football project focused on the journey of an indiv
 > Early pre-alpha. Roadmap features are plans unless explicitly marked implemented.
 
 ## Current development
-**Milestone:** 0.3.0 — Global Career & Matchday Overhaul  
+**Milestone:** 0.4.0 — Playable Football Match Prototype  
 **Engine:** Godot 4.x · **Language:** GDScript · **Initial target:** Windows x64
 
 The interface now uses a full-width career dashboard, player overview, condition metrics, two-column attribute cards, contract summary, season progress, and a match centre with recent form.
 
-Weekly career progression now generates a deterministic fictional league fixture, scoreline, player appearance, match rating, goals, assists, and a compact match history. This is an off-pitch career simulation; controllable real-time football matches are not implemented yet.
+Weekly career progression generates deterministic fictional league fixtures and player statistics. The new 3D training-match prototype adds direct footballer control, a physics-driven ball, shooting, passing, first touch, an opposing outfield player, two basic goalkeepers, goal detection, a scoreboard, and a timed match. It is an early 1v1 training prototype, not yet a full team football match.
 
 The career prototype includes:
 - Player creation and position-based attributes.
@@ -23,12 +23,12 @@ The career prototype includes:
 - Contract renewal with editable terms, calculated transfer wages and squad-role offers, confirmation before transfers, and transfer history.
 - Versioned local JSON saves with schema validation, interrupted-write backup recovery, and migration from earlier profile schemas.
 
-Career-system regression tests cover position-weight totals, age-dependent growth, interrupted-save recovery, invalid profile data, contract renewal, transfer offers, and season rollover. Match gameplay and online multiplayer are not implemented yet.
+Career-system regression tests cover position-weight totals, age-dependent growth, interrupted-save recovery, invalid profile data, contract renewal, transfer offers, and season rollover. Full team formations, advanced football AI, fouls, detailed match events, and online multiplayer are not implemented yet.
 
 ## Engine portability
 Godot is the current engine, not a permanent architectural dependency. See [README-ENGINE-PORTABILITY.md](README-ENGINE-PORTABILITY.md) before adding major gameplay systems. Career rules and persistent data must remain independent from Godot scene APIs.
 
-## Getting started
+## Match controls\n- `WASD` — move.\n- `Shift` — sprint.\n- `Space` — shoot.\n- `E` — pass.\n- `Q` — first touch / directional control.\n- `R` — restart after full time.\n\nOpen a career dashboard and choose **PLAY MATCH** to enter the 3D prototype. The match can also be opened directly from `scenes/match.tscn`.\n\n## Getting started
 1. Install a compatible Godot 4.x stable release.
 2. Clone this repository.
 3. Open the repository folder in Godot Project Manager.
@@ -40,7 +40,8 @@ OpenCareer/
 ├── README-ENGINE-PORTABILITY.md
 ├── docs/ENGINE_PORTABILITY.md
 ├── scenes/main.tscn
-├── scripts/app/
+├── scenes/match.tscn
+├── scripts/gameplay/\n│   ├── footballer_controller.gd\n│   ├── football_ball.gd\n│   ├── opponent_ai.gd\n│   ├── goalkeeper_ai.gd\n│   └── match_scene.gd\n├── scripts/app/
 │   ├── career_rules.gd
 │   ├── career_service.gd
 │   ├── club_catalog.gd
