@@ -76,7 +76,7 @@ static func simulate_week(profile: Dictionary) -> Dictionary:
 		var form_factor := (float(player.get("form",50)) - 50.0) * 0.025
 		var performance_roll := _random_unit(seed)
 		seed = int(performance_roll["seed"])
-		var performance := float(overall) * 0.045 + fitness_factor + form_factor + (float(performance_roll["value"]) * 1.3 - 0.65)
+		var performance := 4.5 + float(overall) * 0.035 + fitness_factor * 1.1 + form_factor + (float(performance_roll["value"]) * 1.3 - 0.65)
 		match_rating = snappedf(clampf(performance,4.0,10.0),0.1)
 		var position := str(player.get("position","CM"))
 		var attacking := int(attributes.get("shooting",1)) + int(attributes.get("pace",1)) + int(attributes.get("dribbling",1))
@@ -152,15 +152,14 @@ static func _random_unit(seed: int) -> Dictionary:
 
 
 static func _roll_goals(seed: int, mean: float) -> Dictionary:
+	var roll := _random_unit(seed)
+	seed = int(roll["seed"])
+	var target := float(roll["value"])
+	var probability := exp(-mean)
+	var cumulative := probability
 	var goals := 0
-	var attempts := 0
-	var probability := clampf(mean / 3.0,0.08,0.82)
-	while attempts < 5:
-		var roll := _random_unit(seed)
-		seed = int(roll["seed"])
-		if float(roll["value"]) >= probability:
-			break
+	while target > cumulative and goals < 5:
 		goals += 1
-		attempts += 1
-		probability *= 0.48
+		probability *= mean / float(goals)
+		cumulative += probability
 	return {"seed":seed,"goals":goals}
