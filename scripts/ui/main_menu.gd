@@ -12,6 +12,8 @@ var _status: Label
 var _name_input: LineEdit
 var _nationality_input: LineEdit
 var _position_select: OptionButton
+var _club_select: OptionButton
+var _active_profile: Dictionary = {}
 
 
 func _ready() -> void:
@@ -26,137 +28,239 @@ func _build_interface() -> void:
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 64)
-	margin.add_theme_constant_override("margin_right", 64)
-	margin.add_theme_constant_override("margin_top", 42)
-	margin.add_theme_constant_override("margin_bottom", 42)
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 38 if side in ["left", "right"] else 28)
 	add_child(margin)
 
 	var layout := HBoxContainer.new()
-	layout.add_theme_constant_override("separation", 48)
+	layout.add_theme_constant_override("separation", 34)
 	margin.add_child(layout)
 
-	var left := VBoxContainer.new()
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.alignment = BoxContainer.ALIGNMENT_CENTER
-	left.add_theme_constant_override("separation", 18)
-	layout.add_child(left)
-
-	left.add_child(_label("OPEN-SOURCE FOOTBALL SIMULATOR", 13, ACCENT))
-	left.add_child(_label("OPENCAREER", 48, TEXT))
-	left.add_child(_label("Your career. Your club. Your legacy.", 21, MUTED))
+	var branding := VBoxContainer.new()
+	branding.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	branding.alignment = BoxContainer.ALIGNMENT_CENTER
+	branding.add_theme_constant_override("separation", 18)
+	layout.add_child(branding)
+	branding.add_child(_label("OPEN-SOURCE FOOTBALL SIMULATOR", 13, ACCENT))
+	branding.add_child(_label("OPENCAREER", 46, TEXT))
+	branding.add_child(_label("Your career. Your club. Your legacy.", 20, MUTED))
 	var description := _label(
-		"Build a football career from the first contract to the biggest stages. "
-		+ "Create your player now. Take the pitch with friends in a future cooperative career.",
+		"Create your footballer, choose a club, develop your attributes "
+		+ "and build a career season by season. Cooperative career for "
+		+ "2–4 players is a core future goal.",
 		17, TEXT
 	)
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	description.custom_minimum_size = Vector2(440, 84)
-	left.add_child(description)
-	left.add_child(_label("EARLY PRE-ALPHA  •  VERSION 0.1.0", 12, MUTED))
+	description.custom_minimum_size = Vector2(380, 110)
+	branding.add_child(description)
+	branding.add_child(_label("EARLY PRE-ALPHA  •  VERSION 0.1.0", 12, MUTED))
 
 	var right_panel := PanelContainer.new()
-	right_panel.custom_minimum_size = Vector2(390, 0)
-	right_panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	right_panel.custom_minimum_size = Vector2(430, 0)
+	right_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right_panel.add_theme_stylebox_override("panel", _panel_style(PANEL, 18))
 	layout.add_child(right_panel)
 
 	var panel_margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
-		panel_margin.add_theme_constant_override("margin_" + side, 28)
+		panel_margin.add_theme_constant_override("margin_" + side, 22)
 	right_panel.add_child(panel_margin)
 
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel_margin.add_child(scroll)
+
 	_content = VBoxContainer.new()
-	_content.add_theme_constant_override("separation", 14)
-	panel_margin.add_child(_content)
+	_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_content.add_theme_constant_override("separation", 12)
+	scroll.add_child(_content)
 	_show_home()
 
 
 func _show_home() -> void:
 	_clear_content()
 	_content.add_child(_label("MAIN MENU", 13, ACCENT))
-	_content.add_child(_label("Start your story", 28, TEXT))
-	_content.add_child(_label("Create a player profile and begin your career.", 14, MUTED))
+	_content.add_child(_label("Start your story", 27, TEXT))
+	_content.add_child(_label("Create a player or continue a saved career.", 14, MUTED))
 	_add_button("NEW CAREER", _show_career_form, true)
 	_add_button("LOAD CAREER", _show_profiles)
 	_add_button("COOPERATIVE CAREER", _show_coop_info)
 	_add_button("ABOUT THE PROJECT", _show_about)
-	_status = _label("Career prototype • Local saves", 12, MUTED)
-	_content.add_child(_status)
+	_content.add_child(_label("Career prototype • Local saves", 12, MUTED))
 
 
 func _show_career_form() -> void:
 	_clear_content()
 	_content.add_child(_label("NEW CAREER", 13, ACCENT))
 	_content.add_child(_label("Create your footballer", 25, TEXT))
-	_content.add_child(_label("Your career begins with a name and a position.", 13, MUTED))
-	_content.add_child(_label("PLAYER NAME", 11, MUTED))
+	_add_field_label("PLAYER NAME")
 	_name_input = LineEdit.new()
 	_name_input.placeholder_text = "Enter player name"
 	_name_input.max_length = 32
 	_content.add_child(_name_input)
-	_content.add_child(_label("NATIONALITY", 11, MUTED))
+
+	_add_field_label("NATIONALITY")
 	_nationality_input = LineEdit.new()
 	_nationality_input.placeholder_text = "e.g. Germany"
 	_nationality_input.max_length = 40
 	_content.add_child(_nationality_input)
-	_content.add_child(_label("POSITION", 11, MUTED))
+
+	_add_field_label("POSITION")
 	_position_select = OptionButton.new()
 	for position in ["ST", "LW", "RW", "CAM", "CM", "CDM", "LB", "CB", "RB", "GK"]:
 		_position_select.add_item(position)
 	_content.add_child(_position_select)
-	_add_button("CREATE PLAYER", _create_player, true)
+
+	_add_field_label("STARTING CLUB")
+	_club_select = OptionButton.new()
+	for club in ClubCatalog.all():
+		_club_select.add_item("%s  —  %s" % [club["name"], club["league"]])
+		_club_select.set_item_metadata(_club_select.item_count - 1, club["id"])
+	_content.add_child(_club_select)
+	_content.add_child(_label("You will sign an initial two-year contract.", 12, MUTED))
+
+	_add_button("CREATE CAREER", _create_player, true)
 	_add_button("BACK", _show_home)
-	_status = _label("", 12, MUTED)
+	_status = _label("", 12, Color("#ffb3a7"))
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_content.add_child(_status)
 
 
 func _create_player() -> void:
+	var club_id := str(_club_select.get_item_metadata(_club_select.selected))
 	var result := ProfileStore.create_profile(
 		_name_input.text,
 		_position_select.get_item_text(_position_select.selected),
-		_nationality_input.text
+		_nationality_input.text,
+		club_id
 	)
 	if not result.get("ok", false):
-		_status.text = str(result.get("error", "Could not create profile."))
+		_status.text = str(result.get("error", "Could not create career."))
 		return
-	_show_created_profile(result["profile"]["player"])
-
-
-func _show_created_profile(player: Dictionary) -> void:
-	_clear_content()
-	_content.add_child(_label("CAREER CREATED", 13, ACCENT))
-	_content.add_child(_label(str(player["name"]), 28, TEXT))
-	_content.add_child(_label("Position: %s" % player["position"], 15, MUTED))
-	var nationality := str(player["nationality"])
-	if nationality.is_empty():
-		nationality = "Not set"
-	_content.add_child(_label("Nationality: %s" % nationality, 15, MUTED))
-	_content.add_child(_label("Initial overall: %d" % player["overall_rating"], 15, MUTED))
-	_content.add_child(_label("Your player profile has been saved locally.", 13, ACCENT))
-	_add_button("MAIN MENU", _show_home, true)
+	_active_profile = result["profile"]
+	_show_dashboard()
 
 
 func _show_profiles() -> void:
 	_clear_content()
 	_content.add_child(_label("LOAD CAREER", 13, ACCENT))
-	_content.add_child(_label("Saved players", 25, TEXT))
+	_content.add_child(_label("Saved careers", 25, TEXT))
 	var profiles := ProfileStore.list_profiles()
 	if profiles.is_empty():
 		_content.add_child(_label("No career profiles found yet.", 14, MUTED))
 	else:
 		for profile in profiles:
 			var player: Dictionary = profile.get("player", {})
-			var profile_button := Button.new()
-			profile_button.text = "%s  •  %s" % [
+			var profile_id := str(profile.get("profile_id", ""))
+			var button := Button.new()
+			button.text = "%s  •  %s  •  OVR %s" % [
 				str(player.get("name", "Unknown")),
-				str(player.get("position", ""))
+				str(player.get("club_name", "No club")),
+				str(player.get("overall_rating", "?"))
 			]
-			profile_button.disabled = true
-			_content.add_child(profile_button)
-	_content.add_child(_label("Opening a complete career session is planned for a later milestone.", 12, MUTED))
+			button.custom_minimum_size = Vector2(0, 46)
+			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			button.pressed.connect(_load_profile.bind(profile_id))
+			_content.add_child(button)
 	_add_button("BACK", _show_home)
+
+
+func _load_profile(profile_id: String) -> void:
+	var result := ProfileStore.load_profile(profile_id)
+	if not result.get("ok", false):
+		_show_profiles()
+		_content.add_child(_label(str(result.get("error", "Could not load career.")), 12, Color("#ffb3a7")))
+		return
+	_active_profile = result["profile"]
+	_show_dashboard()
+
+
+func _show_dashboard() -> void:
+	_clear_content()
+	if _active_profile.is_empty():
+		_show_home()
+		return
+	var player: Dictionary = _active_profile.get("player", {})
+	var career: Dictionary = _active_profile.get("career", {})
+	var contract: Dictionary = career.get("contract", {})
+	var attributes: Dictionary = player.get("attributes", {})
+
+	_content.add_child(_label("CAREER HUB", 13, ACCENT))
+	_content.add_child(_label(str(player.get("name", "Player")), 27, TEXT))
+	_content.add_child(_label("%s  •  Age %s  •  %s" % [
+		str(player.get("position", "CM")),
+		str(player.get("age", 18)),
+		str(player.get("nationality", "Nationality not set"))
+	], 13, MUTED))
+
+	var club_name := str(player.get("club_name", "Free agent"))
+	_content.add_child(_label(club_name, 18, ACCENT))
+	_content.add_child(_label("Overall rating: %s" % str(player.get("overall_rating", 1)), 16, TEXT))
+	_content.add_child(_label("Season %s  •  Training points: %s" % [
+		str(career.get("season", 1)), str(career.get("training_points", 0))
+	], 13, MUTED))
+	_add_section("PLAYER ATTRIBUTES")
+	for attribute in CareerRules.ATTRIBUTE_KEYS:
+		var value := int(attributes.get(attribute, 1))
+		var row := HBoxContainer.new()
+		var name_label := _label(attribute.capitalize(), 12, TEXT)
+		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(name_label)
+		row.add_child(_label("%02d" % value, 12, ACCENT))
+		_content.add_child(row)
+		var bar := ProgressBar.new()
+		bar.min_value = 1
+		bar.max_value = 99
+		bar.value = value
+		bar.show_percentage = false
+		bar.custom_minimum_size.y = 7
+		_content.add_child(bar)
+		if int(career.get("training_points", 0)) > 0 and value < 99:
+			_add_button("TRAIN %s  (+1)" % attribute.to_upper(), _train_attribute.bind(attribute))
+
+	_add_section("CONTRACT")
+	_content.add_child(_label("Club: %s" % str(contract.get("club_name", club_name)), 13, TEXT))
+	_content.add_child(_label("Weekly wage: %s credits" % str(contract.get("weekly_wage", 0)), 13, MUTED))
+	_content.add_child(_label("Years remaining: %s" % str(contract.get("years_remaining", 0)), 13, MUTED))
+	_content.add_child(_label("Status: %s" % str(contract.get("status", "Unknown")), 13, MUTED))
+
+	_add_section("CAREER PROGRESSION")
+	_content.add_child(_label("Appearances: %s  •  Goals: %s  •  Assists: %s" % [
+		str(career.get("appearances", 0)),
+		str(career.get("goals", 0)),
+		str(career.get("assists", 0))
+	], 12, MUTED))
+	_add_button("ADVANCE TO NEXT SEASON", _advance_season)
+	_add_button("SAVE CAREER", _save_current_profile)
+	_add_button("MAIN MENU", _show_home)
+
+
+func _train_attribute(attribute: String) -> void:
+	var result := CareerService.train(_active_profile, attribute)
+	if not result.get("ok", false):
+		_show_dashboard()
+		_content.add_child(_label(str(result.get("error", "Training failed.")), 12, Color("#ffb3a7")))
+		return
+	_active_profile = result["profile"]
+	_show_dashboard()
+
+
+func _advance_season() -> void:
+	var result := CareerService.advance_season(_active_profile)
+	if not result.get("ok", false):
+		_show_dashboard()
+		_content.add_child(_label(str(result.get("error", "Could not advance season.")), 12, Color("#ffb3a7")))
+		return
+	_active_profile = result["profile"]
+	_show_dashboard()
+
+
+func _save_current_profile() -> void:
+	var result := ProfileStore.save_profile(_active_profile)
+	_show_dashboard()
+	var message := "Career saved successfully." if result.get("ok", false) else str(result.get("error", "Save failed."))
+	_content.add_child(_label(message, 12, ACCENT if result.get("ok", false) else Color("#ffb3a7")))
 
 
 func _show_coop_info() -> void:
@@ -165,7 +269,7 @@ func _show_coop_info() -> void:
 	_content.add_child(_label("Play your careers together.", 24, TEXT))
 	_content.add_child(_label(
 		"Co-op for 2–4 players is a core project goal. Networking, shared progression, "
-		+ "session hosting, synchronization, and reconnect support are planned work. "
+		+ "session hosting, synchronization, and reconnect support are planned. "
 		+ "Online play is not available in this prototype.",
 		14, MUTED
 	))
@@ -178,24 +282,34 @@ func _show_about() -> void:
 	_content.add_child(_label("Built in the open.", 25, TEXT))
 	_content.add_child(_label(
 		"OpenCareer is an independent open-source football career simulator. "
-		+ "The project is being developed with Godot 4, with an engine-independent "
-		+ "architecture planned to keep a future engine migration possible.",
+		+ "The project uses Godot 4 and is designed around portable career data "
+		+ "so a future engine migration remains possible.",
 		14, MUTED
 	))
 	_add_button("BACK", _show_home)
 
 
+func _add_field_label(caption: String) -> void:
+	_content.add_child(_label(caption, 11, MUTED))
+
+
+func _add_section(caption: String) -> void:
+	var separator := HSeparator.new()
+	_content.add_child(separator)
+	_content.add_child(_label(caption, 12, ACCENT))
+
+
 func _add_button(caption: String, callback: Callable, highlighted: bool = false) -> void:
 	var button := Button.new()
 	button.text = caption
-	button.custom_minimum_size = Vector2(0, 48)
+	button.custom_minimum_size = Vector2(0, 42)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.add_theme_font_size_override("font_size", 14)
+	button.add_theme_font_size_override("font_size", 13)
 	button.add_theme_color_override("font_color", BG if highlighted else TEXT)
 	button.add_theme_color_override("font_hover_color", BG)
-	button.add_theme_stylebox_override("normal", _panel_style(ACCENT if highlighted else PANEL_LIGHT, 9))
-	button.add_theme_stylebox_override("hover", _panel_style(ACCENT, 9))
-	button.add_theme_stylebox_override("pressed", _panel_style(Color("#75c99c"), 9))
+	button.add_theme_stylebox_override("normal", _panel_style(ACCENT if highlighted else PANEL_LIGHT, 8))
+	button.add_theme_stylebox_override("hover", _panel_style(ACCENT, 8))
+	button.add_theme_stylebox_override("pressed", _panel_style(Color("#75c99c"), 8))
 	button.pressed.connect(callback)
 	_content.add_child(button)
 
@@ -205,6 +319,7 @@ func _label(caption: String, font_size: int, color: Color) -> Label:
 	label.text = caption
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return label
 
 

@@ -14,12 +14,10 @@ OpenCareer is an independent football game project focused on the journey of an 
 - Open development and clear documentation.
 
 ## Current development
-**Milestone:** 0.1.0 — Foundation & Career Prototype  
-**Engine:** Godot 4.x  
-**Language:** GDScript  
-**Initial target:** Windows x64
+**Milestone:** 0.1.0 — Player Career System  
+**Engine:** Godot 4.x · **Language:** GDScript · **Initial target:** Windows x64
 
-The first prototype establishes the project structure, main menu, player career creation, and local profile persistence. Match gameplay and online multiplayer are not implemented yet.
+The current prototype includes player creation, position-based attributes, fictional starting clubs, a basic two-year contract, local JSON saves, career loading, training points, and season progression. Match gameplay and online multiplayer are not implemented yet.
 
 ## Getting started
 1. Install a compatible Godot 4.x stable release.
@@ -32,7 +30,11 @@ The first prototype establishes the project structure, main menu, player career 
 OpenCareer/
 ├── docs/ENGINE_PORTABILITY.md
 ├── scenes/main.tscn
-├── scripts/app/profile_store.gd
+├── scripts/app/
+│   ├── career_rules.gd
+│   ├── career_service.gd
+│   ├── club_catalog.gd
+│   └── profile_store.gd
 ├── scripts/ui/main_menu.gd
 ├── project.godot
 ├── CHANGELOG.md
@@ -41,17 +43,17 @@ OpenCareer/
 ~~~
 
 ## Design principles
-- **Engine-independent domain:** career rules, player attributes, progression, and match rules should not depend directly on Godot nodes or resources.
+- **Engine-independent domain:** career rules and player data should not depend directly on Godot nodes.
 - **Authoritative multiplayer:** future cooperative sessions need a clear authority model and validated state changes.
-- **Versioned data:** persistent career data uses explicit schemas.
+- **Versioned data:** persistent career data uses explicit schemas and migration paths.
 - **Incremental development:** each milestone should leave the project testable.
 
-See ROADMAP.md and docs/ENGINE_PORTABILITY.md.
+See [ROADMAP.md](ROADMAP.md) and [docs/ENGINE_PORTABILITY.md](docs/ENGINE_PORTABILITY.md).
 
 ## Contributing
 Issues and pull requests are welcome. Keep changes focused, document gameplay or data-format changes, and avoid committing generated Godot cache or export files.
 
 ## License
-OpenCareer is distributed under the MIT License. See LICENSE.
+OpenCareer is distributed under the MIT License. See [LICENSE](LICENSE).
 
 OpenCareer is an independent project and is not affiliated with any football league, club, governing body, or commercial football game publisher.

@@ -2,22 +2,24 @@
 
 OpenCareer is in early pre-alpha. Roadmap items are plans, not claims that features already exist.
 
-## 0.1.0 — Foundation & Career Prototype
-- [x] Create Godot 4 project configuration.
-- [x] Add first main-menu interface.
-- [x] Add player career creation form.
-- [x] Save a basic local player profile as versioned JSON.
-- [x] Document future engine-portability strategy.
+## 0.1.0 — Player Career System
+- [x] Player attributes and position-based starting profiles.
+- [x] Overall rating calculated from position-specific weights.
+- [x] Training points and attribute progression.
+- [x] Player age and season progression.
+- [x] Fictional starting club selection.
+- [x] Basic two-year player contracts and expiry state.
+- [x] Local JSON save and career loading.
+- [x] Version 1 to version 2 profile migration.
 - [ ] Run and validate project in the Godot editor.
 - [ ] Add automated validation and regression checks.
 
-## 0.2.0 — Player Data & Career Loop
-- [ ] Formal player model and attribute system.
-- [ ] Player development and progression.
-- [ ] Career hub with season and player overview.
-- [ ] Clubs, squads, and basic competition data.
-- [ ] Load, update, and safely migrate career saves.
-- [ ] First playable training activities.
+## 0.2.0 — Career Depth & Club Systems
+- [ ] Club squad data and player roles.
+- [ ] Contract negotiation, renewal, and transfer offers.
+- [ ] Training plans and attribute growth curves by age.
+- [ ] Player form, morale, fitness, and injuries.
+- [ ] Calendar, fixtures, and season objectives.
 
 ## 0.3.0 — Football Gameplay Prototype
 - [ ] Third-person footballer controller.

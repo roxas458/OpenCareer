@@ -2,18 +2,21 @@
 
 All notable OpenCareer changes are documented here.
 
-## [0.1.0] — Foundation & Career Prototype
+## [0.1.0] — Player Career System
 
 ### Added
-- Initial Godot 4 project configuration and main scene.
-- Dynamically built main menu interface.
-- New career form with player name, nationality, and position.
-- Local JSON profile creation with schema version.
-- Saved-profile listing screen.
-- Cooperative career information screen that clearly marks online play as planned.
-- Engine portability strategy and project roadmap.
+- Position-based player attributes and overall rating calculation.
+- Fictional starting club selection.
+- Basic two-year contracts with weekly wage and expiry status.
+- Career hub showing player information, attributes, season, and contract.
+- Training points and attribute training.
+- Season progression with age advancement and training-point refresh.
+- Local career save and load flows.
+- Version 1 to version 2 save migration.
+- Scrollable career interface for smaller window heights.
 
 ### Notes
-- This is an early prototype, not a playable football match.
-- Online multiplayer, career simulation, and match gameplay are not implemented yet.
+- This is a career-management prototype, not yet a playable football match.
+- Training and season advancement are prototype progression actions; match appearances, goals, and assists are not yet simulated.
+- Online multiplayer is not implemented.
 - Runtime validation in the Godot editor is still required.
