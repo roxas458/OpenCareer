@@ -369,23 +369,25 @@ func _renew_contract(years: int, weekly_wage: int) -> void:
 
 
 func _confirm_transfer(club_id: String) -> void:
-	var target := ClubCatalog.get_by_id(club_id)
-	if target.is_empty():
+	var result := CareerService.transfer_offer(_active_profile,club_id)
+	if not result.get("ok",false):
+		_show_career_management()
+		_content.add_child(_label(str(result.get("error","Transfer offer unavailable.")),12,Color("#ffb3a7")))
 		return
-	var current_contract: Dictionary = _active_profile.get("career", {}).get("contract", {})
-	var proposed_wage := maxi(int(current_contract.get("weekly_wage",0)), int(target.get("weekly_wage",0)))
+	var offer: Dictionary = result["offer"]
 	var dialog := ConfirmationDialog.new()
 	dialog.title = "Transfer offer"
-	dialog.dialog_text = "Accept the offer from %s?\nProposed contract: 3 years\nWeekly wage: %s credits" % [
-		str(target.get("name","Unknown")),
-		str(proposed_wage)
+	dialog.dialog_text = "Offer from %s\nSquad role: %s\nContract: %s years\nWeekly wage: %s credits\n\nAccept this transfer?" % [
+		str(offer["club_name"]),
+		str(offer["role"]),
+		str(offer["years"]),
+		str(offer["weekly_wage"])
 	]
 	dialog.confirmed.connect(_accept_transfer.bind(club_id))
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.confirmed.connect(dialog.queue_free)
 	add_child(dialog)
 	dialog.popup_centered()
-
 
 func _accept_transfer(club_id: String) -> void:
 	var result := CareerService.accept_transfer(_active_profile, club_id)
