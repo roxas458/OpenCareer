@@ -21,7 +21,7 @@
 
 ### Notes
 - Clubs and squad members are fictional prototype data.
-- Weekly progression is a career-management simulation, not a match simulation.
+- Weekly progression now includes an off-pitch simulated fixture, scoreline, and individual player performance. Controllable real-time football matches are not implemented.
 - Injuries are currently a basic training-fatigue prototype; match-based injury events are not implemented.
 - No automatic builds are configured.
 
