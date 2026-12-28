@@ -1,0 +1,139 @@
+class_name MatchSimulator
+extends RefCounted
+
+const HISTORY_LIMIT := 12
+
+
+static func simulate_week(profile: Dictionary) -> Dictionary:
+	var updated := profile.duplicate(true)
+	var player: Dictionary = updated.get("player",{}).duplicate(true)
+	var career: Dictionary = updated.get("career",{}).duplicate(true)
+	var club_id := str(player.get("club_id",""))
+	var current_club := ClubCatalog.get_by_id(club_id)
+	if current_club.is_empty():
+		return {"ok":false,"error":"Cannot simulate a match without a valid club."}
+
+	var clubs := ClubCatalog.all()
+	if clubs.size() < 2:
+		return {"ok":false,"error":"At least two clubs are required to create a fixture."}
+	var club_index := 0
+	for i in range(clubs.size()):
+		if str(clubs[i].get("id","")) == club_id:
+			club_index = i
+			break
+	var week := int(career.get("week",1))
+	var opponent_index := (club_index + week) % clubs.size()
+	if opponent_index == club_index:
+		opponent_index = (opponent_index + 1) % clubs.size()
+	var opponent: Dictionary = clubs[opponent_index]
+
+	var seed_text := "%s:%s:%s" % [
+		str(profile.get("profile_id","career")),
+		str(career.get("season",1)),
+		str(week)
+	]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_text.hash()
+
+	var home := week % 2 == 1
+	var player_team_strength := _club_strength(current_club)
+	var opponent_strength := _club_strength(opponent)
+	var strength_gap := float(player_team_strength - opponent_strength)
+	var home_bonus := 4.0 if home else -4.0
+	var team_goal_mean := clampf(1.25 + (strength_gap + home_bonus) * 0.035,0.35,2.8)
+	var opponent_goal_mean := clampf(1.2 - (strength_gap + home_bonus) * 0.03,0.3,2.7)
+	var team_goals := _roll_goals(rng,team_goal_mean)
+	var opponent_goals := _roll_goals(rng,opponent_goal_mean)
+
+	var role := str(career.get("squad_role","Prospect"))
+	var appearance_chance := 0.25
+	match role:
+		"Key Player":
+			appearance_chance = 0.97
+		"First Team":
+			appearance_chance = 0.88
+		"Rotation":
+			appearance_chance = 0.62
+		"Prospect":
+			appearance_chance = 0.28
+	if int(player.get("fitness",90)) < 45:
+		appearance_chance *= 0.55
+	if str(player.get("injury","")) != "":
+		appearance_chance = 0.0
+	var appeared := rng.randf() <= appearance_chance
+	var match_rating := 0.0
+	var player_goals := 0
+	var player_assists := 0
+	if appeared:
+		var attributes: Dictionary = player.get("attributes",{})
+		var overall := int(player.get("overall_rating",1))
+		var fitness_factor := float(player.get("fitness",90)) / 100.0
+		var form_factor := (float(player.get("form",50)) - 50.0) * 0.025
+		var performance := float(overall) * 0.045 + fitness_factor + form_factor + rng.randf_range(-0.65,0.65)
+		match_rating = snappedf(clampf(performance,4.0,10.0),0.1)
+		var position := str(player.get("position","CM"))
+		var attacking := int(attributes.get("shooting",1)) + int(attributes.get("pace",1)) + int(attributes.get("dribbling",1))
+		var creativity := int(attributes.get("passing",1)) + int(attributes.get("dribbling",1))
+		var goal_chance := clampf(float(attacking) / 650.0,0.04,0.38)
+		var assist_chance := clampf(float(creativity) / 700.0,0.03,0.30)
+		if ["ST","LW","RW"].has(position):
+			goal_chance *= 1.35
+		if ["CAM","CM","RW","LW"].has(position):
+			assist_chance *= 1.3
+		if team_goals > 0 and rng.randf() < goal_chance:
+			player_goals = 1
+		if team_goals > player_goals and rng.randf() < assist_chance:
+			player_assists = 1
+		career["appearances"] = int(career.get("appearances",0)) + 1
+		career["goals"] = int(career.get("goals",0)) + player_goals
+		career["assists"] = int(career.get("assists",0)) + player_assists
+
+	var outcome := "Draw"
+	if team_goals > opponent_goals:
+		outcome = "Win"
+	elif team_goals < opponent_goals:
+		outcome = "Loss"
+	var match_record := {
+		"season":int(career.get("season",1)),
+		"week":week,
+		"opponent_id":str(opponent.get("id","")),
+		"opponent_name":str(opponent.get("name","Unknown")),
+		"home":home,
+		"team_goals":team_goals,
+		"opponent_goals":opponent_goals,
+		"outcome":outcome,
+		"appeared":appeared,
+		"player_rating":match_rating,
+		"player_goals":player_goals,
+		"player_assists":player_assists
+	}
+	var history: Array = career.get("match_history",[]).duplicate(true)
+	history.append(match_record)
+	while history.size() > HISTORY_LIMIT:
+		history.pop_front()
+	career["match_history"] = history
+	career["last_match"] = match_record
+	updated["player"] = player
+	updated["career"] = career
+	return {"ok":true,"profile":updated,"match":match_record}
+
+
+static func _club_strength(club: Dictionary) -> float:
+	var squad: Array = club.get("squad",[])
+	var total := 0.0
+	for member in squad:
+		total += float(member.get("overall",50))
+	if squad.is_empty():
+		return float(club.get("reputation",50))
+	return total / float(squad.size()) * 0.65 + float(club.get("reputation",50)) * 0.35
+
+
+static func _roll_goals(rng: RandomNumberGenerator, mean: float) -> int:
+	var goals := 0
+	var attempts := 0
+	var probability := clampf(mean / 3.0,0.08,0.82)
+	while attempts < 5 and rng.randf() < probability:
+		goals += 1
+		attempts += 1
+		probability *= 0.48
+	return goals
