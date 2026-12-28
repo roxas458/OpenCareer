@@ -28,3 +28,9 @@ func kick(direction: Vector3, power: float) -> void:
 	if direction.length_squared() < 0.001:
 		return
 	apply_central_impulse(direction.normalized() * power)
+
+
+func receive_touch(direction: Vector3) -> void:
+	var target := direction.normalized() * 3.4
+	target.y = minf(linear_velocity.y,0.8)
+	linear_velocity = linear_velocity.lerp(target,0.62)
