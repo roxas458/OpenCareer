@@ -43,7 +43,7 @@ static func advance_week(profile: Dictionary) -> Dictionary:
 	var focus: Array = plan.get("focus",[])
 	var growth := CareerRules.growth_factor(int(player.get("age",18)))
 	if not focus.is_empty() and int(career.get("week",1)) % 4 == 0:
-		var focus_index := int(floor(float(career.get("week",1)) / 4.0)) % focus.size()
+		var focus_index := int(floor(float(career.get("week",1) - 1) / 4.0)) % focus.size()
 		var target := str(focus[focus_index])
 		var current := int(attributes.get(target,1))
 		if current < 99:
