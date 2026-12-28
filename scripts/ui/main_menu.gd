@@ -53,7 +53,7 @@ func _build_interface() -> void:
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	description.custom_minimum_size = Vector2(380, 110)
 	branding.add_child(description)
-	branding.add_child(_label("EARLY PRE-ALPHA  •  VERSION 0.1.0", 12, MUTED))
+	branding.add_child(_label("EARLY PRE-ALPHA  •  VERSION 0.2.0", 12, MUTED))
 
 	var right_panel := PanelContainer.new()
 	right_panel.custom_minimum_size = Vector2(430, 0)
