@@ -127,9 +127,13 @@ static func list_profiles() -> Array[Dictionary]:
 
 
 static func load_profile(profile_id: String) -> Dictionary:
-	if profile_id.is_empty() or profile_id.contains("/") or profile_id.contains("\\"):
+	if profile_id.is_empty() or profile_id.contains("/") or profile_id.contains("\\") or profile_id.contains(".."):
 		return {"ok":false,"error":"Invalid profile identifier."}
-	var profile := _read_profile("%s/%s.json" % [SAVE_DIRECTORY,profile_id])
+	var profile_path := "%s/%s.json" % [SAVE_DIRECTORY,profile_id]
+	var backup_path := profile_path + ".bak"
+	if not FileAccess.file_exists(profile_path) and FileAccess.file_exists(backup_path):
+		DirAccess.rename_absolute(ProjectSettings.globalize_path(backup_path),ProjectSettings.globalize_path(profile_path))
+	var profile := _read_profile(profile_path)
 	if profile.is_empty():
 		return {"ok":false,"error":"Career save could not be read."}
 	var migrated := _migrate_profile(profile)
@@ -236,9 +240,7 @@ static func _validate_profile(profile: Dictionary) -> bool:
 		var value := int(attributes[key])
 		if value < 1 or value > CareerRules.MAX_ATTRIBUTE:
 			return false
-	if not ClubCatalog.get_by_id(str(player.get("club_id",""))).is_empty():
-		pass
-	else:
+	if ClubCatalog.get_by_id(str(player.get("club_id",""))).is_empty():
 		return false
 	if int(player.get("overall_rating",0)) != CareerRules.calculate_overall(position,attributes):
 		return false
