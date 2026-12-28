@@ -26,57 +26,92 @@ func _build_interface() -> void:
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 38 if side in ["left", "right"] else 28)
-	add_child(margin)
+	var root_margin := MarginContainer.new()
+	root_margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for side in ["left","right","top","bottom"]:
+		root_margin.add_theme_constant_override("margin_" + side, 30 if side in ["left","right"] else 18)
+	add_child(root_margin)
 
-	var layout := HBoxContainer.new()
-	layout.add_theme_constant_override("separation", 34)
-	margin.add_child(layout)
+	var root := VBoxContainer.new()
+	root.add_theme_constant_override("separation",18)
+	root_margin.add_child(root)
 
-	var branding := VBoxContainer.new()
-	branding.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	branding.alignment = BoxContainer.ALIGNMENT_CENTER
-	branding.add_theme_constant_override("separation", 18)
-	layout.add_child(branding)
-	branding.add_child(_label("OPEN-SOURCE FOOTBALL SIMULATOR", 13, ACCENT))
-	branding.add_child(_label("OPENCAREER", 46, TEXT))
-	branding.add_child(_label("Your career. Your club. Your legacy.", 20, MUTED))
-	var description := _label(
-		"Create your footballer, choose a club, develop your attributes "
-		+ "and build a career season by season. Cooperative career for "
-		+ "2–4 players is a core future goal.",
-		17, TEXT
-	)
-	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	description.custom_minimum_size = Vector2(380, 110)
-	branding.add_child(description)
-	branding.add_child(_label("EARLY PRE-ALPHA  •  VERSION 0.2.0", 12, MUTED))
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation",16)
+	root.add_child(header)
+	var brand := _label("OPENCAREER",20,TEXT)
+	header.add_child(brand)
+	var version := _label("PLAYER CAREER SIMULATOR  •  PRE-ALPHA 0.2.0",11,MUTED)
+	version.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	version.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	header.add_child(version)
+	var online_status := _label("●  OFFLINE CAREER",11,ACCENT)
+	header.add_child(online_status)
 
-	var right_panel := PanelContainer.new()
-	right_panel.custom_minimum_size = Vector2(430, 0)
-	right_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	right_panel.add_theme_stylebox_override("panel", _panel_style(PANEL, 18))
-	layout.add_child(right_panel)
-
-	var panel_margin := MarginContainer.new()
-	for side in ["left", "right", "top", "bottom"]:
-		panel_margin.add_theme_constant_override("margin_" + side, 22)
-	right_panel.add_child(panel_margin)
+	var divider := HSeparator.new()
+	root.add_child(divider)
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	panel_margin.add_child(scroll)
+	root.add_child(scroll)
 
 	_content = VBoxContainer.new()
 	_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_content.add_theme_constant_override("separation", 12)
+	_content.add_theme_constant_override("separation",18)
 	scroll.add_child(_content)
 	_show_home()
 
+
+func _show_home() -> void:
+	_clear_content()
+	var intro := VBoxContainer.new()
+	intro.add_theme_constant_override("separation",8)
+	_content.add_child(intro)
+	intro.add_child(_label("YOUR JOURNEY STARTS HERE",12,ACCENT))
+	intro.add_child(_label("Build your football legacy.",34,TEXT))
+	var subtitle := _label("Create a player. Earn your place. Make every season count.",16,MUTED)
+	intro.add_child(subtitle)
+
+	var feature_card := _make_card()
+	_content.add_child(feature_card)
+	var feature_body := VBoxContainer.new()
+	feature_body.add_theme_constant_override("separation",10)
+	feature_card.add_child(feature_body)
+	feature_body.add_child(_label("THE ROAD TO THE TOP",12,ACCENT))
+	feature_body.add_child(_label("Every great career begins with one opportunity.",23,TEXT))
+	feature_body.add_child(_label(
+		"Shape your player, develop your strengths, negotiate contracts and find the club where you belong. "
+		+ "A cooperative career for 2–4 players is planned for a future update.",
+		14,MUTED
+	))
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation",12)
+	feature_body.add_child(actions)
+	_add_button_to(actions,"START NEW CAREER",_show_career_form,true)
+	_add_button_to(actions,"CONTINUE CAREER",_show_profiles)
+
+	var info_grid := GridContainer.new()
+	info_grid.columns = 3
+	info_grid.add_theme_constant_override("h_separation",12)
+	info_grid.add_theme_constant_override("v_separation",12)
+	_content.add_child(info_grid)
+	for item in [
+		["01","CREATE","Build your player and choose a position."],
+		["02","DEVELOP","Train attributes and manage your condition."],
+		["03","PROGRESS","Move through seasons, contracts and clubs."]
+	]:
+		var card := _make_card()
+		info_grid.add_child(card)
+		var body := VBoxContainer.new()
+		body.add_theme_constant_override("separation",7)
+		card.add_child(body)
+		body.add_child(_label(item[0],12,ACCENT))
+		body.add_child(_label(item[1],15,TEXT))
+		body.add_child(_label(item[2],12,MUTED))
+	var footer := _label("OPEN SOURCE  •  BUILT WITH GODOT  •  YOUR CAREER, YOUR CLUB, YOUR LEGACY",10,MUTED)
+	_content.add_child(footer)
 
 func _show_home() -> void:
 	_clear_content()
@@ -181,61 +216,135 @@ func _show_dashboard() -> void:
 	if _active_profile.is_empty():
 		_show_home()
 		return
-	var player: Dictionary = _active_profile.get("player", {})
-	var career: Dictionary = _active_profile.get("career", {})
-	var contract: Dictionary = career.get("contract", {})
-	var attributes: Dictionary = player.get("attributes", {})
+	var player: Dictionary = _active_profile.get("player",{})
+	var career: Dictionary = _active_profile.get("career",{})
+	var contract: Dictionary = career.get("contract",{})
+	var attributes: Dictionary = player.get("attributes",{})
+	var club_name := str(player.get("club_name","Free agent"))
 
-	_content.add_child(_label("CAREER HUB", 13, ACCENT))
-	_content.add_child(_label(str(player.get("name", "Player")), 27, TEXT))
-	_content.add_child(_label("%s  •  Age %s  •  %s" % [
-		str(player.get("position", "CM")),
-		str(player.get("age", 18)),
-		str(player.get("nationality", "Nationality not set"))
-	], 13, MUTED))
+	var heading := HBoxContainer.new()
+	_content.add_child(heading)
+	var heading_left := VBoxContainer.new()
+	heading_left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heading.add_child(heading_left)
+	heading_left.add_child(_label("PLAYER DASHBOARD  /  SEASON %02d" % int(career.get("season",1)),11,ACCENT))
+	heading_left.add_child(_label("Welcome back, %s" % str(player.get("name","Player")),28,TEXT))
+	_add_button_to(heading,"MAIN MENU",_show_home)
 
-	var club_name := str(player.get("club_name", "Free agent"))
-	_content.add_child(_label(club_name, 18, ACCENT))
-	_content.add_child(_label("Overall rating: %s" % str(player.get("overall_rating", 1)), 16, TEXT))
-	_content.add_child(_label("Season %s  •  Training points: %s" % [
-		str(career.get("season", 1)), str(career.get("training_points", 0))
-	], 13, MUTED))
-	_add_section("PLAYER ATTRIBUTES")
+	var hero := _make_card(Color("#173542"))
+	_content.add_child(hero)
+	var hero_row := HBoxContainer.new()
+	hero_row.add_theme_constant_override("separation",22)
+	hero.add_child(hero_row)
+	var player_identity := VBoxContainer.new()
+	player_identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	player_identity.add_theme_constant_override("separation",6)
+	hero_row.add_child(player_identity)
+	player_identity.add_child(_label("CURRENT CLUB  •  %s" % str(player.get("position","CM")),11,ACCENT))
+	player_identity.add_child(_label(club_name,25,TEXT))
+	player_identity.add_child(_label("%s  /  Age %s  /  %s" % [
+		str(player.get("nationality","Nationality not set")),
+		str(player.get("age",18)),
+		str(career.get("squad_role","Prospect"))
+	],13,MUTED))
+	var rating_column := VBoxContainer.new()
+	rating_column.custom_minimum_size.x = 150
+	rating_column.alignment = BoxContainer.ALIGNMENT_CENTER
+	rating_column.add_child(_label("OVERALL",11,MUTED))
+	rating_column.add_child(_label("%02d" % int(player.get("overall_rating",1)),42,ACCENT))
+	hero_row.add_child(rating_column)
+
+	var metrics := GridContainer.new()
+	metrics.columns = 4
+	metrics.add_theme_constant_override("h_separation",12)
+	metrics.add_theme_constant_override("v_separation",12)
+	_content.add_child(metrics)
+	_add_metric(metrics,"FITNESS","%d%%" % int(player.get("fitness",90)),ACCENT)
+	_add_metric(metrics,"MORALE","%d%%" % int(player.get("morale",65)),TEXT)
+	_add_metric(metrics,"FORM","%d%%" % int(player.get("form",50)),TEXT)
+	_add_metric(metrics,"TRAINING POINTS","%d" % int(career.get("training_points",0)),ACCENT)
+
+	var section_header := HBoxContainer.new()
+	_content.add_child(section_header)
+	var attr_title := _label("PLAYER ATTRIBUTES",15,TEXT)
+	attr_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	section_header.add_child(attr_title)
+	section_header.add_child(_label("TRAIN TO IMPROVE  •  MAX 99",10,MUTED))
+
+	var attributes_grid := GridContainer.new()
+	attributes_grid.columns = 2
+	attributes_grid.add_theme_constant_override("h_separation",12)
+	attributes_grid.add_theme_constant_override("v_separation",10)
+	_content.add_child(attributes_grid)
 	for attribute in CareerRules.ATTRIBUTE_KEYS:
-		var value := int(attributes.get(attribute, 1))
-		var row := HBoxContainer.new()
-		var name_label := _label(attribute.capitalize(), 12, TEXT)
-		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(name_label)
-		row.add_child(_label("%02d" % value, 12, ACCENT))
-		_content.add_child(row)
+		var value := int(attributes.get(attribute,1))
+		var card := _make_card()
+		attributes_grid.add_child(card)
+		var body := VBoxContainer.new()
+		body.add_theme_constant_override("separation",6)
+		card.add_child(body)
+		var top := HBoxContainer.new()
+		body.add_child(top)
+		var attr_label := _label(attribute.capitalize(),13,TEXT)
+		attr_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		top.add_child(attr_label)
+		top.add_child(_label("%02d / 99" % value,12,ACCENT))
 		var bar := ProgressBar.new()
 		bar.min_value = 1
 		bar.max_value = 99
 		bar.value = value
 		bar.show_percentage = false
-		bar.custom_minimum_size.y = 7
-		_content.add_child(bar)
-		if int(career.get("training_points", 0)) > 0 and value < 99:
-			var expected_gain := CareerRules.expected_training_gain(int(player.get("age",18)), value)
-			_add_button("TRAIN %s  (+%d)" % [attribute.to_upper(), expected_gain], _train_attribute.bind(attribute))
+		bar.custom_minimum_size.y = 8
+		body.add_child(bar)
+		if int(career.get("training_points",0)) > 0 and value < 99:
+			var gain := CareerRules.expected_training_gain(int(player.get("age",18)),value)
+			_add_button_to(body,"TRAIN  +%d" % gain,_train_attribute.bind(attribute),false,34)
 
-	_add_section("CONTRACT")
-	_content.add_child(_label("Club: %s" % str(contract.get("club_name", club_name)), 13, TEXT))
-	_content.add_child(_label("Weekly wage: %s credits" % str(contract.get("weekly_wage", 0)), 13, MUTED))
-	_content.add_child(_label("Years remaining: %s" % str(contract.get("years_remaining", 0)), 13, MUTED))
-	_content.add_child(_label("Status: %s" % str(contract.get("status", "Unknown")), 13, MUTED))
+	var lower_grid := GridContainer.new()
+	lower_grid.columns = 2
+	lower_grid.add_theme_constant_override("h_separation",12)
+	lower_grid.add_theme_constant_override("v_separation",12)
+	_content.add_child(lower_grid)
+	var contract_card := _make_card()
+	lower_grid.add_child(contract_card)
+	var contract_body := VBoxContainer.new()
+	contract_body.add_theme_constant_override("separation",8)
+	contract_card.add_child(contract_body)
+	contract_body.add_child(_label("CONTRACT",11,ACCENT))
+	contract_body.add_child(_label("%s  •  %s years left" % [
+		str(contract.get("status","Unknown")),str(contract.get("years_remaining",0))
+	],16,TEXT))
+	contract_body.add_child(_label("Weekly wage  %s credits" % str(contract.get("weekly_wage",0)),13,MUTED))
+	var progress_card := _make_card()
+	lower_grid.add_child(progress_card)
+	var progress_body := VBoxContainer.new()
+	progress_body.add_theme_constant_override("separation",8)
+	progress_card.add_child(progress_body)
+	progress_body.add_child(_label("SEASON PROGRESS",11,ACCENT))
+	progress_body.add_child(_label("WEEK %02d  /  38" % int(career.get("week",1)),19,TEXT))
+	var week_bar := ProgressBar.new()
+	week_bar.min_value = 0
+	week_bar.max_value = 38
+	week_bar.value = int(career.get("week",1))
+	week_bar.show_percentage = false
+	week_bar.custom_minimum_size.y = 8
+	progress_body.add_child(week_bar)
+	progress_body.add_child(_label("Appearances %d   •   Goals %d   •   Assists %d" % [
+		int(career.get("appearances",0)),int(career.get("goals",0)),int(career.get("assists",0))
+	],12,MUTED))
 
-	_add_section("CAREER PROGRESSION")
-	_content.add_child(_label("Appearances: %s  •  Goals: %s  •  Assists: %s" % [
-		str(career.get("appearances", 0)),
-		str(career.get("goals", 0)),
-		str(career.get("assists", 0))
-	], 12, MUTED))
-	_add_button("CAREER MANAGEMENT", _show_career_management, true)
-	_add_button("ADVANCE TO NEXT WEEK", _advance_week)
-	_add_button("SAVE CAREER", _save_current_profile)
-	_add_button("MAIN MENU", _show_home)
+	var action_row := HBoxContainer.new()
+	action_row.add_theme_constant_override("separation",10)
+	_content.add_child(action_row)
+	_add_button_to(action_row,"CAREER MANAGEMENT",_show_career_management,true)
+	_add_button_to(action_row,"ADVANCE WEEK",_advance_week)
+	_add_button_to(action_row,"SAVE CAREER",_save_current_profile)
+
+	var injury := str(player.get("injury",""))
+	if not injury.is_empty():
+		_content.add_child(_label("INJURY ALERT  •  %s — %d weeks remaining" % [
+			injury,int(player.get("injury_weeks",0))
+		],12,Color("#ffb3a7")))
 
 
 func _train_attribute(attribute: String) -> void:
@@ -413,6 +522,43 @@ func _show_about() -> void:
 		14, MUTED
 	))
 	_add_button("BACK", _show_home)
+
+
+func _make_card(color: Color = PANEL) -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var style := _panel_style(color,12)
+	style.content_margin_left = 16
+	style.content_margin_right = 16
+	style.content_margin_top = 14
+	style.content_margin_bottom = 14
+	panel.add_theme_stylebox_override("panel",style)
+	return panel
+
+
+func _add_metric(parent: Control, caption: String, value: String, value_color: Color) -> void:
+	var card := _make_card()
+	parent.add_child(card)
+	var body := VBoxContainer.new()
+	body.add_theme_constant_override("separation",5)
+	card.add_child(body)
+	body.add_child(_label(caption,10,MUTED))
+	body.add_child(_label(value,24,value_color))
+
+
+func _add_button_to(parent: Node, caption: String, callback: Callable, highlighted: bool = false, height: int = 42) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size = Vector2(0,height)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.add_theme_font_size_override("font_size",12)
+	button.add_theme_color_override("font_color",BG if highlighted else TEXT)
+	button.add_theme_color_override("font_hover_color",BG)
+	button.add_theme_stylebox_override("normal",_panel_style(ACCENT if highlighted else PANEL_LIGHT,8))
+	button.add_theme_stylebox_override("hover",_panel_style(ACCENT,8))
+	button.add_theme_stylebox_override("pressed",_panel_style(Color("#75c99c"),8))
+	button.pressed.connect(callback)
+	parent.add_child(button)
 
 
 func _add_field_label(caption: String) -> void:
