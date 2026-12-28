@@ -31,7 +31,8 @@ const POSITION_BASE := {
 
 
 static func starting_attributes(position: String) -> Dictionary:
-	return (POSITION_BASE.get(position, POSITION_BASE["CM"]) as Dictionary).duplicate(true)
+	var source: Dictionary = POSITION_BASE.get(position, POSITION_BASE["CM"])
+	return source.duplicate(true)
 
 
 static func calculate_overall(position: String, attributes: Dictionary) -> int:
