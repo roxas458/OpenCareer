@@ -32,8 +32,7 @@ static func simulate_week(profile: Dictionary) -> Dictionary:
 		str(career.get("season",1)),
 		str(week)
 	]
-	var rng := RandomNumberGenerator.new()
-	rng.seed = seed_text.hash()
+	var seed := _string_seed(seed_text)
 
 	var home := week % 2 == 1
 	var player_team_strength := _club_strength(current_club)
@@ -42,8 +41,12 @@ static func simulate_week(profile: Dictionary) -> Dictionary:
 	var home_bonus := 4.0 if home else -4.0
 	var team_goal_mean := clampf(1.25 + (strength_gap + home_bonus) * 0.035,0.35,2.8)
 	var opponent_goal_mean := clampf(1.2 - (strength_gap + home_bonus) * 0.03,0.3,2.7)
-	var team_goals := _roll_goals(rng,team_goal_mean)
-	var opponent_goals := _roll_goals(rng,opponent_goal_mean)
+	var team_roll := _roll_goals(seed,team_goal_mean)
+	seed = int(team_roll["seed"])
+	var opponent_roll := _roll_goals(seed,opponent_goal_mean)
+	seed = int(opponent_roll["seed"])
+	var team_goals := int(team_roll["goals"])
+	var opponent_goals := int(opponent_roll["goals"])
 
 	var role := str(career.get("squad_role","Prospect"))
 	var appearance_chance := 0.25
@@ -60,7 +63,9 @@ static func simulate_week(profile: Dictionary) -> Dictionary:
 		appearance_chance *= 0.55
 	if str(player.get("injury","")) != "":
 		appearance_chance = 0.0
-	var appeared := rng.randf() <= appearance_chance
+	var appearance_roll := _random_unit(seed)
+	seed = int(appearance_roll["seed"])
+	var appeared := float(appearance_roll["value"]) <= appearance_chance
 	var match_rating := 0.0
 	var player_goals := 0
 	var player_assists := 0
@@ -69,7 +74,9 @@ static func simulate_week(profile: Dictionary) -> Dictionary:
 		var overall := int(player.get("overall_rating",1))
 		var fitness_factor := float(player.get("fitness",90)) / 100.0
 		var form_factor := (float(player.get("form",50)) - 50.0) * 0.025
-		var performance := float(overall) * 0.045 + fitness_factor + form_factor + rng.randf_range(-0.65,0.65)
+		var performance_roll := _random_unit(seed)
+		seed = int(performance_roll["seed"])
+		var performance := float(overall) * 0.045 + fitness_factor + form_factor + (float(performance_roll["value"]) * 1.3 - 0.65)
 		match_rating = snappedf(clampf(performance,4.0,10.0),0.1)
 		var position := str(player.get("position","CM"))
 		var attacking := int(attributes.get("shooting",1)) + int(attributes.get("pace",1)) + int(attributes.get("dribbling",1))
@@ -80,9 +87,13 @@ static func simulate_week(profile: Dictionary) -> Dictionary:
 			goal_chance *= 1.35
 		if ["CAM","CM","RW","LW"].has(position):
 			assist_chance *= 1.3
-		if team_goals > 0 and rng.randf() < goal_chance:
+		var goal_roll := _random_unit(seed)
+		seed = int(goal_roll["seed"])
+		if team_goals > 0 and float(goal_roll["value"]) < goal_chance:
 			player_goals = 1
-		if team_goals > player_goals and rng.randf() < assist_chance:
+		var assist_roll := _random_unit(seed)
+		seed = int(assist_roll["seed"])
+		if team_goals > player_goals and float(assist_roll["value"]) < assist_chance:
 			player_assists = 1
 		career["appearances"] = int(career.get("appearances",0)) + 1
 		career["goals"] = int(career.get("goals",0)) + player_goals
@@ -128,12 +139,28 @@ static func _club_strength(club: Dictionary) -> float:
 	return total / float(squad.size()) * 0.65 + float(club.get("reputation",50)) * 0.35
 
 
-static func _roll_goals(rng: RandomNumberGenerator, mean: float) -> int:
+static func _string_seed(value: String) -> int:
+	var seed := 17
+	for index in range(value.length()):
+		seed = int(posmod(seed * 31 + value.unicode_at(index),2147483647))
+	return maxi(seed,1)
+
+
+static func _random_unit(seed: int) -> Dictionary:
+	var next_seed := int(posmod(seed * 1103515245 + 12345,2147483647))
+	return {"seed":next_seed,"value":float(next_seed) / 2147483647.0}
+
+
+static func _roll_goals(seed: int, mean: float) -> Dictionary:
 	var goals := 0
 	var attempts := 0
 	var probability := clampf(mean / 3.0,0.08,0.82)
-	while attempts < 5 and rng.randf() < probability:
+	while attempts < 5:
+		var roll := _random_unit(seed)
+		seed = int(roll["seed"])
+		if float(roll["value"]) >= probability:
+			break
 		goals += 1
 		attempts += 1
 		probability *= 0.48
-	return goals
+	return {"seed":seed,"goals":goals}
