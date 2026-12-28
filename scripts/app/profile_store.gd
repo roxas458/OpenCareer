@@ -61,6 +61,8 @@ static func save_profile(profile: Dictionary) -> Dictionary:
 
 	var save_data := profile.duplicate(true)
 	save_data["schema_version"] = PROFILE_SCHEMA_VERSION
+	if not _validate_profile(save_data):
+		return {"ok":false,"error":"Career profile data failed validation."}
 	var file := FileAccess.open(temp_path,FileAccess.WRITE)
 	if file == null:
 		return {"ok":false,"error":"Could not open temporary career save."}
@@ -107,7 +109,7 @@ static func list_profiles() -> Array[Dictionary]:
 			var profile := _read_profile(SAVE_DIRECTORY + "/" + file_name)
 			if not profile.is_empty():
 				var migrated := _migrate_profile(profile)
-				if not migrated.is_empty():
+				if not migrated.is_empty() and _validate_profile(migrated):
 					profiles.append(migrated)
 		file_name = directory.get_next()
 	directory.list_dir_end()
@@ -124,8 +126,8 @@ static func load_profile(profile_id: String) -> Dictionary:
 	if profile.is_empty():
 		return {"ok":false,"error":"Career save could not be read."}
 	var migrated := _migrate_profile(profile)
-	if migrated.is_empty():
-		return {"ok":false,"error":"Unsupported career save format."}
+	if migrated.is_empty() or str(migrated.get("profile_id","")) != profile_id or not _validate_profile(migrated):
+		return {"ok":false,"error":"Career save is invalid or does not match the requested profile."}
 	return {"ok":true,"profile":migrated}
 
 
@@ -144,18 +146,23 @@ static func _migrate_profile(profile: Dictionary) -> Dictionary:
 	var version := int(profile.get("schema_version",1))
 	if version > PROFILE_SCHEMA_VERSION:
 		return {}
+	if typeof(profile.get("player",{})) != TYPE_DICTIONARY or typeof(profile.get("career",{})) != TYPE_DICTIONARY:
+		return {}
 	var migrated := profile.duplicate(true)
 	var player: Dictionary = migrated.get("player",{}).duplicate(true)
 	var career: Dictionary = migrated.get("career",{}).duplicate(true)
 	if version < 2:
 		var position := str(player.get("position","CM"))
+		if not CareerRules.POSITION_BASE.has(position):
+			position = "CM"
+		player["position"] = position
 		var attrs := CareerRules.starting_attributes(position)
 		player["attributes"] = attrs
 		player["overall_rating"] = CareerRules.calculate_overall(position,attrs)
 		var fallback_club := ClubCatalog.get_by_id("eastvale")
 		var club_id := str(player.get("club_id",""))
 		var club_name := str(player.get("club",""))
-		if club_id.is_empty():
+		if club_id.is_empty() or ClubCatalog.get_by_id(club_id).is_empty():
 			club_id = str(fallback_club["id"])
 			club_name = str(fallback_club["name"])
 		player["club_id"] = club_id
@@ -191,3 +198,69 @@ static func _make_profile_id(player_name: String) -> String:
 	if safe_name.is_empty():
 		safe_name = "player"
 	return "%s_%s" % [safe_name,str(Time.get_ticks_usec())]
+
+
+static func _validate_profile(profile: Dictionary) -> bool:
+	if str(profile.get("profile_id","")).is_empty():
+		return false
+	var profile_id := str(profile["profile_id"])
+	if profile_id.contains("/") or profile_id.contains("\\") or profile_id.contains(".."):
+		return false
+	if int(profile.get("schema_version",0)) != PROFILE_SCHEMA_VERSION:
+		return false
+	if typeof(profile.get("player",null)) != TYPE_DICTIONARY or typeof(profile.get("career",null)) != TYPE_DICTIONARY:
+		return false
+	var player: Dictionary = profile["player"]
+	var career: Dictionary = profile["career"]
+	var position := str(player.get("position",""))
+	if not CareerRules.POSITION_BASE.has(position):
+		return false
+	if str(player.get("name","")).strip_edges().is_empty():
+		return false
+	var age := int(player.get("age",0))
+	if age < 16 or age > 60:
+		return false
+	if typeof(player.get("attributes",null)) != TYPE_DICTIONARY:
+		return false
+	var attributes: Dictionary = player["attributes"]
+	for key in CareerRules.ATTRIBUTE_KEYS:
+		if not attributes.has(key):
+			return false
+		var value := int(attributes[key])
+		if value < 1 or value > CareerRules.MAX_ATTRIBUTE:
+			return false
+	if not ClubCatalog.get_by_id(str(player.get("club_id",""))).is_empty():
+		pass
+	else:
+		return false
+	if int(player.get("overall_rating",0)) != CareerRules.calculate_overall(position,attributes):
+		return false
+	for key in ["fitness","morale","form"]:
+		var condition_value := int(player.get(key,-1))
+		if condition_value < 0 or condition_value > 100:
+			return false
+	if int(player.get("injury_weeks",0)) < 0:
+		return false
+	if int(career.get("season",0)) < 1:
+		return false
+	var week := int(career.get("week",0))
+	if week < 1 or week > 38:
+		return false
+	if int(career.get("training_points",-1)) < 0:
+		return false
+	if not CareerRules.TRAINING_PLANS.has(str(career.get("training_plan",""))):
+		return false
+	if typeof(career.get("contract",null)) != TYPE_DICTIONARY:
+		return false
+	var contract: Dictionary = career["contract"]
+	if str(contract.get("club_id","")) != str(player.get("club_id","")):
+		return false
+	if ClubCatalog.get_by_id(str(contract.get("club_id",""))).is_empty():
+		return false
+	if int(contract.get("years_remaining",-1)) < 0 or int(contract.get("years_remaining",-1)) > 5:
+		return false
+	if int(contract.get("weekly_wage",-1)) < 0:
+		return false
+	if not ["Active","Expired"].has(str(contract.get("status",""))):
+		return false
+	return true
