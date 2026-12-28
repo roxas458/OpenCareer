@@ -1,0 +1,29 @@
+name: OpenCareer Windows export
+
+on:
+  workflow_dispatch:
+
+jobs:
+  export-windows:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Import project resources
+        run: godot --headless --editor --path . --quit
+      - name: Run career regression tests
+        run: godot --headless --path . --script res://tests/smoke_test.gd
+      - name: Export Windows x64 executable
+        run: |
+          mkdir -p build/Windows
+          godot --headless --path . --export-release "Windows Desktop" build/Windows/OpenCareer.exe
+          test -s build/Windows/OpenCareer.exe
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenCareer-0.2.0-Windows-x64
+          path: build/Windows/
+          if-no-files-found: error
+          retention-days: 30
