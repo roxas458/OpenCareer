@@ -78,7 +78,8 @@ static func growth_factor(age: int) -> float:
 
 
 static func plan(plan_id: String) -> Dictionary:
-	return (TRAINING_PLANS.get(plan_id, TRAINING_PLANS["balanced"]) as Dictionary).duplicate(true)
+	var selected: Dictionary = TRAINING_PLANS.get(plan_id, TRAINING_PLANS["balanced"])
+	return selected.duplicate(true)
 
 
 static func training_plan_ids() -> Array[String]:

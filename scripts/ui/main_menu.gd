@@ -231,7 +231,8 @@ func _show_dashboard() -> void:
 		str(career.get("goals", 0)),
 		str(career.get("assists", 0))
 	], 12, MUTED))
-	_add_button("ADVANCE TO NEXT SEASON", _advance_season)
+	_add_button("CAREER MANAGEMENT", _show_career_management, true)
+	_add_button("ADVANCE TO NEXT WEEK", _advance_week)
 	_add_button("SAVE CAREER", _save_current_profile)
 	_add_button("MAIN MENU", _show_home)
 

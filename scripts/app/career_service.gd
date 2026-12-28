@@ -42,8 +42,8 @@ static func advance_week(profile: Dictionary) -> Dictionary:
 	var attributes: Dictionary = player.get("attributes",{}).duplicate(true)
 	var focus: Array = plan.get("focus",[])
 	var growth := CareerRules.growth_factor(int(player.get("age",18)))
-	if not focus.is_empty():
-		var target := str(focus[int(career.get("week",1)) % focus.size()])
+	if not focus.is_empty() and int(career.get("week",1)) % 4 == 0:
+		var target := str(focus[int(career.get("week",1)) / 4 % focus.size()])
 		var current := int(attributes.get(target,1))
 		if current < 99:
 			var gain := 1 if growth >= 0.85 else 0
@@ -130,8 +130,9 @@ static func accept_transfer(profile: Dictionary, target_club_id: String) -> Dict
 	contract["status"] = "Active"
 	career["contract"] = contract
 	career["squad_role"] = role
-	career["transfer_history"] = career.get("transfer_history",[])
-	career["transfer_history"].append({"club_id":target_club_id,"club_name":target["name"],"season":int(career.get("season",1)),"week":int(career.get("week",1))})
+	var transfer_history: Array = career.get("transfer_history",[])
+	transfer_history.append({"club_id":target_club_id,"club_name":target["name"],"season":int(career.get("season",1)),"week":int(career.get("week",1))})
+	career["transfer_history"] = transfer_history
 	var updated := profile.duplicate(true)
 	updated["player"] = player
 	updated["career"] = career
