@@ -97,8 +97,9 @@ func _build_pitch() -> void:
 	_add_box("Pitch",Vector3(0.0,-0.5,0.0),Vector3(FIELD_WIDTH,1.0,FIELD_LENGTH),Color("#397d55"),true)
 	_add_box("LeftBoundary",Vector3(-FIELD_WIDTH/2.0,0.3,0.0),Vector3(0.5,1.0,FIELD_LENGTH),Color("#244c38"),true)
 	_add_box("RightBoundary",Vector3(FIELD_WIDTH/2.0,0.3,0.0),Vector3(0.5,1.0,FIELD_LENGTH),Color("#244c38"),true)
-	_add_box("FarBoundary",Vector3(0.0,0.3,-FIELD_LENGTH/2.0),Vector3(FIELD_WIDTH,1.0,0.5),Color("#244c38"),true)
-	_add_box("NearBoundary",Vector3(0.0,0.3,FIELD_LENGTH/2.0),Vector3(FIELD_WIDTH,1.0,0.5),Color("#244c38"),true)
+	for side_x in [-10.75,10.75]:
+		_add_box("FarBoundary",Vector3(side_x,0.3,-FIELD_LENGTH/2.0),Vector3(8.5,1.0,0.5),Color("#244c38"),true)
+		_add_box("NearBoundary",Vector3(side_x,0.3,FIELD_LENGTH/2.0),Vector3(8.5,1.0,0.5),Color("#244c38"),true)
 
 	_add_line(Vector3(0.0,0.015,0.0),Vector3(FIELD_WIDTH,0.025,0.08),Color("#e7f0e9"))
 	_add_line(Vector3(0.0,0.015,-FIELD_LENGTH/2.0+7.0),Vector3(FIELD_WIDTH*0.72,0.025,0.07),Color("#e7f0e9"))
