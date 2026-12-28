@@ -7,7 +7,7 @@ OpenCareer is an independent football project focused on the journey of an indiv
 > Early pre-alpha. Roadmap features are plans unless explicitly marked implemented.
 
 ## Current development
-**Milestone:** 0.2.0 — Career Depth & Club Systems  
+**Milestone:** 0.3.0 — Global Career & Matchday Overhaul  
 **Engine:** Godot 4.x · **Language:** GDScript · **Initial target:** Windows x64
 
 The interface now uses a full-width career dashboard, player overview, condition metrics, two-column attribute cards, contract summary, season progress, and a match centre with recent form.
