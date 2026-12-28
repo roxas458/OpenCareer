@@ -102,12 +102,19 @@ static func list_profiles() -> Array[Dictionary]:
 	var directory := DirAccess.open(SAVE_DIRECTORY)
 	if directory == null:
 		return profiles
+	var files := DirAccess.get_files_at(SAVE_DIRECTORY)
+	for backup_name in files:
+		if backup_name.ends_with(".json.bak"):
+			var backup_path := "%s/%s" % [SAVE_DIRECTORY,backup_name]
+			var primary_path := backup_path.trim_suffix(".bak")
+			if not FileAccess.file_exists(primary_path):
+				DirAccess.rename_absolute(ProjectSettings.globalize_path(backup_path),ProjectSettings.globalize_path(primary_path))
 	directory.list_dir_begin()
 	var file_name := directory.get_next()
 	while not file_name.is_empty():
 		if not directory.current_is_dir() and file_name.ends_with(".json"):
 			var profile := _read_profile(SAVE_DIRECTORY + "/" + file_name)
-			if not profile.is_empty():
+			if not profile.is_empty() and str(profile.get("profile_id","")) == file_name.get_basename():
 				var migrated := _migrate_profile(profile)
 				if not migrated.is_empty() and _validate_profile(migrated):
 					profiles.append(migrated)
