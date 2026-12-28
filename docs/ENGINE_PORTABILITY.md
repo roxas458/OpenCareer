@@ -12,6 +12,8 @@ A future port is a substantial engineering project, not an automatic conversion.
 ### 1. Domain layer — engine-independent
 Owns rules and data:
 - Player identity and attributes.
+- Position-specific overall-rating calculation.
+- Training progression and season/contract rules.
 - Career progression, contracts, transfers, and season state.
 - Match rules, score, clock, and event definitions.
 - Team and competition data.
@@ -22,7 +24,8 @@ Prefer plain data structures and explicit interfaces. Core rules must not depend
 ### 2. Application layer
 Coordinates use cases:
 - Create or load a career.
-- Advance a career week or season.
+- Train a player attribute.
+- Advance a career season.
 - Apply match results.
 - Validate a transfer or contract decision.
 - Serialize and migrate career data.
@@ -34,13 +37,22 @@ Contains GDScript nodes and scenes, UI and input, rendering, animation, audio, p
 
 This layer translates engine events into application commands and presents application state.
 
+## Current implementation boundaries
+- `career_rules.gd` contains position-based starting attributes, rating weights, and attribute training calculations as plain data operations.
+- `career_service.gd` coordinates training, season advancement, and persistence.
+- `club_catalog.gd` holds a small fictional club dataset.
+- `profile_store.gd` owns versioned JSON persistence and migration.
+- `main_menu.gd` is the Godot-specific UI adapter.
+
+These boundaries are an initial foundation, not yet a complete clean architecture. Keep expanding them as gameplay systems are added.
+
 ## Data and interface rules
 - Use versioned save data with an explicit schema_version.
 - Keep persistent career data separate from scene state.
 - Avoid storing references to scene nodes in save files.
 - Define stable identifiers for players, clubs, competitions, and matches.
 - Keep simulation time and match state explicit rather than relying on frame timing.
-- Test domain rules independently of the scene tree as the domain layer grows.
+- Test domain rules independently of the scene tree.
 
 ## Future migration path
 1. Stabilize domain data models and rules.
@@ -52,4 +64,4 @@ This layer translates engine events into application commands and presents appli
 7. Only then consider retiring the Godot adapter.
 
 ## Current status
-The initial profile storage module is plain-data oriented, but the project is still an early prototype. The complete domain/application separation described above is a target architecture and will be introduced incrementally.
+The career rules and progression services are now separated from the main menu, and profile saves use a versioned JSON schema. The project remains an early prototype; additional decoupling and tests are required before a real engine migration could be considered.
