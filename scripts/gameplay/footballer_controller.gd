@@ -63,6 +63,19 @@ func _physics_process(delta: float) -> void:
 			_kick_ball(15.0,0.08)
 		elif Input.is_action_just_pressed("pass"):
 			_kick_ball(8.0,0.18)
+		elif Input.is_action_just_pressed("first_touch"):
+			_first_touch(direction)
+
+
+func _first_touch(movement_direction: Vector3) -> void:
+	if ball == null or not is_instance_valid(ball):
+		return
+	if global_position.distance_to(ball.global_position) > 2.1:
+		return
+	var touch_direction := movement_direction
+	if touch_direction.length_squared() < 0.01:
+		touch_direction = -global_transform.basis.z
+	ball.call("receive_touch",touch_direction)
 
 
 func _kick_ball(power: float, lift: float) -> void:
