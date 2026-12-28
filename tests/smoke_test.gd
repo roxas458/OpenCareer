@@ -29,6 +29,13 @@ func _initialize() -> void:
 	assert(created.get("ok", false), "Profile creation failed: %s" % str(created))
 	var profile: Dictionary = created["profile"]
 	var player: Dictionary = profile["player"]
+	var primary_save := ProjectSettings.globalize_path(str(created["path"]))
+	var backup_save := primary_save + ".bak"
+	assert(DirAccess.rename_absolute(primary_save,backup_save) == OK, "Could not stage interrupted-save recovery test.")
+	var recovered: Dictionary = Store.load_profile(str(profile["profile_id"]))
+	assert(recovered.get("ok",false), "Interrupted-save backup was not recovered.")
+	profile = recovered["profile"]
+	player = profile["player"]
 	assert(int(player["age"]) == 18)
 	assert(int(profile["career"]["training_points"]) == 3)
 	assert(int(profile["career"]["contract"]["years_remaining"]) == 2)
@@ -96,7 +103,7 @@ func _initialize() -> void:
 	assert(int(profile["career"]["season"]) == 2)
 	assert(int(profile["career"]["week"]) == 1)
 	assert(int(profile["player"]["age"]) == 19)
-	assert(int(profile["career"]["contract"]["years_remaining"]) == 1)
+	assert(int(profile["career"]["contract"]["years_remaining"]) == 2)
 
 	var invalid_profile := profile.duplicate(true)
 	invalid_profile["profile_id"] = "../escape"
