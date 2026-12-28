@@ -14,6 +14,11 @@ func _initialize() -> void:
 	assert(Rules.expected_training_gain(18, 64) == 2)
 	assert(Rules.expected_training_gain(25, 64) == 1)
 	assert(Rules.expected_training_gain(18, 99) == 0)
+	for position in Rules.POSITION_WEIGHTS.keys():
+		var weight_total := 0.0
+		for weight in Rules.POSITION_WEIGHTS[position].values():
+			weight_total += float(weight)
+		assert(is_equal_approx(weight_total,1.0), "Position weights must total 1.0 for %s." % str(position))
 
 	var created: Dictionary = Store.create_profile(
 		"OpenCareer Smoke %s" % str(Time.get_ticks_usec()),
@@ -58,6 +63,10 @@ func _initialize() -> void:
 	assert(int(profile["career"]["contract"]["years_remaining"]) == 2)
 	assert(int(profile["career"]["contract"]["weekly_wage"]) == 600)
 
+	var offer_result: Dictionary = Service.transfer_offer(profile,"stoneford")
+	assert(offer_result.get("ok",false), "Transfer offer calculation failed.")
+	assert(int(offer_result["offer"]["weekly_wage"]) >= int(profile["player"]["overall_rating"]) * 8)
+	assert(str(offer_result["offer"]["role"]) != "")
 	var transfer_result: Dictionary = Service.accept_transfer(profile, "stoneford")
 	assert(transfer_result.get("ok", false), "Transfer failed: %s" % str(transfer_result))
 	profile = transfer_result["profile"]
@@ -92,6 +101,10 @@ func _initialize() -> void:
 	var invalid_profile := profile.duplicate(true)
 	invalid_profile["profile_id"] = "../escape"
 	assert(not Store.save_profile(invalid_profile).get("ok", false), "Unsafe profile ID was accepted.")
+	assert(not Store.load_profile("../escape").get("ok",false), "Unsafe load path was accepted.")
+	var invalid_data := profile.duplicate(true)
+	invalid_data["player"]["age"] = 999
+	assert(not Store.save_profile(invalid_data).get("ok",false), "Invalid player age was accepted for saving.")
 
 	var remove_error := DirAccess.remove_absolute(
 		ProjectSettings.globalize_path("%s/%s.json" % [Store.SAVE_DIRECTORY, str(profile["profile_id"])])
