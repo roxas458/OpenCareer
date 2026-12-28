@@ -14,7 +14,7 @@ Owns plain data and deterministic rules:
 - Player identity, position, attributes, and overall rating.
 - Age, development curves, training, form, fitness, and injuries.
 - Clubs, squads, contracts, wages, transfers, and competitions.
-- Match rules, simulation state, events, and results.
+- Match rules, simulation state, fixtures, events, player performance, and results.
 - Career progression and season/calendar logic.
 - Save schema, migrations, and stable entity identifiers.
 

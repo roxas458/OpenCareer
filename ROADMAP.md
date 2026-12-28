@@ -29,7 +29,16 @@ OpenCareer is in early pre-alpha. Roadmap items are plans unless marked complete
 - [ ] User-run Godot runtime validation and regression testing.
 - [x] Initial full-width UI/UX overhaul for the home screen and player dashboard.
 
-## 0.3.0 — Football Gameplay Prototype
+## 0.3.0 — Global Career & Matchday Overhaul
+- [x] Full-width home screen and player career dashboard.
+- [x] Player condition, contract, season progress, and match-centre cards.
+- [x] Deterministic weekly fixture and score simulation.
+- [x] Player appearance selection based on squad role, fitness, and injury.
+- [x] Match ratings, goals, assists, and recent form history.
+- [x] Match simulation regression coverage.
+- [ ] Expanded league schedule, standings, and season awards.
+
+## 0.4.0 — Playable Football Match Prototype
 - [ ] Third-person footballer controller.
 - [ ] Ball movement and collision model.
 - [ ] Passing, shooting, and first-touch mechanics.
@@ -37,14 +46,14 @@ OpenCareer is in early pre-alpha. Roadmap items are plans unless marked complete
 - [ ] Small-sided playable match prototype.
 - [ ] Match clock, score, fouls, and basic rules.
 
-## 0.4.0 — Match AI & Career Integration
+## 0.5.0 — Match AI & Career Integration
 - [ ] Teammate and opponent positioning.
 - [ ] Team tactics and role instructions.
 - [ ] Match events and performance evaluation.
 - [ ] Connect match results to career progression.
 - [ ] Improve animation, camera, and audio feedback.
 
-## 0.5.0 — Cooperative Architecture
+## 0.6.0 — Cooperative Architecture
 - [ ] Define the 2–4 player cooperative career experience.
 - [ ] Choose authoritative session and persistence model.
 - [ ] Define versioned network messages and stable entity IDs.
@@ -52,14 +61,14 @@ OpenCareer is in early pre-alpha. Roadmap items are plans unless marked complete
 - [ ] Synchronize player inputs and authoritative match state.
 - [ ] Handle disconnect, reconnect, and late join safely.
 
-## 0.6.0 — Cooperative Career Prototype
+## 0.7.0 — Cooperative Career Prototype
 - [ ] Shared two-player career session.
 - [ ] Expand to four players.
 - [ ] Shared fixtures and match progression.
 - [ ] Independent player profiles and progression.
 - [ ] Validate save consistency and reconnect behavior.
 
-## 0.7.0+ — Content, Polish & Release Preparation
+## 0.8.0+ — Content, Polish & Release Preparation
 - [ ] Expand leagues and competitions using original or properly licensed data.
 - [ ] Improve stadiums, animation, audio, accessibility, localization, and controllers.
 - [ ] Performance and stability testing.

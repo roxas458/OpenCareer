@@ -31,3 +31,14 @@
 - Added a redesigned home screen with clear new-career and continue-career actions.
 - Rebuilt the player dashboard with a player identity hero, overall rating, condition metrics, attribute cards, contract summary, and season progress.
 - Improved spacing and scrolling by removing the cramped nested dashboard panel.
+
+
+## Unreleased — Global Career & Matchday Overhaul
+- Added deterministic weekly fixtures and fictional match score simulation.
+- Added squad-role, fitness, and injury-aware player appearance selection.
+- Added match ratings, player goals and assists, latest result, and recent form history.
+- Integrated matchday progression into the existing weekly career advance action.
+- Added persistent match history with backward-compatible defaults for existing schema-v3 careers.
+- Expanded regression coverage for deterministic match results and career match history.
+- Added a match-centre panel to the redesigned player dashboard.
+- Kept the match simulation independent from Godot's built-in random-number generator to support the engine-portability goal.
