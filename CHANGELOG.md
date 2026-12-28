@@ -42,3 +42,14 @@
 - Expanded regression coverage for deterministic match results and career match history.
 - Added a match-centre panel to the redesigned player dashboard.
 - Kept the match simulation independent from Godot's built-in random-number generator to support the engine-portability goal.
+
+
+## Unreleased — OpenCareer 0.4.0 Playable Match Foundation
+- Added a procedural 3D training pitch and dedicated match scene.
+- Added a controllable footballer with walking, sprinting, and collision.
+- Added a physics-driven ball with shooting, passing, and directional first-touch controls.
+- Added basic opponent pursuit and two goalkeeper controllers.
+- Added goal-mouth sensors, score tracking, a three-minute match clock, full-time state, and match restart.
+- Added match HUD controls and a PLAY MATCH entry point from the career dashboard.
+- Removed a duplicate main-menu method definition found during source inspection.
+- No build, export, or automated workflow was run; runtime validation remains pending.
