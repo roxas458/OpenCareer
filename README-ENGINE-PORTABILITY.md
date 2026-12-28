@@ -33,6 +33,7 @@ This layer should call interfaces for persistence, clock, networking, and extern
 ### 3. Engine adapter
 Godot-specific code is an adapter:
 - Scenes, UI, input, camera, rendering, animation, audio, and physics.
+- Real-time match controllers, collision bodies, ball rigid-body behavior, and goalkeeper/opponent scene logic.
 - Godot node lifecycle and signal wiring.
 - Platform-specific packaging and engine networking transport.
 
