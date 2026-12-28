@@ -13,6 +13,15 @@ jobs:
         uses: actions/checkout@v4
       - name: Import project resources
         run: godot --headless --editor --path . --quit
+      - name: Install Windows export templates
+        run: |
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
+          curl -L --fail --retry 3 "https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz" -o /tmp/godot-export-templates.tpz
+          mkdir -p /tmp/godot-export-templates
+          unzip -q /tmp/godot-export-templates.tpz -d /tmp/godot-export-templates
+          cp /tmp/godot-export-templates/templates/* "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
+      - name: Check main UI script
+        run: godot --headless --path . --check-only --script res://scripts/ui/main_menu.gd
       - name: Run career regression tests
         run: godot --headless --path . --script res://tests/smoke_test.gd
       - name: Export Windows x64 executable
