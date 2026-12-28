@@ -4,6 +4,7 @@ const Rules = preload("res://scripts/app/career_rules.gd")
 const Clubs = preload("res://scripts/app/club_catalog.gd")
 const Store = preload("res://scripts/app/profile_store.gd")
 const Service = preload("res://scripts/app/career_service.gd")
+const Match = preload("res://scripts/app/match_simulator.gd")
 
 
 func _initialize() -> void:
@@ -60,11 +61,21 @@ func _initialize() -> void:
 	assert(not Service.accept_transfer(profile, "eastvale").get("ok", false))
 	assert(not Service.renew_contract(profile, 2, 1).get("ok", false))
 
+	var match_a: Dictionary = Match.simulate_week(profile)
+	var match_b: Dictionary = Match.simulate_week(profile)
+	assert(match_a.get("ok",false), "Match simulation failed.")
+	assert(match_b.get("ok",false), "Repeated match simulation failed.")
+	assert(match_a["match"] == match_b["match"], "Match simulation must be deterministic for the same career week.")
+	assert(str(match_a["match"]["opponent_id"]) != str(profile["player"]["club_id"]), "A club cannot play itself.")
+	assert(match_a["profile"]["career"]["match_history"].size() == 1)
+
 	var week_result: Dictionary = Service.advance_week(profile)
 	assert(week_result.get("ok", false), "Weekly progression failed: %s" % str(week_result))
 	profile = week_result["profile"]
 	assert(int(profile["career"]["week"]) == 2)
 	assert(int(profile["player"]["fitness"]) == 100)
+	assert(profile["career"]["match_history"].size() == 1)
+	assert(profile["career"].has("last_match"))
 
 	var contract_result: Dictionary = Service.renew_contract(profile, 2, 600)
 	assert(contract_result.get("ok", false), "Contract renewal failed: %s" % str(contract_result))
