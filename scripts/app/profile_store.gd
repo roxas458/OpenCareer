@@ -198,7 +198,9 @@ static func _migrate_profile(profile: Dictionary) -> Dictionary:
 	var normalized_club := ClubCatalog.get_by_id(str(player.get("club_id","")))
 	if not normalized_club.is_empty():
 		player["club_name"] = str(normalized_club["name"])
-		var existing_contract: Dictionary = career.get("contract",{}).duplicate(true)
+		var existing_contract: Dictionary = {}
+		if typeof(career.get("contract",null)) == TYPE_DICTIONARY:
+			existing_contract = career["contract"].duplicate(true)
 		if str(existing_contract.get("club_id","")) == str(normalized_club["id"]):
 			existing_contract["club_name"] = str(normalized_club["name"])
 			career["contract"] = existing_contract
