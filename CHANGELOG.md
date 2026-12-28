@@ -9,10 +9,11 @@
 - Fitness, morale, form, and basic injury risk/recovery state.
 - Weekly career calendar with 38-week season rollover.
 - Contract renewal validation and wage expectations.
-- Transfer acceptance, new contract terms, estimated squad role, and transfer history.
+- Calculated transfer offers with role and wage estimates, minimum-wage validation, explicit acceptance, and transfer history.
 - Save schema version 3 with migration from earlier profile versions.
-- Expanded regression tests for progression, invalid actions, save migration, and season rollover.
-- Safer save replacement using a temporary file and rollback backup.
+- Expanded regression tests for position-weight totals, growth boundaries, backup recovery, invalid saves, transfer wage checks, and season rollover.
+- Safer save replacement using a temporary file and rollback backup, including recovery when a process stops between file renames.
+- Strict profile validation for player attributes, age, club identity, season state, and contract consistency.
 - Training buttons display the actual age-adjusted attribute gain.
 - Contract renewal now accepts editable years and wage; transfer actions require explicit confirmation.
 - GitHub Actions changed to manual dispatch only; push and pull-request triggers removed.

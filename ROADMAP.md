@@ -22,6 +22,9 @@ OpenCareer is in early pre-alpha. Roadmap items are plans unless marked complete
 - [x] Safer save replacement with backup rollback.
 - [x] Editable contract renewal terms and transfer confirmation.
 - [x] Expanded regression coverage for invalid actions and season rollover.
+- [x] Profile integrity validation and interrupted-save recovery.
+- [x] Transfer offer calculation with role and wage checks.
+- [x] Position-weight and growth-boundary regression checks.
 - [x] Manual-only GitHub Actions workflow.
 - [ ] User-run Godot runtime validation and regression testing.
 

@@ -16,10 +16,10 @@ The career prototype includes:
 - Six training plans and age-dependent development.
 - Fitness, morale, form, and basic injury recovery state.
 - A 38-week career calendar and season rollover.
-- Contract renewal with editable terms, transfer offers with confirmation, and transfers between fictional clubs.
-- Versioned local JSON saves with migration from earlier profile schemas.
+- Contract renewal with editable terms, calculated transfer wages and squad-role offers, confirmation before transfers, and transfer history.
+- Versioned local JSON saves with schema validation, interrupted-write backup recovery, and migration from earlier profile schemas.
 
-Career-system regression tests cover progression, invalid inputs, contract renewal, transfers, and season rollover. Match gameplay and online multiplayer are not implemented yet.
+Career-system regression tests cover position-weight totals, age-dependent growth, interrupted-save recovery, invalid profile data, contract renewal, transfer offers, and season rollover. Match gameplay and online multiplayer are not implemented yet.
 
 ## Engine portability
 Godot is the current engine, not a permanent architectural dependency. See [README-ENGINE-PORTABILITY.md](README-ENGINE-PORTABILITY.md) before adding major gameplay systems. Career rules and persistent data must remain independent from Godot scene APIs.
