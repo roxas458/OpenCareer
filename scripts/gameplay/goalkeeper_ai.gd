@@ -41,7 +41,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y = -0.5
 	move_and_slide()
 	var ball_to_goalkeeper := global_position.distance_to(ball.global_position)
-	var ball_is_coming := (ball.global_position.z-defended_goal_z) * clear_direction.z < 0.0
+	var ball_is_coming := ball.linear_velocity.dot(clear_direction) < -0.5
 	if ball_to_goalkeeper < 2.3 and ball_is_coming:
 		var clear := clear_direction
 		clear.y = 0.16
