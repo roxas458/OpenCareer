@@ -195,6 +195,13 @@ static func _migrate_profile(profile: Dictionary) -> Dictionary:
 		career["training_plan"] = str(career.get("training_plan","balanced"))
 		career["squad_role"] = str(career.get("squad_role","Prospect"))
 		version = 3
+	var normalized_club := ClubCatalog.get_by_id(str(player.get("club_id","")))
+	if not normalized_club.is_empty():
+		player["club_name"] = str(normalized_club["name"])
+		var existing_contract: Dictionary = career.get("contract",{}).duplicate(true)
+		if str(existing_contract.get("club_id","")) == str(normalized_club["id"]):
+			existing_contract["club_name"] = str(normalized_club["name"])
+			career["contract"] = existing_contract
 	migrated["player"] = player
 	migrated["career"] = career
 	migrated["schema_version"] = version
