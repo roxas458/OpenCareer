@@ -14,6 +14,8 @@ func _initialize() -> void:
 	assert(Rules.expected_training_gain(18, 64) == 2)
 	assert(Rules.expected_training_gain(25, 64) == 1)
 	assert(Rules.expected_training_gain(18, 99) == 0)
+	assert(Rules.expected_training_gain(18, 0) == 0)
+	assert(Rules.growth_factor(16) == Rules.growth_factor(-10))
 	for position in Rules.POSITION_WEIGHTS.keys():
 		var weight_total := 0.0
 		for weight in Rules.POSITION_WEIGHTS[position].values():
@@ -74,6 +76,7 @@ func _initialize() -> void:
 	assert(offer_result.get("ok",false), "Transfer offer calculation failed.")
 	assert(int(offer_result["offer"]["weekly_wage"]) >= int(profile["player"]["overall_rating"]) * 8)
 	assert(str(offer_result["offer"]["role"]) != "")
+	assert(not Service.accept_transfer(profile,"stoneford",1).get("ok",false), "Below-minimum transfer wage was accepted.")
 	var transfer_result: Dictionary = Service.accept_transfer(profile, "stoneford")
 	assert(transfer_result.get("ok", false), "Transfer failed: %s" % str(transfer_result))
 	profile = transfer_result["profile"]
