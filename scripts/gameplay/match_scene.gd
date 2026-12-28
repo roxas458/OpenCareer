@@ -1,0 +1,321 @@
+extends Node3D
+
+const PLAYER_SCRIPT = preload("res://scripts/gameplay/footballer_controller.gd")
+const BALL_SCRIPT = preload("res://scripts/gameplay/football_ball.gd")
+const OPPONENT_SCRIPT = preload("res://scripts/gameplay/opponent_ai.gd")
+
+const FIELD_WIDTH := 30.0
+const FIELD_LENGTH := 50.0
+const MATCH_DURATION := 180.0
+
+var _player: CharacterBody3D
+var _opponent: CharacterBody3D
+var _ball: RigidBody3D
+var _camera_rig: Node3D
+var _camera: Camera3D
+var _hud_score: Label
+var _hud_clock: Label
+var _hud_message: Label
+var _player_score := 0
+var _opponent_score := 0
+var _elapsed := 0.0
+var _match_finished := false
+var _message_time := 0.0
+
+
+func _ready() -> void:
+	_setup_input()
+	_build_pitch()
+	_build_players()
+	_build_ball()
+	_build_camera()
+	_build_hud()
+	_reset_positions()
+	_show_message("KICK-OFF  •  W/A/S/D TO MOVE")
+
+
+func _process(delta: float) -> void:
+	if not _match_finished:
+		_elapsed += delta
+		if _elapsed >= MATCH_DURATION:
+			_elapsed = MATCH_DURATION
+			_finish_match()
+	_update_hud()
+	if _message_time > 0.0:
+		_message_time -= delta
+		if _message_time <= 0.0 and not _match_finished:
+			_hud_message.text = ""
+
+
+func _physics_process(_delta: float) -> void:
+	if _camera_rig != null and _player != null:
+		var target := _player.global_position
+		_camera_rig.global_position = _camera_rig.global_position.lerp(Vector3(target.x,0.0,target.z),0.08)
+	if Input.is_action_just_pressed("restart_match") and _match_finished:
+		_restart_match()
+
+
+func _setup_input() -> void:
+	_add_key_action("move_forward",KEY_W)
+	_add_key_action("move_back",KEY_S)
+	_add_key_action("move_left",KEY_A)
+	_add_key_action("move_right",KEY_D)
+	_add_key_action("sprint",KEY_SHIFT)
+	_add_key_action("shoot",KEY_SPACE)
+	_add_key_action("pass",KEY_E)
+	_add_key_action("restart_match",KEY_R)
+
+
+func _add_key_action(action: String, keycode: Key) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action)
+	var event := InputEventKey.new()
+	event.physical_keycode = keycode
+	InputMap.action_add_event(action,event)
+
+
+func _build_pitch() -> void:
+	var environment := WorldEnvironment.new()
+	var env := Environment.new()
+	env.background_mode = Environment.BG_SKY
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("#b7c8d0")
+	env.ambient_light_energy = 0.65
+	environment.environment = env
+	add_child(environment)
+
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-52.0,-28.0,0.0)
+	sun.light_energy = 1.15
+	add_child(sun)
+
+	_add_box("Pitch",Vector3(0.0,-0.5,0.0),Vector3(FIELD_WIDTH,1.0,FIELD_LENGTH),Color("#397d55"),true)
+	_add_box("LeftBoundary",Vector3(-FIELD_WIDTH/2.0,0.3,0.0),Vector3(0.5,1.0,FIELD_LENGTH),Color("#244c38"),true)
+	_add_box("RightBoundary",Vector3(FIELD_WIDTH/2.0,0.3,0.0),Vector3(0.5,1.0,FIELD_LENGTH),Color("#244c38"),true)
+	_add_box("FarBoundary",Vector3(0.0,0.3,-FIELD_LENGTH/2.0),Vector3(FIELD_WIDTH,1.0,0.5),Color("#244c38"),true)
+	_add_box("NearBoundary",Vector3(0.0,0.3,FIELD_LENGTH/2.0),Vector3(FIELD_WIDTH,1.0,0.5),Color("#244c38"),true)
+
+	_add_line(Vector3(0.0,0.015,0.0),Vector3(FIELD_WIDTH,0.025,0.08),Color("#e7f0e9"))
+	_add_line(Vector3(0.0,0.015,-FIELD_LENGTH/2.0+7.0),Vector3(FIELD_WIDTH*0.72,0.025,0.07),Color("#e7f0e9"))
+	_add_line(Vector3(0.0,0.015,FIELD_LENGTH/2.0-7.0),Vector3(FIELD_WIDTH*0.72,0.025,0.07),Color("#e7f0e9"))
+	_add_line(Vector3(0.0,0.015,0.0),Vector3(0.08,0.025,FIELD_LENGTH),Color("#e7f0e9"))
+	_add_circle(Vector3(0.0,0.025,0.0),5.0,Color("#e7f0e9"))
+	_add_goal(-FIELD_LENGTH/2.0+0.6)
+	_add_goal(FIELD_LENGTH/2.0-0.6)
+	_add_goal_sensor(-FIELD_LENGTH/2.0+0.5,true)
+	_add_goal_sensor(FIELD_LENGTH/2.0-0.5,false)
+
+
+func _build_players() -> void:
+	_player = CharacterBody3D.new()
+	_player.name = "PlayerFootballer"
+	_player.set_script(PLAYER_SCRIPT)
+	_player.position = Vector3(0.0,0.0,9.0)
+	add_child(_player)
+
+	_opponent = CharacterBody3D.new()
+	_opponent.name = "OpponentFootballer"
+	_opponent.set_script(OPPONENT_SCRIPT)
+	_opponent.position = Vector3(0.0,0.0,-8.0)
+	_opponent.set("goal_position",Vector3(0.0,0.0,FIELD_LENGTH/2.0-1.0))
+	add_child(_opponent)
+
+
+func _build_ball() -> void:
+	_ball = RigidBody3D.new()
+	_ball.name = "Football"
+	_ball.set_script(BALL_SCRIPT)
+	_ball.position = Vector3(0.0,0.24,5.0)
+	add_child(_ball)
+	_player.set("ball",_ball)
+	_opponent.set("ball",_ball)
+
+
+func _build_camera() -> void:
+	_camera_rig = Node3D.new()
+	_camera_rig.position = Vector3(0.0,0.0,9.0)
+	add_child(_camera_rig)
+	_camera = Camera3D.new()
+	_camera.position = Vector3(0.0,10.5,13.0)
+	_camera.current = true
+	_camera.fov = 68.0
+	_camera_rig.add_child(_camera)
+	_camera.look_at_from_position(_camera.position,Vector3.ZERO,Vector3.UP)
+
+
+func _build_hud() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var panel := PanelContainer.new()
+	panel.position = Vector2(24.0,20.0)
+	panel.custom_minimum_size = Vector2(340.0,78.0)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.035,0.09,0.11,0.88)
+	style.set_corner_radius_all(10)
+	style.content_margin_left = 18
+	style.content_margin_right = 18
+	style.content_margin_top = 10
+	style.content_margin_bottom = 10
+	panel.add_theme_stylebox_override("panel",style)
+	layer.add_child(panel)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation",24)
+	panel.add_child(row)
+	_hud_score = Label.new()
+	_hud_score.add_theme_font_size_override("font_size",24)
+	_hud_score.add_theme_color_override("font_color",Color("#f4f7f4"))
+	row.add_child(_hud_score)
+	_hud_clock = Label.new()
+	_hud_clock.add_theme_font_size_override("font_size",22)
+	_hud_clock.add_theme_color_override("font_color",Color("#9be2bd"))
+	row.add_child(_hud_clock)
+
+	var controls := Label.new()
+	controls.text = "WASD  MOVE     SHIFT  SPRINT     SPACE  SHOOT     E  PASS"
+	controls.position = Vector2(24.0,104.0)
+	controls.add_theme_font_size_override("font_size",13)
+	controls.add_theme_color_override("font_color",Color("#f4f7f4"))
+	layer.add_child(controls)
+
+	_hud_message = Label.new()
+	_hud_message.position = Vector2(24.0,150.0)
+	_hud_message.add_theme_font_size_override("font_size",16)
+	_hud_message.add_theme_color_override("font_color",Color("#9be2bd"))
+	layer.add_child(_hud_message)
+
+	var back := Button.new()
+	back.text = "BACK TO MENU"
+	back.position = Vector2(24.0,660.0)
+	back.custom_minimum_size = Vector2(160.0,38.0)
+	back.pressed.connect(_leave_match)
+	layer.add_child(back)
+
+
+func _add_box(node_name: String, position: Vector3, size: Vector3, color: Color, solid: bool) -> void:
+	if solid:
+		var body := StaticBody3D.new()
+		body.name = node_name
+		body.position = position
+		var collision := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = size
+		collision.shape = shape
+		body.add_child(collision)
+		add_child(body)
+	var mesh_instance := MeshInstance3D.new()
+	mesh_instance.name = node_name + "Visual"
+	mesh_instance.position = position
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	mesh_instance.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	mesh_instance.material_override = material
+	add_child(mesh_instance)
+
+
+func _add_line(position: Vector3, size: Vector3, color: Color) -> void:
+	_add_box("FieldMarking",position,size,color,false)
+
+
+func _add_circle(center: Vector3, radius: float, color: Color) -> void:
+	var segments := 48
+	for index in range(segments):
+		var angle := TAU * float(index) / float(segments)
+		var next_angle := TAU * float(index+1) / float(segments)
+		var midpoint := (Vector3(cos(angle),0.0,sin(angle)) + Vector3(cos(next_angle),0.0,sin(next_angle))) * 0.5
+		var length := radius * TAU / float(segments)
+		var line := MeshInstance3D.new()
+		var mesh := BoxMesh.new()
+		mesh.size = Vector3(0.045,0.025,length)
+		line.mesh = mesh
+		line.position = center + midpoint * radius
+		line.rotation.y = -angle
+		var material := StandardMaterial3D.new()
+		material.albedo_color = color
+		line.material_override = material
+		add_child(line)
+
+
+func _add_goal(z_position: float) -> void:
+	var post_color := Color("#edf2ed")
+	for x_position in [-3.5,3.5]:
+		_add_box("GoalPost",Vector3(x_position,1.25,z_position),Vector3(0.18,2.5,0.18),post_color,true)
+	_add_box("GoalCrossbar",Vector3(0.0,2.5,z_position),Vector3(7.0,0.18,0.18),post_color,true)
+
+
+func _add_goal_sensor(z_position: float, player_scores: bool) -> void:
+	var area := Area3D.new()
+	area.name = "PlayerGoal" if player_scores else "OpponentGoal"
+	area.position = Vector3(0.0,1.2,z_position)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(7.0,2.4,1.0)
+	collision.shape = shape
+	area.add_child(collision)
+	area.body_entered.connect(_on_goal_entered.bind(player_scores))
+	add_child(area)
+
+
+func _on_goal_entered(body: Node3D, player_scores: bool) -> void:
+	if body != _ball or _match_finished:
+		return
+	if player_scores:
+		_player_score += 1
+		_show_message("GOAL!  YOUR TEAM SCORES")
+	else:
+		_opponent_score += 1
+		_show_message("GOAL!  OPPONENT SCORES")
+	_update_hud()
+	_reset_ball()
+
+
+func _reset_positions() -> void:
+	_player.global_position = Vector3(0.0,0.0,9.0)
+	_opponent.global_position = Vector3(0.0,0.0,-8.0)
+	_reset_ball()
+
+
+func _reset_ball() -> void:
+	_ball.global_position = Vector3(0.0,0.25,0.0)
+	_ball.linear_velocity = Vector3.ZERO
+	_ball.angular_velocity = Vector3.ZERO
+	_ball.sleeping = false
+
+
+func _update_hud() -> void:
+	if _hud_score == null:
+		return
+	_hud_score.text = "YOU  %d  —  %d  CPU" % [_player_score,_opponent_score]
+	var remaining := maxi(0,ceili(MATCH_DURATION-_elapsed))
+	_hud_clock.text = "%02d:%02d" % [remaining/60,remaining%60]
+
+
+func _show_message(message: String) -> void:
+	if _hud_message == null:
+		return
+	_hud_message.text = message
+	_message_time = 3.0
+
+
+func _finish_match() -> void:
+	_match_finished = true
+	_player.set("can_control",false)
+	_opponent.set_physics_process(false)
+	var result := "FULL TIME  •  VICTORY" if _player_score > _opponent_score else ("FULL TIME  •  DEFEAT" if _player_score < _opponent_score else "FULL TIME  •  DRAW")
+	_show_message(result + "   •   PRESS R TO RESTART")
+
+
+func _restart_match() -> void:
+	_player_score = 0
+	_opponent_score = 0
+	_elapsed = 0.0
+	_match_finished = false
+	_player.set("can_control",true)
+	_opponent.set_physics_process(true)
+	_reset_positions()
+	_show_message("KICK-OFF")
+
+
+func _leave_match() -> void:
+	get_tree().change_scene_to_file("res://scenes/main.tscn")
