@@ -27,7 +27,7 @@ func _ready() -> void:
 func kick(direction: Vector3, power: float) -> void:
 	if direction.length_squared() < 0.001:
 		return
-	apply_central_impulse(direction.normalized() * power)
+	apply_central_impulse(direction.normalized() * power * mass)
 
 
 func receive_touch(direction: Vector3) -> void:
