@@ -109,40 +109,82 @@ static func renew_contract(profile: Dictionary, years: int, weekly_wage: int) ->
 	return _save_result(updated)
 
 
-static func accept_transfer(profile: Dictionary, target_club_id: String) -> Dictionary:
+static func transfer_offer(profile: Dictionary, target_club_id: String) -> Dictionary:
 	var target := ClubCatalog.get_by_id(target_club_id)
 	if target.is_empty():
 		return {"ok":false,"error":"Unknown destination club."}
-	var current_club_id := str(profile.get("player",{}).get("club_id",""))
+	var player: Dictionary = profile.get("player",{})
+	var current_club_id := str(player.get("club_id",""))
+	if current_club_id.is_empty() or ClubCatalog.get_by_id(current_club_id).is_empty():
+		return {"ok":false,"error":"The current club is missing or invalid."}
 	if current_club_id == target_club_id:
 		return {"ok":false,"error":"The player already belongs to this club."}
+	var overall := clampi(int(player.get("overall_rating",1)),1,99)
+	var reputation := maxi(1,int(target.get("reputation",1)))
+	var wage_factor := clampf(0.85 + float(overall - reputation) * 0.01,0.65,1.35)
+	var offered_wage := maxi(100,roundi(float(target.get("weekly_wage",100)) * wage_factor))
+	var role := "Prospect"
+	if overall >= reputation - 10:
+		role = "Rotation"
+	if overall >= reputation + 5:
+		role = "First Team"
+	if overall >= reputation + 15:
+		role = "Key Player"
+	return {
+		"ok":true,
+		"offer":{
+			"club_id":target_club_id,
+			"club_name":str(target.get("name","Unknown")),
+			"weekly_wage":offered_wage,
+			"years":3,
+			"role":role,
+			"reputation":reputation,
+			"player_overall":overall
+		}
+	}
+
+
+static func accept_transfer(profile: Dictionary, target_club_id: String, agreed_weekly_wage: int = -1) -> Dictionary:
+	var offer_result := transfer_offer(profile,target_club_id)
+	if not offer_result.get("ok",false):
+		return offer_result
+	var offer: Dictionary = offer_result["offer"]
 	var player: Dictionary = profile.get("player",{}).duplicate(true)
 	var career: Dictionary = profile.get("career",{}).duplicate(true)
 	var contract: Dictionary = career.get("contract",{}).duplicate(true)
-	var current_overall := int(player.get("overall_rating",1))
-	var role := "Rotation"
-	if current_overall >= int(target.get("reputation",0)) + 5:
-		role = "First Team"
-	if current_overall >= int(target.get("reputation",0)) + 15:
-		role = "Key Player"
-	player["club_id"] = target_club_id
-	player["club_name"] = target["name"]
-	player["morale"] = clampi(int(player.get("morale",60))+8,0,100)
-	contract["club_id"] = target_club_id
-	contract["club_name"] = target["name"]
-	contract["years_remaining"] = 3
-	contract["weekly_wage"] = maxi(int(contract.get("weekly_wage",0)),int(target["weekly_wage"]))
+	var offered_wage := int(offer["weekly_wage"]) if agreed_weekly_wage < 0 else agreed_weekly_wage
+	var minimum_wage := maxi(100,int(player.get("overall_rating",1)) * 8)
+	if offered_wage < minimum_wage:
+		return {"ok":false,"error":"The transfer wage is below the player's minimum expectation (%d)." % minimum_wage}
+	var current_wage := int(contract.get("weekly_wage",0))
+	if offered_wage < current_wage and int(player.get("morale",50)) < 60:
+		return {"ok":false,"error":"The player will not accept a wage reduction while morale is below 60."}
+
+	player["club_id"] = str(offer["club_id"])
+	player["club_name"] = str(offer["club_name"])
+	player["morale"] = clampi(int(player.get("morale",60)) + 8,0,100)
+	contract["club_id"] = str(offer["club_id"])
+	contract["club_name"] = str(offer["club_name"])
+	contract["years_remaining"] = int(offer["years"])
+	contract["weekly_wage"] = offered_wage
 	contract["status"] = "Active"
+	contract["last_transfer_unix"] = int(Time.get_unix_time_from_system())
 	career["contract"] = contract
-	career["squad_role"] = role
+	career["squad_role"] = str(offer["role"])
 	var transfer_history: Array = career.get("transfer_history",[])
-	transfer_history.append({"club_id":target_club_id,"club_name":target["name"],"season":int(career.get("season",1)),"week":int(career.get("week",1))})
+	transfer_history.append({
+		"club_id":str(offer["club_id"]),
+		"club_name":str(offer["club_name"]),
+		"season":int(career.get("season",1)),
+		"week":int(career.get("week",1)),
+		"weekly_wage":offered_wage,
+		"role":str(offer["role"])
+	})
 	career["transfer_history"] = transfer_history
 	var updated := profile.duplicate(true)
 	updated["player"] = player
 	updated["career"] = career
 	return _save_result(updated)
-
 
 static func _advance_contract(career: Dictionary) -> void:
 	var contract: Dictionary = career.get("contract",{}).duplicate(true)
