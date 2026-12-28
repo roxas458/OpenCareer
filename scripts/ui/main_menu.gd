@@ -264,6 +264,107 @@ func _save_current_profile() -> void:
 	_content.add_child(_label(message, 12, ACCENT if result.get("ok", false) else Color("#ffb3a7")))
 
 
+func _show_career_management() -> void:
+	_clear_content()
+	var player: Dictionary = _active_profile.get("player", {})
+	var career: Dictionary = _active_profile.get("career", {})
+	var contract: Dictionary = career.get("contract", {})
+	var club_id := str(player.get("club_id", ""))
+	_content.add_child(_label("CAREER MANAGEMENT", 13, ACCENT))
+	_content.add_child(_label("Season %s • Week %s / 38" % [
+		str(career.get("season", 1)), str(career.get("week", 1))
+	], 21, TEXT))
+
+	_add_section("TRAINING PLAN")
+	var plan_select := OptionButton.new()
+	for plan_id in CareerRules.training_plan_ids():
+		var plan_data := CareerRules.plan(plan_id)
+		plan_select.add_item(str(plan_data.get("name", plan_id)))
+		plan_select.set_item_metadata(plan_select.item_count - 1, plan_id)
+	var selected_plan := str(career.get("training_plan", "balanced"))
+	for i in range(plan_select.item_count):
+		if str(plan_select.get_item_metadata(i)) == selected_plan:
+			plan_select.select(i)
+	_content.add_child(plan_select)
+	_add_button("SAVE TRAINING PLAN", func():
+		var result := CareerService.set_training_plan(_active_profile, str(plan_select.get_item_metadata(plan_select.selected)))
+		if result.get("ok", false):
+			_active_profile = result["profile"]
+		_show_career_management()
+	)
+
+	_add_section("PLAYER CONDITION")
+	_content.add_child(_label("Fitness: %s / 100" % str(player.get("fitness", 90)), 13, TEXT))
+	_content.add_child(_label("Morale: %s / 100" % str(player.get("morale", 65)), 13, TEXT))
+	_content.add_child(_label("Form: %s / 100" % str(player.get("form", 50)), 13, TEXT))
+	var injury_text := "No active injury"
+	if str(player.get("injury", "")) != "":
+		injury_text = "%s • %s weeks remaining" % [str(player["injury"]), str(player.get("injury_weeks", 0))]
+	_content.add_child(_label("Injury: %s" % injury_text, 13, MUTED))
+
+	_add_section("CLUB SQUAD")
+	var squad := ClubCatalog.get_squad(club_id)
+	if squad.is_empty():
+		_content.add_child(_label("Squad data unavailable.", 12, MUTED))
+	else:
+		for member in squad:
+			_content.add_child(_label("%s • %s • OVR %s • %s" % [
+				str(member.get("name", "Player")),
+				str(member.get("position", "")),
+				str(member.get("overall", "?")),
+				str(member.get("role", "Squad"))
+			], 12, TEXT))
+	_content.add_child(_label("Your role: %s" % str(career.get("squad_role", "Prospect")), 13, ACCENT))
+
+	_add_section("CONTRACT")
+	_content.add_child(_label("%s • %s years remaining" % [
+		str(contract.get("status", "Unknown")), str(contract.get("years_remaining", 0))
+	], 13, TEXT))
+	_content.add_child(_label("Current weekly wage: %s credits" % str(contract.get("weekly_wage", 0)), 12, MUTED))
+	_add_button("RENEW: 2 YEARS", _renew_contract)
+
+	_add_section("TRANSFER OFFERS")
+	for club in ClubCatalog.all():
+		if str(club["id"]) != club_id:
+			_add_button("MOVE TO %s" % str(club["name"]).to_upper(), _accept_transfer.bind(str(club["id"])))
+
+	_add_button("BACK TO CAREER", _show_dashboard)
+
+
+func _advance_week() -> void:
+	var result := CareerService.advance_week(_active_profile)
+	if not result.get("ok", false):
+		_show_dashboard()
+		_content.add_child(_label(str(result.get("error", "Could not advance week.")), 12, Color("#ffb3a7")))
+		return
+	_active_profile = result["profile"]
+	_show_dashboard()
+
+
+func _renew_contract() -> void:
+	var contract: Dictionary = _active_profile.get("career", {}).get("contract", {})
+	var current_wage := int(contract.get("weekly_wage", 0))
+	var player: Dictionary = _active_profile.get("player", {})
+	var suggested_wage := maxi(current_wage, int(player.get("overall_rating", 1)) * 8)
+	var result := CareerService.renew_contract(_active_profile, 2, suggested_wage)
+	if not result.get("ok", false):
+		_show_career_management()
+		_content.add_child(_label(str(result.get("error", "Contract renewal failed.")), 12, Color("#ffb3a7")))
+		return
+	_active_profile = result["profile"]
+	_show_career_management()
+
+
+func _accept_transfer(club_id: String) -> void:
+	var result := CareerService.accept_transfer(_active_profile, club_id)
+	if not result.get("ok", false):
+		_show_career_management()
+		_content.add_child(_label(str(result.get("error", "Transfer failed.")), 12, Color("#ffb3a7")))
+		return
+	_active_profile = result["profile"]
+	_show_dashboard()
+
+
 func _show_coop_info() -> void:
 	_clear_content()
 	_content.add_child(_label("COOPERATIVE CAREER", 13, ACCENT))
