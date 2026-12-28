@@ -29,7 +29,7 @@ static func create_profile(player_name: String, position: String, nationality: S
 		},
 		"career":{
 			"season":1,"week":1,"appearances":0,"goals":0,"assists":0,"training_points":3,
-			"training_plan":"balanced","squad_role":"Prospect",
+			"training_plan":"balanced","squad_role":"Prospect","match_history":[],
 			"contract":{"club_id":club_id,"club_name":club["name"],"years_remaining":2,
 				"weekly_wage":int(club["weekly_wage"]),"status":"Active"}
 		}
@@ -286,6 +286,10 @@ static func _validate_profile(profile: Dictionary) -> bool:
 	if contract_status == "Active" and (weekly_wage < 1 or int(contract.get("years_remaining",0)) < 1):
 		return false
 	if typeof(career.get("transfer_history",[])) != TYPE_ARRAY:
+		return false
+	if typeof(career.get("match_history",[])) != TYPE_ARRAY:
+		return false
+	if career.has("last_match") and typeof(career["last_match"]) != TYPE_DICTIONARY:
 		return false
 	for counter_key in ["appearances","goals","assists"]:
 		if int(career.get(counter_key,0)) < 0:
