@@ -110,6 +110,20 @@ func _initialize() -> void:
 	assert(int(migrated_v1["schema_version"]) == 3)
 	assert(not str(migrated_v1["player"]["club_name"]).is_empty())
 	assert(Store._validate_profile(migrated_v1), "Version 1 profile migration did not produce a valid profile.")
+	var malformed_v3: Dictionary = loaded["profile"].duplicate(true)
+	malformed_v3["career"]["contract"] = "corrupt"
+	var guarded_migration: Dictionary = Store._migrate_profile(malformed_v3)
+	assert(not Store._validate_profile(guarded_migration), "Malformed contract data passed profile validation.")
+
+	var fitness_expectations := {"balanced":89,"attacking":85,"technical":88,"defensive":87,"fitness":91,"recovery":100}
+	for plan_id in fitness_expectations:
+		var condition_profile: Dictionary = profile.duplicate(true)
+		condition_profile["player"]["fitness"] = 90
+		var plan_result: Dictionary = Service.set_training_plan(condition_profile,str(plan_id))
+		assert(plan_result.get("ok",false))
+		var condition_result: Dictionary = Service.advance_week(plan_result["profile"])
+		assert(condition_result.get("ok",false))
+		assert(int(condition_result["profile"]["player"]["fitness"]) == int(fitness_expectations[plan_id]), "Unexpected fitness result for %s." % str(plan_id))
 
 	for i in range(37):
 		var next_week: Dictionary = Service.advance_week(profile)
