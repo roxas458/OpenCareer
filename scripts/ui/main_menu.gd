@@ -217,7 +217,8 @@ func _show_dashboard() -> void:
 		bar.custom_minimum_size.y = 7
 		_content.add_child(bar)
 		if int(career.get("training_points", 0)) > 0 and value < 99:
-			_add_button("TRAIN %s  (+1)" % attribute.to_upper(), _train_attribute.bind(attribute))
+			var expected_gain := CareerRules.expected_training_gain(int(player.get("age",18)), value)
+			_add_button("TRAIN %s  (+%d)" % [attribute.to_upper(), expected_gain], _train_attribute.bind(attribute))
 
 	_add_section("CONTRACT")
 	_content.add_child(_label("Club: %s" % str(contract.get("club_name", club_name)), 13, TEXT))
@@ -321,12 +322,28 @@ func _show_career_management() -> void:
 		str(contract.get("status", "Unknown")), str(contract.get("years_remaining", 0))
 	], 13, TEXT))
 	_content.add_child(_label("Current weekly wage: %s credits" % str(contract.get("weekly_wage", 0)), 12, MUTED))
-	_add_button("RENEW: 2 YEARS", _renew_contract)
+	var years_input := SpinBox.new()
+	years_input.min_value = 1
+	years_input.max_value = 5
+	years_input.step = 1
+	years_input.value = 2
+	_content.add_child(_label("Proposed contract length (years)", 12, MUTED))
+	_content.add_child(years_input)
+	var wage_input := SpinBox.new()
+	wage_input.min_value = 1
+	wage_input.max_value = 1000000
+	wage_input.step = 10
+	wage_input.value = maxi(int(contract.get("weekly_wage",0)), int(player.get("overall_rating",1)) * 8)
+	_content.add_child(_label("Proposed weekly wage (credits)", 12, MUTED))
+	_content.add_child(wage_input)
+	_add_button("SUBMIT CONTRACT OFFER", func():
+		_renew_contract(int(years_input.value), int(wage_input.value))
+	)
 
 	_add_section("TRANSFER OFFERS")
 	for club in ClubCatalog.all():
 		if str(club["id"]) != club_id:
-			_add_button("MOVE TO %s" % str(club["name"]).to_upper(), _accept_transfer.bind(str(club["id"])))
+			_add_button("VIEW OFFER: %s" % str(club["name"]).to_upper(), _confirm_transfer.bind(str(club["id"])))
 
 	_add_button("BACK TO CAREER", _show_dashboard)
 
@@ -341,18 +358,33 @@ func _advance_week() -> void:
 	_show_dashboard()
 
 
-func _renew_contract() -> void:
-	var contract: Dictionary = _active_profile.get("career", {}).get("contract", {})
-	var current_wage := int(contract.get("weekly_wage", 0))
-	var player: Dictionary = _active_profile.get("player", {})
-	var suggested_wage := maxi(current_wage, int(player.get("overall_rating", 1)) * 8)
-	var result := CareerService.renew_contract(_active_profile, 2, suggested_wage)
+func _renew_contract(years: int, weekly_wage: int) -> void:
+	var result := CareerService.renew_contract(_active_profile, years, weekly_wage)
 	if not result.get("ok", false):
 		_show_career_management()
 		_content.add_child(_label(str(result.get("error", "Contract renewal failed.")), 12, Color("#ffb3a7")))
 		return
 	_active_profile = result["profile"]
 	_show_career_management()
+
+
+func _confirm_transfer(club_id: String) -> void:
+	var target := ClubCatalog.get_by_id(club_id)
+	if target.is_empty():
+		return
+	var current_contract: Dictionary = _active_profile.get("career", {}).get("contract", {})
+	var proposed_wage := maxi(int(current_contract.get("weekly_wage",0)), int(target.get("weekly_wage",0)))
+	var dialog := ConfirmationDialog.new()
+	dialog.title = "Transfer offer"
+	dialog.dialog_text = "Accept the offer from %s?\nProposed contract: 3 years\nWeekly wage: %s credits" % [
+		str(target.get("name","Unknown")),
+		str(proposed_wage)
+	]
+	dialog.confirmed.connect(_accept_transfer.bind(club_id))
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.confirmed.connect(dialog.queue_free)
+	add_child(dialog)
+	dialog.popup_centered()
 
 
 func _accept_transfer(club_id: String) -> void:
