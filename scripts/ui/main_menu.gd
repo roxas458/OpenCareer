@@ -264,6 +264,46 @@ func _show_dashboard() -> void:
 	_add_metric(metrics,"FORM","%d%%" % int(player.get("form",50)),TEXT)
 	_add_metric(metrics,"TRAINING POINTS","%d" % int(career.get("training_points",0)),ACCENT)
 
+	var match_history: Array = career.get("match_history",[])
+	var match_card := _make_card(Color("#142d38"))
+	_content.add_child(match_card)
+	var match_body := VBoxContainer.new()
+	match_body.add_theme_constant_override("separation",8)
+	match_card.add_child(match_body)
+	match_body.add_child(_label("MATCH CENTRE",11,ACCENT))
+	if match_history.is_empty():
+		match_body.add_child(_label("Your first match is waiting.",19,TEXT))
+		match_body.add_child(_label("Advance the career week to play your first league fixture.",13,MUTED))
+	else:
+		var latest: Dictionary = match_history.back()
+		var venue := "HOME" if bool(latest.get("home",false)) else "AWAY"
+		match_body.add_child(_label("LATEST RESULT  •  %s  •  WEEK %02d" % [venue,int(latest.get("week",1))],10,MUTED))
+		match_body.add_child(_label("%s  %d — %d  %s" % [
+			club_name,
+			int(latest.get("team_goals",0)),
+			int(latest.get("opponent_goals",0)),
+			str(latest.get("opponent_name","Opponent"))
+		],19,TEXT))
+		var outcome_color := ACCENT if str(latest.get("outcome","Draw")) == "Win" else (Color("#ffb3a7") if str(latest.get("outcome","")) == "Loss" else MUTED)
+		match_body.add_child(_label("%s  •  %s" % [
+			str(latest.get("outcome","Draw")).to_upper(),
+			("Played" if bool(latest.get("appeared",false)) else "Unused substitute")
+		],12,outcome_color))
+		if bool(latest.get("appeared",false)):
+			match_body.add_child(_label("Your rating  %.1f  •  Goals %d  •  Assists %d" % [
+				float(latest.get("player_rating",0.0)),
+				int(latest.get("player_goals",0)),
+				int(latest.get("player_assists",0))
+			],13,TEXT))
+		if match_history.size() > 1:
+			match_body.add_child(_label("Recent form",10,MUTED))
+			var recent_line := ""
+			for match_index in range(maxi(0,match_history.size()-5),match_history.size()):
+				var history_item: Dictionary = match_history[match_index]
+				var result_letter := "W" if str(history_item.get("outcome","")) == "Win" else ("L" if str(history_item.get("outcome","")) == "Loss" else "D")
+				recent_line += result_letter + ("  " if match_index < match_history.size()-1 else "")
+			match_body.add_child(_label(recent_line,14,ACCENT))
+
 	var section_header := HBoxContainer.new()
 	_content.add_child(section_header)
 	var attr_title := _label("PLAYER ATTRIBUTES",15,TEXT)
