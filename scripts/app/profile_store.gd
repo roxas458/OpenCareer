@@ -268,8 +268,17 @@ static func _validate_profile(profile: Dictionary) -> bool:
 		return false
 	if int(contract.get("years_remaining",-1)) < 0 or int(contract.get("years_remaining",-1)) > 5:
 		return false
-	if int(contract.get("weekly_wage",-1)) < 0:
+	var weekly_wage := int(contract.get("weekly_wage",-1))
+	if weekly_wage < 0:
 		return false
-	if not ["Active","Expired"].has(str(contract.get("status",""))):
+	var contract_status := str(contract.get("status",""))
+	if not ["Active","Expired"].has(contract_status):
 		return false
+	if contract_status == "Active" and (weekly_wage < 1 or int(contract.get("years_remaining",0)) < 1):
+		return false
+	if typeof(career.get("transfer_history",[])) != TYPE_ARRAY:
+		return false
+	for counter_key in ["appearances","goals","assists"]:
+		if int(career.get(counter_key,0)) < 0:
+			return false
 	return true
