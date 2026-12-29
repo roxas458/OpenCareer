@@ -4,6 +4,7 @@ extends CharacterBody3D
 var ball: RigidBody3D
 var defended_goal_z := -22.0
 var clear_direction := Vector3.FORWARD
+var team_id := "away"
 var _cooldown := 0.0
 var team_color := Color("#e6c46a")
 
@@ -52,5 +53,6 @@ func _physics_process(delta: float) -> void:
 		var clear := clear_direction
 		clear.y = 0.16
 		ball.linear_velocity = Vector3.ZERO
+		ball.set("last_touch_team",team_id)
 		ball.call("kick",clear.normalized(),11.0)
 		_cooldown = 0.8
