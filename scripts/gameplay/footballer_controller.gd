@@ -56,7 +56,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_touch_cooldown = maxf(0.0, _touch_cooldown - delta)
 	_tackle_cooldown = maxf(0.0, _tackle_cooldown - delta)
-	var sprinting := Input.is_action_pressed("sprint") and stamina > 1.0
+	var sprinting := Input.is_action_pressed("sprint") and stamina > 1.0 and Input.get_vector("move_left","move_right","move_forward","move_back").length_squared() > 0.05
 	if sprinting:
 		stamina = maxf(0.0,stamina - 19.0*delta)
 	else:
@@ -111,7 +111,7 @@ func _physics_process(delta: float) -> void:
 			_pass_to_teammate()
 		elif Input.is_action_just_pressed("first_touch"):
 			_first_touch(direction)
-		elif _touch_cooldown <= 0.0 and direction.length_squared() > 0.1 and global_position.distance_to(ball.global_position) < 1.35 and ball.linear_velocity.length() < 7.0:
+		elif _touch_cooldown <= 0.0 and (ball.get("owner") == null or ball.get("owner") == self) and direction.length_squared() > 0.1 and global_position.distance_to(ball.global_position) < 1.35 and ball.linear_velocity.length() < 7.0:
 			ball.call("receive_touch", direction)
 			_touch_cooldown = 0.22
 
