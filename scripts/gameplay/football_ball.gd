@@ -2,6 +2,7 @@ class_name FootballBall
 extends RigidBody3D
 
 var owner: CharacterBody3D
+var last_actor: CharacterBody3D
 var last_touch_team := "neutral"
 
 
@@ -41,6 +42,7 @@ func claim(player: CharacterBody3D) -> bool:
 	if player == null or (owner != null and is_instance_valid(owner) and owner != player):
 		return false
 	owner = player
+	last_actor = player
 	freeze = true
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
