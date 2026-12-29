@@ -3,7 +3,6 @@ extends RefCounted
 
 const FORMATIONS := {
 	"4-4-2": [
-		Vector3(0,0,0),
 		Vector3(-10,0,8),Vector3(-3.3,0,8),Vector3(3.3,0,8),Vector3(10,0,8),
 		Vector3(-10,0,0),Vector3(-3.3,0,0),Vector3(3.3,0,0),Vector3(10,0,0),
 		Vector3(-4.5,0,-10),Vector3(4.5,0,-10)
@@ -30,7 +29,7 @@ static func names() -> Array[String]:
 
 static func positions(name: String) -> Array:
 	var layout: Array = FORMATIONS.get(name,FORMATIONS["4-4-2"]).duplicate(true)
-	for index in range(1,layout.size()):
+	for index in range(layout.size()):
 		var spot: Vector3 = layout[index]
 		layout[index] = Vector3(spot.x*2.0,0.0,spot.z*2.2)
 	return layout
