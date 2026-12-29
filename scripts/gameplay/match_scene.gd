@@ -24,6 +24,9 @@ var _camera_rig: Node3D
 var _camera: Camera3D
 var _hud_score: Label
 var _hud_clock: Label
+var _hud_stamina: ProgressBar
+var _hud_formation: Label
+var _out_restart_cooldown := 0.0
 var _hud_message: Label
 var _player_score := 0
 var _opponent_score := 0
@@ -60,8 +63,9 @@ func _physics_process(delta: float) -> void:
 	if not _match_finished and not _reset_pending:
 		_assign_press(_home_ai, true)
 		_assign_press(_away_ai, false)
-		if absf(_ball.position.x) > 16.0 or absf(_ball.position.z) > 27.0 or _ball.position.y < -2.0:
-			_reset_positions()
+		_out_restart_cooldown = maxf(0.0,_out_restart_cooldown-delta)
+		if _out_restart_cooldown <= 0.0 and (absf(_ball.global_position.x) > FIELD_WIDTH/2.0 or absf(_ball.global_position.z) > FIELD_LENGTH/2.0 or _ball.global_position.y < -2.0):
+			_handle_ball_out()
 	if _camera_rig != null and _player != null:
 		var target := _player.global_position.lerp(_ball.global_position,0.25)
 		_camera_rig.global_position = _camera_rig.global_position.lerp(Vector3(target.x,0.0,target.z),1.0-exp(-5.0*delta))
@@ -152,6 +156,7 @@ func _build_players() -> void:
 	_opponent_keeper.set("defended_goal_z",-FIELD_LENGTH/2.0+1.0)
 	_opponent_keeper.set("clear_direction",Vector3(0.0,0.0,1.0))
 	_opponent_keeper.set("team_color",Color("#e6c46a"))
+	_opponent_keeper.set("team_id","away")
 	add_child(_opponent_keeper)
 
 	_player_keeper = CharacterBody3D.new()
@@ -161,6 +166,7 @@ func _build_players() -> void:
 	_player_keeper.set("defended_goal_z",FIELD_LENGTH/2.0-1.0)
 	_player_keeper.set("clear_direction",Vector3(0.0,0.0,-1.0))
 	_player_keeper.set("team_color",Color("#9be2bd"))
+	_player_keeper.set("team_id","home")
 	add_child(_player_keeper)
 
 
@@ -215,6 +221,17 @@ func _build_hud() -> void:
 	_hud_clock.add_theme_font_size_override("font_size",22)
 	_hud_clock.add_theme_color_override("font_color",Color("#9be2bd"))
 	row.add_child(_hud_clock)
+	_hud_formation = Label.new()
+	_hud_formation.add_theme_font_size_override("font_size",15)
+	_hud_formation.add_theme_color_override("font_color",Color("#9be2bd"))
+	row.add_child(_hud_formation)
+	_hud_stamina = ProgressBar.new()
+	_hud_stamina.position = Vector2(24.0,82.0)
+	_hud_stamina.custom_minimum_size = Vector2(220.0,14.0)
+	_hud_stamina.min_value = 0.0
+	_hud_stamina.max_value = 100.0
+	_hud_stamina.show_percentage = false
+	layer.add_child(_hud_stamina)
 
 	var controls := Label.new()
 	controls.text = "WASD MOVE  SHIFT SPRINT  SPACE CHARGED SHOT  E PASS  Q TOUCH  F TACKLE  1/2/3 FORMATION"
@@ -342,6 +359,8 @@ func _update_hud() -> void:
 	_hud_score.text = "YOU  %d  —  %d  CPU" % [_player_score,_opponent_score]
 	var remaining := maxi(0,ceili(MATCH_DURATION-_elapsed))
 	_hud_clock.text = "%02d:%02d" % [remaining/60,remaining%60]
+	_hud_stamina.value = float(_player.get("stamina"))
+	_hud_formation.text = _formation_name
 
 
 func _show_message(message: String) -> void:
@@ -413,6 +432,7 @@ func _spawn_ai(spot: Vector3, home: bool) -> void:
 	agent.set("home_position",spot)
 	agent.set("goal_position",Vector3(0,0,-24 if home else 24))
 	agent.set("team_color",Color("#d9e8ef") if home else Color("#e66b62"))
+	agent.set("team_id","home" if home else "away")
 	agent.set("pressing",false)
 	add_child(agent)
 	if _ball != null:
@@ -435,3 +455,31 @@ func _assign_press(team: Array[CharacterBody3D], home: bool) -> void:
 		nearest = null
 	for agent in team:
 		agent.set("pressing",agent == nearest)
+
+
+
+func _handle_ball_out() -> void:
+	if _ball == null or _match_finished:
+		return
+	var position := _ball.global_position
+	var last_touch := str(_ball.get("last_touch_team"))
+	var message := "THROW-IN"
+	if absf(position.x) > FIELD_WIDTH/2.0:
+		position.x = signf(position.x) * (FIELD_WIDTH/2.0-0.8)
+		position.z = clampf(position.z,-FIELD_LENGTH/2.0+2.0,FIELD_LENGTH/2.0-2.0)
+	else:
+		var attacking_end := position.z < 0.0
+		var defending_team := "away" if attacking_end else "home"
+		var award_corner := last_touch == defending_team
+		position.x = signf(position.x) * (FIELD_WIDTH/2.0-1.0)
+		position.z = -FIELD_LENGTH/2.0+2.0 if attacking_end else FIELD_LENGTH/2.0-2.0
+		message = "CORNER KICK" if award_corner else "GOAL KICK"
+	_ball.call("release")
+	_ball.global_position = position
+	_ball.linear_velocity = Vector3.ZERO
+	_ball.angular_velocity = Vector3.ZERO
+	_ball.set("last_touch_team","neutral")
+	_out_restart_cooldown = 1.0
+	_show_message(message)
+
+
