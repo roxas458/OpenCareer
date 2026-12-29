@@ -38,18 +38,21 @@ OpenCareer is in early pre-alpha. Roadmap items are plans unless marked complete
 - [x] Match simulation regression coverage.
 - [ ] Expanded league schedule, standings, and season awards.
 
-## 0.4.0 — Playable Football Match Prototype
-- [x] Procedural 3D training pitch and goal geometry.
-- [x] Third-person footballer controller with acceleration, sprinting, and collision.
-- [x] Physics-driven football with kick impulses and collision.
-- [x] Shooting, passing, and directional first-touch controls.
-- [x] Basic opponent outfield AI.
-- [x] Two goalkeepers with lateral positioning and incoming-ball clearances.
-- [x] Goal detection, score tracking, match timer, full-time state, and restart.
-- [x] Match HUD and career-dashboard entry point.
-- [ ] Full small-sided team match with multiple outfield players per side.
-- [ ] Fouls, throw-ins, corners, free kicks, and referee logic.
-- [ ] Runtime validation and gameplay balancing.
+## 0.4.0 — Advanced Football Mechanics & Team AI
+- [x] Full-size pitch geometry, penalty-area markings, stands, and floodlight towers.
+- [x] 11-player squads per side: ten outfield players and one goalkeeper.
+- [x] Tactical layouts for 4-4-2, 4-3-3, and 4-2-3-1 with in-match switching.
+- [x] Exclusive ball possession and basic dribbling control.
+- [x] Player tackles, interceptions, charged shots, ground passes, through balls, and crosses.
+- [x] Player stamina drain/recovery and stamina HUD.
+- [x] Basic team pressing, formation holding, attacking movement, and goalkeeper positioning.
+- [x] Procedural player body parts and simple gait animation.
+- [x] Throw-in, corner, and goal-kick restart placement based on last touch.
+- [x] Match score, timer, restart, and formation HUD integration.
+- [ ] Advanced tactical decision-making, pass combinations, and defensive line coordination.
+- [ ] Complete set-piece rules, fouls, offside, referee logic, and restart ownership.
+- [ ] Replace procedural placeholders with authored models, skeletons, and animation clips.
+- [ ] Runtime validation, performance profiling, and gameplay balancing.
 
 ## 0.5.0 — Match AI & Career Integration
 - [ ] Teammate and opponent positioning.
