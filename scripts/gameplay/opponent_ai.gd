@@ -7,6 +7,7 @@ var move_speed := 4.7
 var home_position := Vector3.ZERO
 var team_color := Color("#e66b62")
 var pressing := false
+var team_id := "away"
 var _visual: MeshInstance3D
 var _stride := 0.0
 var _kick_cooldown := 0.0
@@ -51,6 +52,7 @@ func _physics_process(delta: float) -> void:
 		if attack.length() < 13.0 and _kick_cooldown <= 0.0:
 			var shot := goal_position - ball.global_position
 			shot.y = 0.12
+			ball.set("last_touch_team",team_id)
 			ball.call("kick",shot.normalized(),13.0)
 			_kick_cooldown = 1.6
 		if not is_on_floor():
