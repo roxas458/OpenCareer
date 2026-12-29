@@ -7,6 +7,7 @@ extends CharacterBody3D
 @export var deceleration := 28.0
 
 var ball: RigidBody3D
+var team_id := "home"
 var can_control := true
 var teammates: Array[CharacterBody3D] = []
 var _touch_cooldown := 0.0
@@ -183,7 +184,7 @@ func _tackle_ball() -> void:
 	if global_position.distance_to(ball.global_position) > 2.4:
 		return
 	var current_owner = ball.get("owner")
-	if current_owner != null and current_owner != self:
+	if current_owner != null and current_owner != self and str(current_owner.get("team_id")) != team_id:
 		ball.call("release")
 		var poke := -global_transform.basis.z + Vector3.UP * 0.04
 		ball.set("last_touch_team","home")
