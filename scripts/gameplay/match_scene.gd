@@ -6,8 +6,8 @@ const OPPONENT_SCRIPT = preload("res://scripts/gameplay/opponent_ai.gd")
 const GOALKEEPER_SCRIPT = preload("res://scripts/gameplay/goalkeeper_ai.gd")
 const TACTICS = preload("res://scripts/gameplay/team_tactics.gd")
 
-const FIELD_WIDTH := 30.0
-const FIELD_LENGTH := 50.0
+const FIELD_WIDTH := 68.0
+const FIELD_LENGTH := 100.0
 const MATCH_DURATION := 180.0
 
 var _player: CharacterBody3D
@@ -125,20 +125,32 @@ func _build_pitch() -> void:
 	_add_box("Pitch",Vector3(0.0,-0.5,0.0),Vector3(FIELD_WIDTH,1.0,FIELD_LENGTH),Color("#397d55"),true)
 	_add_box("LeftBoundary",Vector3(-FIELD_WIDTH/2.0,0.3,0.0),Vector3(0.5,1.0,FIELD_LENGTH),Color("#244c38"),true)
 	_add_box("RightBoundary",Vector3(FIELD_WIDTH/2.0,0.3,0.0),Vector3(0.5,1.0,FIELD_LENGTH),Color("#244c38"),true)
-	for side_x in [-10.75,10.75]:
-		_add_box("FarBoundary",Vector3(side_x,0.3,-FIELD_LENGTH/2.0),Vector3(8.5,1.0,0.5),Color("#244c38"),true)
+	for side_x in [-18.8,18.8]:
+		_add_box("FarBoundary",Vector3(side_x,0.3,-FIELD_LENGTH/2.0),Vector3(30.3,1.0,0.5),Color("#244c38"),true)
 		_add_box("NearBoundary",Vector3(side_x,0.3,FIELD_LENGTH/2.0),Vector3(8.5,1.0,0.5),Color("#244c38"),true)
 
 	_add_line(Vector3(0.0,0.015,0.0),Vector3(FIELD_WIDTH,0.025,0.08),Color("#e7f0e9"))
-	_add_line(Vector3(0.0,0.015,-FIELD_LENGTH/2.0+7.0),Vector3(FIELD_WIDTH*0.72,0.025,0.07),Color("#e7f0e9"))
-	_add_line(Vector3(0.0,0.015,FIELD_LENGTH/2.0-7.0),Vector3(FIELD_WIDTH*0.72,0.025,0.07),Color("#e7f0e9"))
-	for stripe in range(10):
-		_add_box("GrassStripe",Vector3(0.0,0.004,-22.5+stripe*5.0),Vector3(29.4,0.008,4.95),Color("#43875b") if stripe%2 == 0 else Color("#397d55"),false)
-	_add_circle(Vector3(0.0,0.025,0.0),5.0,Color("#e7f0e9"))
+	_add_line(Vector3(0.0,0.015,-FIELD_LENGTH/2.0+16.5),Vector3(40.3,0.025,0.07),Color("#e7f0e9"))
+	_add_line(Vector3(0.0,0.015,FIELD_LENGTH/2.0-16.5),Vector3(40.3,0.025,0.07),Color("#e7f0e9"))
+	for stripe in range(20):
+		_add_box("GrassStripe",Vector3(0.0,0.004,-47.5+stripe*5.0),Vector3(67.4,0.008,4.95),Color("#43875b") if stripe%2 == 0 else Color("#397d55"),false)
+	_add_circle(Vector3(0.0,0.025,0.0),9.15,Color("#e7f0e9"))
 	_add_goal(-FIELD_LENGTH/2.0+0.6)
 	_add_goal(FIELD_LENGTH/2.0-0.6)
 	_add_goal_sensor(-FIELD_LENGTH/2.0+0.5,true)
 	_add_goal_sensor(FIELD_LENGTH/2.0-0.5,false)
+	_add_box("WestStand",Vector3(-FIELD_WIDTH/2.0-3.0,2.0,0.0),Vector3(5.0,4.0,FIELD_LENGTH),Color("#344955"),false)
+	_add_box("EastStand",Vector3(FIELD_WIDTH/2.0+3.0,2.0,0.0),Vector3(5.0,4.0,FIELD_LENGTH),Color("#344955"),false)
+	_add_box("NorthStand",Vector3(0.0,2.0,-FIELD_LENGTH/2.0-3.0),Vector3(FIELD_WIDTH,4.0,5.0),Color("#344955"),false)
+	_add_box("SouthStand",Vector3(0.0,2.0,FIELD_LENGTH/2.0+3.0),Vector3(FIELD_WIDTH,4.0,5.0),Color("#344955"),false)
+	for tower_x in [-FIELD_WIDTH/2.0-6.0,FIELD_WIDTH/2.0+6.0]:
+		for tower_z in [-FIELD_LENGTH/2.0-5.0,FIELD_LENGTH/2.0+5.0]:
+			_add_box("FloodlightTower",Vector3(tower_x,10.0,tower_z),Vector3(0.45,20.0,0.45),Color("#71828a"),false)
+			var lamp := OmniLight3D.new()
+			lamp.position = Vector3(tower_x,20.0,tower_z)
+			lamp.light_energy = 1.4
+			lamp.omni_range = 38.0
+			add_child(lamp)
 
 
 func _build_players() -> void:
@@ -188,11 +200,11 @@ func _build_camera() -> void:
 	_camera_rig.position = Vector3(0.0,0.0,9.0)
 	add_child(_camera_rig)
 	_camera = Camera3D.new()
-	_camera.position = Vector3(0.0,10.5,13.0)
+	_camera.position = Vector3(0.0,24.0,29.0)
 	_camera.current = true
 	_camera.fov = 68.0
 	_camera_rig.add_child(_camera)
-	_camera.look_at(_camera_rig.global_position + Vector3(0.0,0.0,-3.0),Vector3.UP)
+	_camera.look_at(_camera_rig.global_position + Vector3(0.0,0.0,-6.0),Vector3.UP)
 
 
 func _build_hud() -> void:
@@ -302,9 +314,9 @@ func _add_circle(center: Vector3, radius: float, color: Color) -> void:
 
 func _add_goal(z_position: float) -> void:
 	var post_color := Color("#edf2ed")
-	for x_position in [-3.5,3.5]:
-		_add_box("GoalPost",Vector3(x_position,1.25,z_position),Vector3(0.18,2.5,0.18),post_color,true)
-	_add_box("GoalCrossbar",Vector3(0.0,2.5,z_position),Vector3(7.0,0.18,0.18),post_color,true)
+	for x_position in [-3.66,3.66]:
+		_add_box("GoalPost",Vector3(x_position,1.22,z_position),Vector3(0.18,2.44,0.18),post_color,true)
+	_add_box("GoalCrossbar",Vector3(0.0,2.44,z_position),Vector3(7.32,0.18,0.18),post_color,true)
 
 
 func _add_goal_sensor(z_position: float, player_scores: bool) -> void:
@@ -313,7 +325,7 @@ func _add_goal_sensor(z_position: float, player_scores: bool) -> void:
 	area.position = Vector3(0.0,1.2,z_position)
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
-	shape.size = Vector3(7.0,2.4,1.0)
+	shape.size = Vector3(7.32,2.44,1.0)
 	collision.shape = shape
 	area.add_child(collision)
 	area.body_entered.connect(_on_goal_entered.bind(player_scores))
@@ -430,7 +442,7 @@ func _spawn_ai(spot: Vector3, home: bool) -> void:
 	agent.set_script(OPPONENT_SCRIPT)
 	agent.position = spot
 	agent.set("home_position",spot)
-	agent.set("goal_position",Vector3(0,0,-24 if home else 24))
+	agent.set("goal_position",Vector3(0,0,-48 if home else 48))
 	agent.set("team_color",Color("#d9e8ef") if home else Color("#e66b62"))
 	agent.set("team_id","home" if home else "away")
 	agent.set("pressing",false)
