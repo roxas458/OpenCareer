@@ -424,7 +424,7 @@ func _leave_match() -> void:
 func _set_formation(index: int) -> void:
 	_formation_index = clampi(index,0,2)
 	_formation_name = TACTICS.names()[_formation_index]
-	var spots: Array = TACTICS.positions(_formation_name).slice(1)
+	var spots: Array = TACTICS.positions(_formation_name)
 	if _player != null:
 		var player_spot: Vector3 = spots[spots.size()-1]
 		_player.position = player_spot
