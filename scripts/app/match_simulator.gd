@@ -4,7 +4,7 @@ extends RefCounted
 const HISTORY_LIMIT := 12
 
 
-static func simulate_week(profile: Dictionary) -> Dictionary:
+static func simulate_week(profile: Dictionary, played: Dictionary = {}) -> Dictionary:
 	var updated := profile.duplicate(true)
 	var player: Dictionary = updated.get("player",{}).duplicate(true)
 	var career: Dictionary = updated.get("career",{}).duplicate(true)
@@ -95,6 +95,16 @@ static func simulate_week(profile: Dictionary) -> Dictionary:
 		seed = int(assist_roll["seed"])
 		if team_goals > player_goals and float(assist_roll["value"]) < assist_chance:
 			player_assists = 1
+	if not played.is_empty():
+		team_goals = maxi(0,int(played.get("team_goals",0)))
+		opponent_goals = maxi(0,int(played.get("opponent_goals",0)))
+		appeared = true
+		player_goals = clampi(int(played.get("player_goals",0)),0,team_goals)
+		player_assists = clampi(int(played.get("player_assists",0)),0,team_goals-player_goals)
+		match_rating = clampf(6.0 + player_goals*0.9 + player_assists*0.6 + (0.3 if team_goals > opponent_goals else -0.3 if team_goals < opponent_goals else 0.0),1.0,10.0)
+		player["form"] = clampi(int(player.get("form",50))+roundi((match_rating-6.0)*3.0),0,100)
+		player["fitness"] = maxi(0,int(player.get("fitness",90))-roundi((100.0-clampf(float(played.get("stamina",100)),0,100))*0.15))
+	if appeared:
 		career["appearances"] = int(career.get("appearances",0)) + 1
 		career["goals"] = int(career.get("goals",0)) + player_goals
 		career["assists"] = int(career.get("assists",0)) + player_assists
@@ -116,7 +126,8 @@ static func simulate_week(profile: Dictionary) -> Dictionary:
 		"appeared":appeared,
 		"player_rating":match_rating,
 		"player_goals":player_goals,
-		"player_assists":player_assists
+		"player_assists":player_assists,
+		"played_live":not played.is_empty()
 	}
 	var history: Array = career.get("match_history",[]).duplicate(true)
 	history.append(match_record)
