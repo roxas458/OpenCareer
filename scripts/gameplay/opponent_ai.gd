@@ -8,6 +8,8 @@ var home_position := Vector3.ZERO
 var team_color := Color("#e66b62")
 var pressing := false
 var team_id := "away"
+var teammates: Array[CharacterBody3D] = []
+var opponents: Array[CharacterBody3D] = []
 var _visual: MeshInstance3D
 var _left_leg: Node3D
 var _right_leg: Node3D
@@ -63,7 +65,32 @@ func _physics_process(delta: float) -> void:
 		var attack_dir := attack.normalized()
 		velocity.x = move_toward(velocity.x,attack_dir.x*move_speed*0.72,12.0*delta)
 		velocity.z = move_toward(velocity.z,attack_dir.z*move_speed*0.72,12.0*delta)
-		if attack.length() < 13.0 and _kick_cooldown <= 0.0:
+		var nearest_pressure := INF
+		for rival in opponents:
+			if is_instance_valid(rival):
+				nearest_pressure = minf(nearest_pressure,global_position.distance_to(rival.global_position))
+		if nearest_pressure < 3.2 and _kick_cooldown <= 0.0:
+			var receiver: CharacterBody3D = null
+			var best_score := -INF
+			for teammate in teammates:
+				if not is_instance_valid(teammate) or teammate == self:
+					continue
+				var lane := teammate.global_position-global_position
+				lane.y = 0.0
+				var progress := attack_dir.dot(lane.normalized())
+				if progress < 0.15 or lane.length() > 28.0:
+					continue
+				var score := progress*4.0-lane.length()*0.06
+				if score > best_score:
+					best_score = score
+					receiver = teammate
+			if receiver != null:
+				var pass_vector := receiver.global_position+receiver.velocity*0.3-ball.global_position
+				pass_vector.y = 0.06
+				ball.set("last_touch_team",team_id)
+				ball.call("kick",pass_vector.normalized(),clampf(pass_vector.length()*0.75,7.0,15.0))
+				_kick_cooldown = 1.5
+		elif attack.length() < 13.0 and _kick_cooldown <= 0.0:
 			var shot := goal_position - ball.global_position
 			shot.y = 0.12
 			ball.set("last_touch_team",team_id)
