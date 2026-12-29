@@ -15,6 +15,8 @@ var stamina := 100.0
 var _shot_charge := 0.0
 var _tackle_cooldown := 0.0
 var _visual: MeshInstance3D
+var _left_leg: Node3D
+var _right_leg: Node3D
 
 
 func _ready() -> void:
@@ -30,14 +32,24 @@ func _ready() -> void:
 
 	_visual = MeshInstance3D.new()
 	var mesh := CapsuleMesh.new()
-	mesh.radius = 0.38
-	mesh.height = 1.75
+	mesh.radius = 0.31
+	mesh.height = 1.15
 	_visual.mesh = mesh
-	_visual.position.y = 0.88
+	_visual.position.y = 1.0
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color("#d9e8ef")
 	_visual.material_override = material
 	add_child(_visual)
+	var head := MeshInstance3D.new()
+	var head_mesh := SphereMesh.new()
+	head_mesh.radius = 0.19
+	head_mesh.height = 0.38
+	head.mesh = head_mesh
+	head.position = Vector3(0.0,1.72,0.0)
+	head.material_override = material
+	add_child(head)
+	_left_leg = _create_limb(Vector3(-0.17,0.52,0.0),Color("#263c4a"))
+	_right_leg = _create_limb(Vector3(0.17,0.52,0.0),Color("#263c4a"))
 
 
 func _physics_process(delta: float) -> void:
@@ -72,7 +84,10 @@ func _physics_process(delta: float) -> void:
 		rotation.y = lerp_angle(rotation.y, atan2(-direction.x,-direction.z), 1.0-exp(-14.0*delta))
 	move_and_slide()
 	_stride += Vector2(velocity.x,velocity.z).length() * delta * 2.5
-	_visual.position.y = 0.88 + sin(_stride) * 0.045 * minf(1.0,Vector2(velocity.x,velocity.z).length())
+	_visual.position.y = 1.0 + absf(sin(_stride)) * 0.035 * minf(1.0,Vector2(velocity.x,velocity.z).length())
+	var gait := minf(1.0,Vector2(velocity.x,velocity.z).length()/move_speed)
+	_left_leg.rotation.x = sin(_stride) * 0.65 * gait
+	_right_leg.rotation.x = -sin(_stride) * 0.65 * gait
 
 	if ball != null and global_position.distance_to(ball.global_position) <= 2.1:
 		if direction.length_squared() > 0.05 and ball.get("owner") == null and global_position.distance_to(ball.global_position) < 1.15:
@@ -158,3 +173,21 @@ func _tackle_ball() -> void:
 		ball.call("kick",poke.normalized(),5.0)
 	elif current_owner == null:
 		ball.call("claim",self)
+
+
+
+func _create_limb(offset: Vector3, color: Color) -> Node3D:
+	var pivot := Node3D.new()
+	pivot.position = offset
+	add_child(pivot)
+	var limb := MeshInstance3D.new()
+	var shape := CapsuleMesh.new()
+	shape.radius = 0.105
+	shape.height = 0.62
+	limb.mesh = shape
+	limb.position.y = -0.22
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	limb.material_override = material
+	pivot.add_child(limb)
+	return pivot
