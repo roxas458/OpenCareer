@@ -439,8 +439,10 @@ func _set_formation(index: int) -> void:
 	for spot in spots:
 		var mirrored := Vector3(-spot.x,0.0,-spot.z)
 		_spawn_ai(mirrored,false)
+	var home_roster: Array[CharacterBody3D] = [_player]
+	home_roster.append_array(_home_ai)
 	for agent in _home_ai:
-		agent.set("teammates",_home_ai)
+		agent.set("teammates",home_roster)
 		agent.set("opponents",_away_ai)
 	for agent in _away_ai:
 		agent.set("teammates",_away_ai)
