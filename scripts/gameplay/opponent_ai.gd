@@ -99,6 +99,7 @@ func _physics_process(delta: float) -> void:
 	_right_leg.rotation.x = -sin(_stride)*0.65*gait
 	if pressing and global_position.distance_to(ball.global_position) < 1.25:
 		if current_owner == null:
+			ball.set("last_touch_team",team_id)
 			ball.call("claim",self)
 		elif current_owner != self and _kick_cooldown <= 0.0:
 			ball.call("release")
