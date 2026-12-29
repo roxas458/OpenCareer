@@ -129,7 +129,7 @@ func _build_pitch() -> void:
 	_add_box("RightBoundary",Vector3(FIELD_WIDTH/2.0,0.3,0.0),Vector3(0.5,1.0,FIELD_LENGTH),Color("#244c38"),true)
 	for side_x in [-18.8,18.8]:
 		_add_box("FarBoundary",Vector3(side_x,0.3,-FIELD_LENGTH/2.0),Vector3(30.3,1.0,0.5),Color("#244c38"),true)
-		_add_box("NearBoundary",Vector3(side_x,0.3,FIELD_LENGTH/2.0),Vector3(8.5,1.0,0.5),Color("#244c38"),true)
+		_add_box("NearBoundary",Vector3(side_x,0.3,FIELD_LENGTH/2.0),Vector3(30.3,1.0,0.5),Color("#244c38"),true)
 
 	_add_line(Vector3(0.0,0.015,0.0),Vector3(FIELD_WIDTH,0.025,0.08),Color("#e7f0e9"))
 	_add_line(Vector3(0.0,0.015,-FIELD_LENGTH/2.0+16.5),Vector3(40.3,0.025,0.07),Color("#e7f0e9"))
@@ -361,6 +361,8 @@ func _reset_positions() -> void:
 
 
 func _reset_ball() -> void:
+	_ball.call("release")
+	_ball.set("last_touch_team","neutral")
 	_ball.global_position = Vector3(0.0,0.25,0.0)
 	_ball.linear_velocity = Vector3.ZERO
 	_ball.angular_velocity = Vector3.ZERO
