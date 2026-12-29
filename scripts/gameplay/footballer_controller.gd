@@ -112,6 +112,7 @@ func _kick_ball(power: float, lift: float) -> void:
 	var direction := -global_transform.basis.z
 	direction.y = lift
 	direction = direction.normalized()
+	ball.set("last_touch_team","home")
 	ball.call("kick",direction,power)
 	_touch_cooldown = 0.45
 
@@ -137,6 +138,7 @@ func _pass_to_teammate() -> void:
 		return
 	var aim := best.global_position + best.velocity * 0.25 - ball.global_position
 	aim.y = 0.05
+	ball.set("last_touch_team","home")
 	ball.call("kick",aim.normalized(),clampf(aim.length()*0.8,6.0,15.0))
 	_touch_cooldown = 0.45
 
@@ -152,6 +154,7 @@ func _tackle_ball() -> void:
 	if current_owner != null and current_owner != self:
 		ball.call("release")
 		var poke := -global_transform.basis.z + Vector3.UP * 0.04
+		ball.set("last_touch_team","home")
 		ball.call("kick",poke.normalized(),5.0)
 	elif current_owner == null:
 		ball.call("claim",self)
