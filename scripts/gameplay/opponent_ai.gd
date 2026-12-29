@@ -14,7 +14,6 @@ var _right_leg: Node3D
 var _stride := 0.0
 var _kick_cooldown := 0.0
 var stamina := 100.0
-var _stride := 0.0
 
 
 func _ready() -> void:
@@ -51,7 +50,10 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_kick_cooldown = maxf(0.0,_kick_cooldown - delta)
-	stamina = minf(100.0,stamina + 8.0*delta)
+	if pressing or ball.get("owner") == self:
+		stamina = maxf(0.0,stamina-7.0*delta)
+	else:
+		stamina = minf(100.0,stamina + 8.0*delta)
 	if ball == null or not is_instance_valid(ball):
 		return
 	var current_owner = ball.get("owner")
