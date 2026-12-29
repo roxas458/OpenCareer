@@ -101,6 +101,8 @@ func _physics_process(delta: float) -> void:
 			_shot_charge = 0.0
 		elif Input.is_action_just_pressed("tackle"):
 			_tackle_ball()
+		elif Input.is_action_just_pressed("pass"):
+			_pass_to_teammate()
 		elif Input.is_action_just_pressed("first_touch"):
 			_first_touch(direction)
 		elif _touch_cooldown <= 0.0 and direction.length_squared() > 0.1 and global_position.distance_to(ball.global_position) < 1.35 and ball.linear_velocity.length() < 7.0:
@@ -163,6 +165,7 @@ func _tackle_ball() -> void:
 	if _tackle_cooldown > 0.0 or ball == null:
 		return
 	_tackle_cooldown = 1.1
+	stamina = maxf(0.0,stamina-5.0)
 	if global_position.distance_to(ball.global_position) > 2.4:
 		return
 	var current_owner = ball.get("owner")
