@@ -3,7 +3,6 @@ extends RigidBody3D
 
 var owner: CharacterBody3D
 var last_touch_team := "neutral"
-var _owner_offset := Vector3(0.0,0.22,-0.78)
 
 
 func _ready() -> void:
