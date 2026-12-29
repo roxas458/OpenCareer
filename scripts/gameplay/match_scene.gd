@@ -88,6 +88,8 @@ func _setup_input() -> void:
 	_add_key_action("sprint",KEY_SHIFT)
 	_add_key_action("shoot",KEY_SPACE)
 	_add_key_action("pass",KEY_E)
+	_add_key_action("through_pass",KEY_V)
+	_add_key_action("cross_ball",KEY_C)
 	_add_key_action("first_touch",KEY_Q)
 	_add_key_action("restart_match",KEY_R)
 	_add_key_action("formation_442",KEY_1)
@@ -246,7 +248,7 @@ func _build_hud() -> void:
 	layer.add_child(_hud_stamina)
 
 	var controls := Label.new()
-	controls.text = "WASD MOVE  SHIFT SPRINT  SPACE CHARGED SHOT  E PASS  Q TOUCH  F TACKLE  1/2/3 FORMATION"
+	controls.text = "WASD MOVE  SHIFT SPRINT  SPACE SHOT  E PASS  V THROUGH BALL  C CROSS  F TACKLE  1/2/3 FORMATION"
 	controls.position = Vector2(24.0,104.0)
 	controls.add_theme_font_size_override("font_size",13)
 	controls.add_theme_color_override("font_color",Color("#f4f7f4"))
