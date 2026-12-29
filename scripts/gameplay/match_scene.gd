@@ -429,7 +429,6 @@ func _set_formation(index: int) -> void:
 		var player_spot: Vector3 = spots[spots.size()-1]
 		_player.position = player_spot
 		_player.set_meta("home_position",player_spot)
-		_player.rotation.y = PI
 	for agent in _home_ai + _away_ai:
 		agent.queue_free()
 	_home_ai.clear()
