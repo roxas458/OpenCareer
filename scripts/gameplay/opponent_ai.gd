@@ -4,6 +4,11 @@ extends CharacterBody3D
 var ball: RigidBody3D
 var goal_position := Vector3(0.0,0.0,22.0)
 var move_speed := 4.7
+var home_position := Vector3.ZERO
+var team_color := Color("#e66b62")
+var pressing := false
+var _visual: MeshInstance3D
+var _stride := 0.0
 var _kick_cooldown := 0.0
 
 
@@ -23,9 +28,10 @@ func _ready() -> void:
 	visual.mesh = mesh
 	visual.position.y = 0.9
 	var material := StandardMaterial3D.new()
-	material.albedo_color = Color("#e66b62")
+	material.albedo_color = team_color
 	visual.material_override = material
 	add_child(visual)
+	_visual = visual
 
 
 func _physics_process(delta: float) -> void:
@@ -35,18 +41,23 @@ func _physics_process(delta: float) -> void:
 	var to_ball := ball.global_position - global_position
 	to_ball.y = 0.0
 	var distance := to_ball.length()
-	var direction := to_ball.normalized() if distance > 0.05 else Vector3.ZERO
-	var target_speed := move_speed if distance > 1.25 else 0.0
+	var target := ball.global_position if pressing else home_position + Vector3(ball.global_position.x*0.22,0.0,ball.global_position.z*0.22)
+	var offset := target - global_position
+	offset.y = 0.0
+	var direction := offset.normalized() if offset.length() > 0.2 else Vector3.ZERO
+	var target_speed := move_speed if offset.length() > (1.1 if pressing else 0.6) else 0.0
 	velocity.x = move_toward(velocity.x,direction.x * target_speed,16.0 * delta)
 	velocity.z = move_toward(velocity.z,direction.z * target_speed,16.0 * delta)
 	if not is_on_floor():
 		velocity.y -= 24.0 * delta
 	else:
 		velocity.y = -0.5
-	if distance > 0.1:
-		rotation.y = atan2(-direction.x,-direction.z)
+	if direction.length_squared() > 0.01:
+		rotation.y = lerp_angle(rotation.y,atan2(-direction.x,-direction.z),1.0-exp(-10.0*delta))
 	move_and_slide()
-	if distance < 1.35 and _kick_cooldown <= 0.0:
+	_stride += Vector2(velocity.x,velocity.z).length()*delta*2.5
+	_visual.position.y = 0.9 + sin(_stride)*0.04*minf(1.0,Vector2(velocity.x,velocity.z).length())
+	if pressing and global_position.distance_to(ball.global_position) < 1.35 and _kick_cooldown <= 0.0:
 		var shot_direction := goal_position - ball.global_position
 		shot_direction.y = 0.12
 		ball.call("kick",shot_direction.normalized(),10.0)
