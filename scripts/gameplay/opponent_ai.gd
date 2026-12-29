@@ -103,6 +103,7 @@ func _physics_process(delta: float) -> void:
 			ball.call("claim",self)
 		elif current_owner != self and _kick_cooldown <= 0.0:
 			ball.call("release")
+			ball.set("last_touch_team",team_id)
 			ball.call("claim",self)
 			_kick_cooldown = 0.45
 
