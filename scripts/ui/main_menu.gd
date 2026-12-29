@@ -18,6 +18,10 @@ var _active_profile: Dictionary = {}
 
 func _ready() -> void:
 	_build_interface()
+	if get_tree().has_meta("return_career"):
+		_active_profile = get_tree().get_meta("return_career")
+		get_tree().remove_meta("return_career")
+		_show_dashboard()
 
 
 func _build_interface() -> void:
@@ -41,7 +45,7 @@ func _build_interface() -> void:
 	root.add_child(header)
 	var brand := _label("OPENCAREER",20,TEXT)
 	header.add_child(brand)
-	var version := _label("PLAYER CAREER SIMULATOR  •  PRE-ALPHA 0.3.0",11,MUTED)
+	var version := _label("PLAYER CAREER SIMULATOR  •  PRE-ALPHA 0.4.0",11,MUTED)
 	version.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	version.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	header.add_child(version)
@@ -357,6 +361,10 @@ func _save_current_profile() -> void:
 
 
 func _start_match() -> void:
+	if not str(_active_profile.get("player",{}).get("injury","")).is_empty():
+		_content.add_child(_label("You cannot play while injured.",13,MUTED))
+		return
+	get_tree().set_meta("live_career",_active_profile.duplicate(true))
 	get_tree().change_scene_to_file("res://scenes/match.tscn")
 
 
