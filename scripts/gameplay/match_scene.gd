@@ -458,6 +458,11 @@ func _spawn_ai(spot: Vector3, home: bool) -> void:
 
 
 func _assign_press(team: Array[CharacterBody3D], home: bool) -> void:
+	var owner = _ball.get("owner")
+	if owner == _player or team.has(owner):
+		for agent in team:
+			agent.set("pressing",false)
+		return
 	var nearest: CharacterBody3D = null
 	var distance := INF
 	for agent in team:
