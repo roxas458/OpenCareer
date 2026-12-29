@@ -33,7 +33,7 @@ This layer should call interfaces for persistence, clock, networking, and extern
 ### 3. Engine adapter
 Godot-specific code is an adapter:
 - Scenes, UI, input, camera, rendering, animation, audio, and physics.
-- Real-time match controllers, collision bodies, ball rigid-body behavior, and goalkeeper/opponent scene logic.
+- Real-time match controllers, collision bodies, ball rigid-body behavior, goalkeeper/opponent scene logic, and current tactical formation presentation.
 - Godot node lifecycle and signal wiring.
 - Platform-specific packaging and engine networking transport.
 
@@ -64,7 +64,7 @@ A future engine should implement equivalent adapters without changing core footb
 7. Only consider removing Godot after the alternative adapter reaches feature parity.
 
 ## Current implementation status
-The current prototype is Godot-based. The career rules and services are separated into GDScript modules and use plain dictionaries, while the UI remains in a Godot Control scene. This is an initial separation, not yet a fully engine-independent Rust/domain library. Every future feature must preserve the boundary described above.
+The current prototype is Godot-based. The career rules and services are separated into GDScript modules and use plain dictionaries, while the real-time match, physics, player controllers, and tactical formation presentation currently live in Godot gameplay adapters. This is an initial separation, not yet a fully engine-independent Rust/domain library. Before a future engine port, formation layouts, match commands, player stamina rules, possession transitions, and restart decisions should be extracted into engine-neutral data and deterministic rules modules.
 
 ## Non-negotiable project rule
 **Do not introduce a Godot-only dependency into career, player, contract, match, or progression rules.** If an engine-specific feature is required, implement it in an adapter and expose a small stable interface to the core.
