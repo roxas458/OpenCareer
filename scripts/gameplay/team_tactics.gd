@@ -29,4 +29,8 @@ static func names() -> Array[String]:
 
 
 static func positions(name: String) -> Array:
-	return FORMATIONS.get(name,FORMATIONS["4-4-2"]).duplicate(true)
+	var layout: Array = FORMATIONS.get(name,FORMATIONS["4-4-2"]).duplicate(true)
+	for index in range(1,layout.size()):
+		var spot: Vector3 = layout[index]
+		layout[index] = Vector3(spot.x*2.0,0.0,spot.z*2.2)
+	return layout
