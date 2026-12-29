@@ -11,6 +11,9 @@ var can_control := true
 var teammates: Array[CharacterBody3D] = []
 var _touch_cooldown := 0.0
 var _stride := 0.0
+var stamina := 100.0
+var _shot_charge := 0.0
+var _tackle_cooldown := 0.0
 var _visual: MeshInstance3D
 
 
@@ -39,6 +42,12 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_touch_cooldown = maxf(0.0, _touch_cooldown - delta)
+	_tackle_cooldown = maxf(0.0, _tackle_cooldown - delta)
+	var sprinting := Input.is_action_pressed("sprint") and stamina > 1.0
+	if sprinting:
+		stamina = maxf(0.0,stamina - 19.0*delta)
+	else:
+		stamina = minf(100.0,stamina + 11.0*delta)
 	if not can_control:
 		velocity.x = move_toward(velocity.x,0.0,deceleration * delta)
 		velocity.z = move_toward(velocity.z,0.0,deceleration * delta)
@@ -49,7 +58,8 @@ func _physics_process(delta: float) -> void:
 	var direction := Vector3(input.x,0.0,input.y)
 	if direction.length_squared() > 1.0:
 		direction = direction.normalized()
-	var speed := sprint_speed if Input.is_action_pressed("sprint") else move_speed
+	var speed := sprint_speed if sprinting else move_speed
+	speed *= lerpf(0.72,1.0,stamina/100.0)
 	var target := direction * speed
 	var rate := acceleration if direction.length_squared() > 0.001 else deceleration
 	velocity.x = move_toward(velocity.x,target.x,rate * delta)
@@ -65,10 +75,17 @@ func _physics_process(delta: float) -> void:
 	_visual.position.y = 0.88 + sin(_stride) * 0.045 * minf(1.0,Vector2(velocity.x,velocity.z).length())
 
 	if ball != null and global_position.distance_to(ball.global_position) <= 2.1:
+		if direction.length_squared() > 0.05 and ball.get("owner") == null and global_position.distance_to(ball.global_position) < 1.15:
+			ball.call("claim",self)
 		if Input.is_action_just_pressed("shoot"):
-			_kick_ball(15.0,0.08)
-		elif Input.is_action_just_pressed("pass"):
-			_pass_to_teammate()
+			_shot_charge = 0.0
+		if Input.is_action_pressed("shoot"):
+			_shot_charge = minf(1.0,_shot_charge + delta * 1.4)
+		if Input.is_action_just_released("shoot"):
+			_kick_ball(10.0 + _shot_charge * 12.0,0.06 + _shot_charge * 0.2)
+			_shot_charge = 0.0
+		elif Input.is_action_just_pressed("tackle"):
+			_tackle_ball()
 		elif Input.is_action_just_pressed("first_touch"):
 			_first_touch(direction)
 		elif _touch_cooldown <= 0.0 and direction.length_squared() > 0.1 and global_position.distance_to(ball.global_position) < 1.35 and ball.linear_velocity.length() < 7.0:
@@ -122,3 +139,19 @@ func _pass_to_teammate() -> void:
 	aim.y = 0.05
 	ball.call("kick",aim.normalized(),clampf(aim.length()*0.8,6.0,15.0))
 	_touch_cooldown = 0.45
+
+
+
+func _tackle_ball() -> void:
+	if _tackle_cooldown > 0.0 or ball == null:
+		return
+	_tackle_cooldown = 1.1
+	if global_position.distance_to(ball.global_position) > 2.4:
+		return
+	var current_owner = ball.get("owner")
+	if current_owner != null and current_owner != self:
+		ball.call("release")
+		var poke := -global_transform.basis.z + Vector3.UP * 0.04
+		ball.call("kick",poke.normalized(),5.0)
+	elif current_owner == null:
+		ball.call("claim",self)
