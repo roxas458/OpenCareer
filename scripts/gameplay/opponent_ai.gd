@@ -10,6 +10,8 @@ var pressing := false
 var _visual: MeshInstance3D
 var _stride := 0.0
 var _kick_cooldown := 0.0
+var stamina := 100.0
+var _stride := 0.0
 
 
 func _ready() -> void:
@@ -36,7 +38,26 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_kick_cooldown = maxf(0.0,_kick_cooldown - delta)
+	stamina = minf(100.0,stamina + 8.0*delta)
 	if ball == null or not is_instance_valid(ball):
+		return
+	var current_owner = ball.get("owner")
+	if current_owner == self:
+		var attack := goal_position - global_position
+		attack.y = 0.0
+		var attack_dir := attack.normalized()
+		velocity.x = move_toward(velocity.x,attack_dir.x*move_speed*0.72,12.0*delta)
+		velocity.z = move_toward(velocity.z,attack_dir.z*move_speed*0.72,12.0*delta)
+		if attack.length() < 13.0 and _kick_cooldown <= 0.0:
+			var shot := goal_position - ball.global_position
+			shot.y = 0.12
+			ball.call("kick",shot.normalized(),13.0)
+			_kick_cooldown = 1.6
+		if not is_on_floor():
+			velocity.y -= 24.0*delta
+		else:
+			velocity.y = -0.5
+		move_and_slide()
 		return
 	var to_ball := ball.global_position - global_position
 	to_ball.y = 0.0
@@ -45,7 +66,7 @@ func _physics_process(delta: float) -> void:
 	var offset := target - global_position
 	offset.y = 0.0
 	var direction := offset.normalized() if offset.length() > 0.2 else Vector3.ZERO
-	var target_speed := move_speed if offset.length() > (1.1 if pressing else 0.6) else 0.0
+	var target_speed := move_speed * lerpf(0.65,1.0,stamina/100.0) if offset.length() > (1.1 if pressing else 0.6) else 0.0
 	velocity.x = move_toward(velocity.x,direction.x * target_speed,16.0 * delta)
 	velocity.z = move_toward(velocity.z,direction.z * target_speed,16.0 * delta)
 	if not is_on_floor():
@@ -57,8 +78,10 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_stride += Vector2(velocity.x,velocity.z).length()*delta*2.5
 	_visual.position.y = 0.9 + sin(_stride)*0.04*minf(1.0,Vector2(velocity.x,velocity.z).length())
-	if pressing and global_position.distance_to(ball.global_position) < 1.35 and _kick_cooldown <= 0.0:
-		var shot_direction := goal_position - ball.global_position
-		shot_direction.y = 0.12
-		ball.call("kick",shot_direction.normalized(),10.0)
-		_kick_cooldown = 1.4
+	if pressing and global_position.distance_to(ball.global_position) < 1.25:
+		if current_owner == null:
+			ball.call("claim",self)
+		elif current_owner != self and _kick_cooldown <= 0.0:
+			ball.call("release")
+			ball.call("claim",self)
+			_kick_cooldown = 0.45
