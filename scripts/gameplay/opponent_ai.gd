@@ -101,6 +101,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			velocity.y = -0.5
 		move_and_slide()
+		_update_gait(delta)
 		return
 	var to_ball := ball.global_position - global_position
 	to_ball.y = 0.0
@@ -119,11 +120,7 @@ func _physics_process(delta: float) -> void:
 	if direction.length_squared() > 0.01:
 		rotation.y = lerp_angle(rotation.y,atan2(-direction.x,-direction.z),1.0-exp(-10.0*delta))
 	move_and_slide()
-	_stride += Vector2(velocity.x,velocity.z).length()*delta*2.5
-	_visual.position.y = 1.0 + absf(sin(_stride))*0.035*minf(1.0,Vector2(velocity.x,velocity.z).length())
-	var gait := minf(1.0,Vector2(velocity.x,velocity.z).length()/move_speed)
-	_left_leg.rotation.x = sin(_stride)*0.65*gait
-	_right_leg.rotation.x = -sin(_stride)*0.65*gait
+	_update_gait(delta)
 	if pressing and global_position.distance_to(ball.global_position) < 1.25:
 		if current_owner == null:
 			ball.set("last_touch_team",team_id)
@@ -151,3 +148,12 @@ func _create_limb(offset: Vector3) -> Node3D:
 	limb.material_override = material
 	pivot.add_child(limb)
 	return pivot
+
+
+
+func _update_gait(delta: float) -> void:
+	_stride += Vector2(velocity.x,velocity.z).length()*delta*2.5
+	_visual.position.y = 1.0 + absf(sin(_stride))*0.035*minf(1.0,Vector2(velocity.x,velocity.z).length())
+	var gait := minf(1.0,Vector2(velocity.x,velocity.z).length()/move_speed)
+	_left_leg.rotation.x = sin(_stride)*0.65*gait
+	_right_leg.rotation.x = -sin(_stride)*0.65*gait
