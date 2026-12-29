@@ -28,6 +28,9 @@ var _hud_stamina: ProgressBar
 var _hud_formation: Label
 var _out_restart_cooldown := 0.0
 var _hud_message: Label
+var _career: Dictionary = {}
+var _personal_goals := 0
+var _committed := false
 var _player_score := 0
 var _opponent_score := 0
 var _elapsed := 0.0
@@ -36,6 +39,9 @@ var _message_time := 0.0
 
 
 func _ready() -> void:
+	if get_tree().has_meta("live_career"):
+		_career = get_tree().get_meta("live_career")
+		get_tree().remove_meta("live_career")
 	_setup_input()
 	_build_pitch()
 	_build_players()
@@ -345,6 +351,8 @@ func _on_goal_entered(body: Node3D, player_scores: bool) -> void:
 		return
 	if player_scores:
 		_player_score += 1
+		if _ball.get("last_actor") == _player:
+			_personal_goals += 1
 		_show_message("GOAL!  YOUR TEAM SCORES")
 	else:
 		_opponent_score += 1
@@ -369,6 +377,7 @@ func _reset_positions() -> void:
 func _reset_ball() -> void:
 	_ball.call("release")
 	_ball.set("last_touch_team","neutral")
+	_ball.set("last_actor",null)
 	_ball.global_position = Vector3(0.0,0.25,0.0)
 	_ball.linear_velocity = Vector3.ZERO
 	_ball.angular_velocity = Vector3.ZERO
@@ -400,10 +409,16 @@ func _finish_match() -> void:
 	_player_keeper.set_physics_process(false)
 	_opponent_keeper.set_physics_process(false)
 	var result := "FULL TIME  •  VICTORY" if _player_score > _opponent_score else ("FULL TIME  •  DEFEAT" if _player_score < _opponent_score else "FULL TIME  •  DRAW")
-	_show_message(result + "   •   PRESS R TO RESTART")
+	if not _career.is_empty():
+		_show_message(result + " • PERSONAL GOALS %d • BACK TO SAVE" % _personal_goals)
+	else:
+		_show_message(result + "   •   PRESS R TO RESTART")
 
 
 func _restart_match() -> void:
+	if not _career.is_empty():
+		return
+	_personal_goals = 0
 	_player_score = 0
 	_opponent_score = 0
 	_elapsed = 0.0
@@ -418,6 +433,15 @@ func _restart_match() -> void:
 
 
 func _leave_match() -> void:
+	if not _career.is_empty():
+		if _match_finished and not _committed:
+			var result := CareerService.advance_week(_career,{"team_goals":_player_score,"opponent_goals":_opponent_score,"player_goals":_personal_goals,"stamina":float(_player.get("stamina"))})
+			if not result.get("ok",false):
+				_show_message(str(result.get("error","Save failed. Try again.")))
+				return
+			_career = result["profile"]
+			_committed = true
+		get_tree().set_meta("return_career",_career)
 	get_tree().change_scene_to_file("res://scenes/main.tscn")
 
 
@@ -429,6 +453,8 @@ func _set_formation(index: int) -> void:
 		var player_spot: Vector3 = spots[spots.size()-1]
 		_player.position = player_spot
 		_player.set_meta("home_position",player_spot)
+	if _ball != null:
+		_ball.call("release")
 	for agent in _home_ai + _away_ai:
 		agent.queue_free()
 	_home_ai.clear()
@@ -474,7 +500,7 @@ func _spawn_ai(spot: Vector3, home: bool) -> void:
 
 func _assign_press(team: Array[CharacterBody3D], home: bool) -> void:
 	var owner = _ball.get("owner")
-	if owner == _player or team.has(owner):
+	if (home and owner == _player) or team.has(owner):
 		for agent in team:
 			agent.set("pressing",false)
 		return
