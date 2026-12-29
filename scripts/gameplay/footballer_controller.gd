@@ -91,6 +91,7 @@ func _physics_process(delta: float) -> void:
 
 	if ball != null and global_position.distance_to(ball.global_position) <= 2.1:
 		if direction.length_squared() > 0.05 and ball.get("owner") == null and global_position.distance_to(ball.global_position) < 1.15:
+			ball.set("last_touch_team","home")
 			ball.call("claim",self)
 		if Input.is_action_just_pressed("shoot"):
 			_shot_charge = 0.0
