@@ -1,6 +1,9 @@
 class_name FootballBall
 extends RigidBody3D
 
+var owner: CharacterBody3D
+var _owner_offset := Vector3(0.0,0.22,-0.78)
+
 
 func _ready() -> void:
 	mass = 0.43
@@ -24,13 +27,44 @@ func _ready() -> void:
 	add_child(visual)
 
 
+func _physics_process(_delta: float) -> void:
+	if owner != null:
+		if not is_instance_valid(owner):
+			release()
+			return
+		var forward := -owner.global_transform.basis.z
+		global_position = owner.global_position + forward * 0.78 + Vector3.UP * 0.22
+		linear_velocity = owner.velocity
+
+
+func claim(player: CharacterBody3D) -> bool:
+	if player == null or (owner != null and is_instance_valid(owner) and owner != player):
+		return false
+	owner = player
+	freeze = true
+	linear_velocity = Vector3.ZERO
+	angular_velocity = Vector3.ZERO
+	return true
+
+
+func release() -> void:
+	owner = null
+	freeze = false
+	sleeping = false
+
+
 func kick(direction: Vector3, power: float) -> void:
 	if direction.length_squared() < 0.001:
 		return
+	release()
 	apply_central_impulse(direction.normalized() * power * mass)
 
 
 func receive_touch(direction: Vector3) -> void:
+	if direction.length_squared() < 0.001:
+		return
 	var target := direction.normalized() * 3.4
 	target.y = minf(linear_velocity.y,0.8)
+	if owner != null:
+		release()
 	linear_velocity = linear_velocity.lerp(target,0.62)
