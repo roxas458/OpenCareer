@@ -4,6 +4,7 @@ const PLAYER_SCRIPT = preload("res://scripts/gameplay/footballer_controller.gd")
 const BALL_SCRIPT = preload("res://scripts/gameplay/football_ball.gd")
 const OPPONENT_SCRIPT = preload("res://scripts/gameplay/opponent_ai.gd")
 const GOALKEEPER_SCRIPT = preload("res://scripts/gameplay/goalkeeper_ai.gd")
+const TACTICS = preload("res://scripts/gameplay/team_tactics.gd")
 
 const FIELD_WIDTH := 30.0
 const FIELD_LENGTH := 50.0
@@ -14,6 +15,8 @@ var _opponent: CharacterBody3D
 var _home_ai: Array[CharacterBody3D] = []
 var _away_ai: Array[CharacterBody3D] = []
 var _reset_pending := false
+var _formation_index := 0
+var _formation_name := "4-4-2"
 var _player_keeper: CharacterBody3D
 var _opponent_keeper: CharacterBody3D
 var _ball: RigidBody3D
@@ -64,6 +67,13 @@ func _physics_process(delta: float) -> void:
 		_camera_rig.global_position = _camera_rig.global_position.lerp(Vector3(target.x,0.0,target.z),1.0-exp(-5.0*delta))
 	if Input.is_action_just_pressed("restart_match") and _match_finished:
 		_restart_match()
+	if not _match_finished:
+		if Input.is_action_just_pressed("formation_442"):
+			_set_formation(0)
+		elif Input.is_action_just_pressed("formation_433"):
+			_set_formation(1)
+		elif Input.is_action_just_pressed("formation_4231"):
+			_set_formation(2)
 
 
 func _setup_input() -> void:
@@ -76,6 +86,10 @@ func _setup_input() -> void:
 	_add_key_action("pass",KEY_E)
 	_add_key_action("first_touch",KEY_Q)
 	_add_key_action("restart_match",KEY_R)
+	_add_key_action("formation_442",KEY_1)
+	_add_key_action("formation_433",KEY_2)
+	_add_key_action("formation_4231",KEY_3)
+	_add_key_action("tackle",KEY_F)
 
 
 func _add_key_action(action: String, keycode: Key) -> void:
@@ -127,21 +141,8 @@ func _build_players() -> void:
 	_player = CharacterBody3D.new()
 	_player.name = "PlayerFootballer"
 	_player.set_script(PLAYER_SCRIPT)
-	_player.position = Vector3(0.0,0.0,9.0)
 	add_child(_player)
-
-	_opponent = CharacterBody3D.new()
-	_opponent.name = "OpponentFootballer"
-	_opponent.set_script(OPPONENT_SCRIPT)
-	_opponent.position = Vector3(0.0,0.0,-8.0)
-	_opponent.set("goal_position",Vector3(0.0,0.0,FIELD_LENGTH/2.0-1.0))
-	add_child(_opponent)
-	_opponent.set("home_position",_opponent.position)
-	_away_ai.append(_opponent)
-	for spot in [Vector3(-8,0,-10),Vector3(8,0,-10),Vector3(0,0,-17)]:
-		_spawn_ai(spot,false)
-	for spot in [Vector3(-8,0,5),Vector3(8,0,5),Vector3(0,0,17)]:
-		_spawn_ai(spot,true)
+	_set_formation(0)
 	_player.set("teammates",_home_ai)
 
 	_opponent_keeper = CharacterBody3D.new()
@@ -216,7 +217,7 @@ func _build_hud() -> void:
 	row.add_child(_hud_clock)
 
 	var controls := Label.new()
-	controls.text = "WASD MOVE   SHIFT SPRINT   SPACE SHOOT   E PASS   Q FIRST TOUCH"
+	controls.text = "WASD MOVE  SHIFT SPRINT  SPACE CHARGED SHOT  E PASS  Q TOUCH  F TACKLE  1/2/3 FORMATION"
 	controls.position = Vector2(24.0,104.0)
 	controls.add_theme_font_size_override("font_size",13)
 	controls.add_theme_color_override("font_color",Color("#f4f7f4"))
@@ -317,11 +318,11 @@ func _on_goal_entered(body: Node3D, player_scores: bool) -> void:
 
 
 func _reset_positions() -> void:
-	_player.global_position = Vector3(0.0,0.0,9.0)
 	_player.velocity = Vector3.ZERO
 	for agent in _home_ai + _away_ai:
-		agent.global_position = agent.get("home_position")
 		agent.velocity = Vector3.ZERO
+		agent.global_position = agent.get("home_position")
+	_player.global_position = _player.get_meta("home_position",Vector3(0.0,0.0,9.0))
 	_opponent_keeper.global_position = Vector3(0.0,0.0,-FIELD_LENGTH/2.0+2.0)
 	_player_keeper.global_position = Vector3(0.0,0.0,FIELD_LENGTH/2.0-2.0)
 	_reset_ball()
@@ -379,6 +380,32 @@ func _leave_match() -> void:
 	get_tree().change_scene_to_file("res://scenes/main.tscn")
 
 
+func _set_formation(index: int) -> void:
+	_formation_index = clampi(index,0,2)
+	_formation_name = TACTICS.names()[_formation_index]
+	var spots: Array = TACTICS.positions(_formation_name).slice(1)
+	if _player != null:
+		var player_spot: Vector3 = spots[spots.size()-1]
+		_player.position = player_spot
+		_player.set_meta("home_position",player_spot)
+		_player.rotation.y = PI
+	for agent in _home_ai + _away_ai:
+		agent.queue_free()
+	_home_ai.clear()
+	_away_ai.clear()
+	for index_spot in range(spots.size()-1):
+		_spawn_ai(spots[index_spot],true)
+	for spot in spots:
+		var mirrored := Vector3(-spot.x,0.0,-spot.z)
+		_spawn_ai(mirrored,false)
+	if _player != null:
+		_player.set("teammates",_home_ai)
+		if _ball != null:
+			for agent in _home_ai + _away_ai:
+				agent.set("ball",_ball)
+	_show_message("FORMATION  " + _formation_name)
+
+
 func _spawn_ai(spot: Vector3, home: bool) -> void:
 	var agent := CharacterBody3D.new()
 	agent.set_script(OPPONENT_SCRIPT)
@@ -386,7 +413,10 @@ func _spawn_ai(spot: Vector3, home: bool) -> void:
 	agent.set("home_position",spot)
 	agent.set("goal_position",Vector3(0,0,-24 if home else 24))
 	agent.set("team_color",Color("#d9e8ef") if home else Color("#e66b62"))
+	agent.set("pressing",false)
 	add_child(agent)
+	if _ball != null:
+		agent.set("ball",_ball)
 	if home:
 		_home_ai.append(agent)
 	else:
