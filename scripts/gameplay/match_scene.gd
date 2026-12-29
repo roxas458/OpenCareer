@@ -11,7 +11,6 @@ const FIELD_LENGTH := 100.0
 const MATCH_DURATION := 180.0
 
 var _player: CharacterBody3D
-var _opponent: CharacterBody3D
 var _home_ai: Array[CharacterBody3D] = []
 var _away_ai: Array[CharacterBody3D] = []
 var _reset_pending := false
@@ -28,6 +27,7 @@ var _hud_stamina: ProgressBar
 var _hud_formation: Label
 var _out_restart_cooldown := 0.0
 var _hud_message: Label
+var _hud_stats: Label
 var _career: Dictionary = {}
 var _personal_goals := 0
 var _committed := false
@@ -272,6 +272,10 @@ func _build_hud() -> void:
 	_hud_message.add_theme_color_override("font_color",Color("#9be2bd"))
 	layer.add_child(_hud_message)
 
+	_hud_stats = Label.new()
+	_hud_stats.position = Vector2(24,180)
+	_hud_stats.add_theme_font_size_override("font_size",16)
+	layer.add_child(_hud_stats)
 	var back := Button.new()
 	back.text = "BACK TO MENU"
 	back.position = Vector2(24.0,660.0)
@@ -392,6 +396,7 @@ func _update_hud() -> void:
 	_hud_clock.text = "%02d:%02d" % [remaining/60,remaining%60]
 	_hud_stamina.value = float(_player.get("stamina"))
 	_hud_formation.text = _formation_name
+	_hud_stats.text = "Goals %d | Shots %d | Passes %d | Tackles %d | Rating %.1f" % [_personal_goals,_player.get("shots"),_player.get("passes"),_player.get("tackles"),_performance_rating()]
 
 
 func _show_message(message: String) -> void:
@@ -401,8 +406,14 @@ func _show_message(message: String) -> void:
 	_message_time = 3.0
 
 
+func _performance_rating() -> float:
+	return clampf(6.0 + _personal_goals*0.9 + float(_player.get("passes"))*0.025 + float(_player.get("tackles"))*0.08 + clampf(float(_player_score-_opponent_score)*0.2,-0.6,0.6),1.0,10.0)
+
+
 func _finish_match() -> void:
 	_match_finished = true
+	_ball.call("release")
+	_ball.freeze = true
 	_player.set("can_control",false)
 	for agent in _home_ai + _away_ai:
 		agent.set_physics_process(false)
@@ -419,6 +430,10 @@ func _restart_match() -> void:
 	if not _career.is_empty():
 		return
 	_personal_goals = 0
+	_player.set("shots",0)
+	_player.set("passes",0)
+	_player.set("tackles",0)
+	_player.set("stamina",100.0)
 	_player_score = 0
 	_opponent_score = 0
 	_elapsed = 0.0
@@ -435,12 +450,13 @@ func _restart_match() -> void:
 func _leave_match() -> void:
 	if not _career.is_empty():
 		if _match_finished and not _committed:
-			var result := CareerService.advance_week(_career,{"team_goals":_player_score,"opponent_goals":_opponent_score,"player_goals":_personal_goals,"stamina":float(_player.get("stamina"))})
+			var result := CareerService.advance_week(_career,{"team_goals":_player_score,"opponent_goals":_opponent_score,"player_goals":_personal_goals,"stamina":float(_player.get("stamina")),"shots":int(_player.get("shots")),"passes":int(_player.get("passes")),"tackles":int(_player.get("tackles")),"rating":_performance_rating()})
 			if not result.get("ok",false):
 				_show_message(str(result.get("error","Save failed. Try again.")))
 				return
 			_career = result["profile"]
 			_committed = true
+		if not _career.is_empty():
 		get_tree().set_meta("return_career",_career)
 	get_tree().change_scene_to_file("res://scenes/main.tscn")
 
@@ -471,7 +487,7 @@ func _set_formation(index: int) -> void:
 		agent.set("opponents",_away_ai)
 	for agent in _away_ai:
 		agent.set("teammates",_away_ai)
-		agent.set("opponents",_home_ai)
+		agent.set("opponents",home_roster)
 	if _player != null:
 		_player.set("teammates",_home_ai)
 		if _ball != null:
