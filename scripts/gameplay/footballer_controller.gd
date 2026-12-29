@@ -8,6 +8,9 @@ extends CharacterBody3D
 
 var ball: RigidBody3D
 var can_control := true
+var teammates: Array[CharacterBody3D] = []
+var _touch_cooldown := 0.0
+var _stride := 0.0
 var _visual: MeshInstance3D
 
 
@@ -35,6 +38,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_touch_cooldown = maxf(0.0, _touch_cooldown - delta)
 	if not can_control:
 		velocity.x = move_toward(velocity.x,0.0,deceleration * delta)
 		velocity.z = move_toward(velocity.z,0.0,deceleration * delta)
@@ -55,16 +59,21 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = -0.5
 	if direction.length_squared() > 0.01:
-		rotation.y = atan2(-direction.x,-direction.z)
+		rotation.y = lerp_angle(rotation.y, atan2(-direction.x,-direction.z), 1.0-exp(-14.0*delta))
 	move_and_slide()
+	_stride += Vector2(velocity.x,velocity.z).length() * delta * 2.5
+	_visual.position.y = 0.88 + sin(_stride) * 0.045 * minf(1.0,Vector2(velocity.x,velocity.z).length())
 
 	if ball != null and global_position.distance_to(ball.global_position) <= 2.1:
 		if Input.is_action_just_pressed("shoot"):
 			_kick_ball(15.0,0.08)
 		elif Input.is_action_just_pressed("pass"):
-			_kick_ball(8.0,0.18)
+			_pass_to_teammate()
 		elif Input.is_action_just_pressed("first_touch"):
 			_first_touch(direction)
+		elif _touch_cooldown <= 0.0 and direction.length_squared() > 0.1 and global_position.distance_to(ball.global_position) < 1.35 and ball.linear_velocity.length() < 7.0:
+			ball.call("receive_touch", direction)
+			_touch_cooldown = 0.22
 
 
 func _first_touch(movement_direction: Vector3) -> void:
@@ -87,3 +96,29 @@ func _kick_ball(power: float, lift: float) -> void:
 	direction.y = lift
 	direction = direction.normalized()
 	ball.call("kick",direction,power)
+	_touch_cooldown = 0.45
+
+
+func _pass_to_teammate() -> void:
+	var best: CharacterBody3D = null
+	var best_score := -INF
+	var facing := -global_transform.basis.z
+	for teammate in teammates:
+		if not is_instance_valid(teammate):
+			continue
+		var offset := teammate.global_position - ball.global_position
+		offset.y = 0.0
+		var distance := offset.length()
+		if distance < 1.0 or distance > 25.0:
+			continue
+		var score := facing.dot(offset.normalized()) * 3.0 - distance * 0.08
+		if score > best_score:
+			best_score = score
+			best = teammate
+	if best == null:
+		_kick_ball(8.0,0.08)
+		return
+	var aim := best.global_position + best.velocity * 0.25 - ball.global_position
+	aim.y = 0.05
+	ball.call("kick",aim.normalized(),clampf(aim.length()*0.8,6.0,15.0))
+	_touch_cooldown = 0.45
