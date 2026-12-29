@@ -491,7 +491,7 @@ func _handle_ball_out() -> void:
 	var position := _ball.global_position
 	var last_touch := str(_ball.get("last_touch_team"))
 	var message := "THROW-IN"
-	if absf(position.x) > FIELD_WIDTH/2.0:
+	if absf(position.z) <= FIELD_LENGTH/2.0 and absf(position.x) > FIELD_WIDTH/2.0:
 		position.x = signf(position.x) * (FIELD_WIDTH/2.0-0.8)
 		position.z = clampf(position.z,-FIELD_LENGTH/2.0+2.0,FIELD_LENGTH/2.0-2.0)
 	else:
