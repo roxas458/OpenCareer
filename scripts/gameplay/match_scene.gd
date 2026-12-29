@@ -471,9 +471,14 @@ func _handle_ball_out() -> void:
 		var attacking_end := position.z < 0.0
 		var defending_team := "away" if attacking_end else "home"
 		var award_corner := last_touch == defending_team
-		position.x = signf(position.x) * (FIELD_WIDTH/2.0-1.0)
-		position.z = -FIELD_LENGTH/2.0+2.0 if attacking_end else FIELD_LENGTH/2.0-2.0
-		message = "CORNER KICK" if award_corner else "GOAL KICK"
+		if award_corner:
+			position.x = -FIELD_WIDTH/2.0+1.0 if position.x < 0.0 else FIELD_WIDTH/2.0-1.0
+			position.z = -FIELD_LENGTH/2.0+1.0 if attacking_end else FIELD_LENGTH/2.0-1.0
+			message = "CORNER KICK"
+		else:
+			position.x = clampf(position.x,-2.5,2.5)
+			position.z = -FIELD_LENGTH/2.0+3.0 if attacking_end else FIELD_LENGTH/2.0-3.0
+			message = "GOAL KICK"
 	_ball.call("release")
 	_ball.global_position = position
 	_ball.linear_velocity = Vector3.ZERO
