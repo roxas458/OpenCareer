@@ -138,10 +138,8 @@ func _build_pitch() -> void:
 		_add_box("GrassStripe",Vector3(0.0,0.004,-47.5+stripe*5.0),Vector3(67.4,0.008,4.95),Color("#43875b") if stripe%2 == 0 else Color("#397d55"),false)
 	_add_circle(Vector3(0.0,0.025,0.0),9.15,Color("#e7f0e9"))
 	for end_sign in [-1.0,1.0]:
-		var box_z := end_sign * (FIELD_LENGTH/2.0-16.5)
 		for edge_x in [-20.15,20.15]:
 			_add_line(Vector3(edge_x,0.025,end_sign*(FIELD_LENGTH/2.0-8.25)),Vector3(0.07,0.025,16.5),Color("#e7f0e9"))
-		var six_yard_z := end_sign * (FIELD_LENGTH/2.0-5.5)
 		for edge_x in [-9.15,9.15]:
 			_add_line(Vector3(edge_x,0.025,end_sign*(FIELD_LENGTH/2.0-2.75)),Vector3(0.07,0.025,5.5),Color("#e7f0e9"))
 		_add_line(Vector3(0.0,0.025,end_sign*(FIELD_LENGTH/2.0-5.5)),Vector3(18.3,0.025,0.07),Color("#e7f0e9"))
