@@ -12,7 +12,7 @@ OpenCareer is an independent football project focused on the journey of an indiv
 
 The interface now uses a full-width career dashboard, player overview, condition metrics, two-column attribute cards, contract summary, season progress, and a match centre with recent form.
 
-Weekly career progression generates deterministic fictional league fixtures and player statistics. The 3D match prototype now creates two 11-player sides (10 outfield players and a goalkeeper), with selectable 4-4-2, 4-3-3, and 4-2-3-1 layouts. It includes a possession-based ball carrier, dribbling, tackles, charged shots, ground passes, through balls, crosses, stamina, basic attacking/pressing AI, simple procedural player models with gait animation, throw-in/corner/goal-kick restart placement, a full-size pitch, stands, and floodlights. Runtime balancing and validation are still pending.
+Weekly career progression generates deterministic fictional league fixtures and player statistics. The 3D match prototype now creates two 11-player sides (10 outfield players and a goalkeeper), with selectable 4-4-2, 4-3-3, and 4-2-3-1 layouts. It includes a possession-based ball carrier, dribbling, tackles, charged shots, ground passes, through balls, crosses, stamina, basic attacking/pressing AI, simple procedural player models with gait animation, throw-in/corner/goal-kick restart placement, a full-size pitch, stands, and floodlights. Runtime balancing and validation are still pending; no Godot build or match playtest has been run for this milestone.
 
 The career prototype includes:
 - Player creation and position-based attributes.
@@ -60,6 +60,7 @@ OpenCareer/
 │   ├── football_ball.gd
 │   ├── opponent_ai.gd
 │   ├── goalkeeper_ai.gd
+│   ├── team_tactics.gd
 │   └── match_scene.gd
 ├── scripts/app/
 │   ├── career_rules.gd
@@ -68,6 +69,7 @@ OpenCareer/
 │   └── profile_store.gd
 ├── scripts/ui/main_menu.gd
 ├── tests/smoke_test.gd
+├── tests/formation_test.gd
 ├── project.godot
 ├── CHANGELOG.md
 ├── ROADMAP.md
