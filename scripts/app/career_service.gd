@@ -34,11 +34,11 @@ static func set_training_plan(profile: Dictionary, plan_id: String) -> Dictionar
 	return _save_result(updated)
 
 
-static func advance_week(profile: Dictionary) -> Dictionary:
+static func advance_week(profile: Dictionary, played: Dictionary = {}) -> Dictionary:
 	var updated := profile.duplicate(true)
 	var player: Dictionary = updated.get("player",{})
 	var career: Dictionary = updated.get("career",{})
-	var match_result := MatchSimulator.simulate_week(updated)
+	var match_result := MatchSimulator.simulate_week(updated, played)
 	if not match_result.get("ok",false):
 		return match_result
 	updated = match_result["profile"]
