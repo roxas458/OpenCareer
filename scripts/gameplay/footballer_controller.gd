@@ -121,6 +121,9 @@ func _first_touch(movement_direction: Vector3) -> void:
 		return
 	if global_position.distance_to(ball.global_position) > 2.1:
 		return
+	var current_owner = ball.get("owner")
+	if current_owner != null and current_owner != self:
+		return
 	var touch_direction := movement_direction
 	if touch_direction.length_squared() < 0.01:
 		touch_direction = -global_transform.basis.z
@@ -132,6 +135,9 @@ func _kick_ball(power: float, lift: float) -> void:
 		return
 	if global_position.distance_to(ball.global_position) > 2.1:
 		return
+	var current_owner = ball.get("owner")
+	if current_owner != null and current_owner != self:
+		return
 	var direction := -global_transform.basis.z
 	direction.y = lift
 	direction = direction.normalized()
@@ -141,6 +147,9 @@ func _kick_ball(power: float, lift: float) -> void:
 
 
 func _pass_to_teammate(through_ball: bool = false, cross_ball: bool = false) -> void:
+	var current_owner = ball.get("owner")
+	if current_owner != null and current_owner != self:
+		return
 	var best: CharacterBody3D = null
 	var best_score := -INF
 	var facing := -global_transform.basis.z
@@ -190,6 +199,7 @@ func _tackle_ball() -> void:
 		ball.set("last_touch_team","home")
 		ball.call("kick",poke.normalized(),5.0)
 	elif current_owner == null:
+		ball.set("last_touch_team","home")
 		ball.call("claim",self)
 
 
