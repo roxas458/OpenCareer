@@ -21,7 +21,7 @@
 
 ### Notes
 - Clubs and squad members are fictional prototype data.
-- Weekly progression now includes an off-pitch simulated fixture, scoreline, and individual player performance. Controllable real-time football matches are not implemented.
+- Weekly progression includes an off-pitch simulated fixture, scoreline, and individual player performance. The separate real-time 3D match prototype is under active development.
 - Injuries are currently a basic training-fatigue prototype; match-based injury events are not implemented.
 - No automatic builds are configured.
 
@@ -53,3 +53,17 @@
 - Added match HUD controls and a PLAY MATCH entry point from the career dashboard.
 - Removed a duplicate main-menu method definition found during source inspection.
 - No build, export, or automated workflow was run; runtime validation remains pending.
+
+
+## Unreleased — OpenCareer 0.4.0 Advanced Football Mechanics & Team AI
+- Expanded the match prototype to 11 players per side: ten outfield players plus a goalkeeper.
+- Added selectable 4-4-2, 4-3-3, and 4-2-3-1 team formations.
+- Added exclusive ball possession, controlled dribbling, tackling, and interception behavior.
+- Added charged shooting, teammate passing, through balls, and lofted crosses.
+- Added player and AI stamina drain/recovery; exposed player stamina in the HUD.
+- Improved basic AI pressing, formation positioning, and attacking movement.
+- Added simple procedural player heads, torsos, legs, and stride animation.
+- Added last-touch tracking and basic throw-in, corner, and goal-kick restart placement.
+- Expanded the pitch to full-size proportions and added stands and floodlight towers.
+- Improved camera framing and expanded match controls.
+- Runtime tests, physics tuning, advanced football rules, and performance profiling remain pending. No build or workflow was run.
