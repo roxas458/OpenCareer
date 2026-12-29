@@ -102,6 +102,10 @@ func _physics_process(delta: float) -> void:
 			_shot_charge = 0.0
 		elif Input.is_action_just_pressed("tackle"):
 			_tackle_ball()
+		elif Input.is_action_just_pressed("cross_ball"):
+			_pass_to_teammate(false,true)
+		elif Input.is_action_just_pressed("through_pass"):
+			_pass_to_teammate(true,false)
 		elif Input.is_action_just_pressed("pass"):
 			_pass_to_teammate()
 		elif Input.is_action_just_pressed("first_touch"):
@@ -135,7 +139,7 @@ func _kick_ball(power: float, lift: float) -> void:
 	_touch_cooldown = 0.45
 
 
-func _pass_to_teammate() -> void:
+func _pass_to_teammate(through_ball: bool = false, cross_ball: bool = false) -> void:
 	var best: CharacterBody3D = null
 	var best_score := -INF
 	var facing := -global_transform.basis.z
@@ -147,17 +151,26 @@ func _pass_to_teammate() -> void:
 		var distance := offset.length()
 		if distance < 1.0 or distance > 25.0:
 			continue
+		var forward_progress := -offset.z
 		var score := facing.dot(offset.normalized()) * 3.0 - distance * 0.08
+		if through_ball:
+			score += forward_progress * 0.12
+		if cross_ball:
+			if teammate.global_position.z > -5.0:
+				continue
+			score += absf(teammate.global_position.x) * 0.08 + forward_progress * 0.1
 		if score > best_score:
 			best_score = score
 			best = teammate
 	if best == null:
 		_kick_ball(8.0,0.08)
 		return
-	var aim := best.global_position + best.velocity * 0.25 - ball.global_position
-	aim.y = 0.05
+	var lead_time := 0.65 if through_ball else (0.18 if cross_ball else 0.25)
+	var aim := best.global_position + best.velocity * lead_time - ball.global_position
+	aim.y = 0.38 if cross_ball else (0.03 if through_ball else 0.05)
 	ball.set("last_touch_team","home")
-	ball.call("kick",aim.normalized(),clampf(aim.length()*0.8,6.0,15.0))
+	var power := clampf(aim.length()*0.8,8.0,18.0) if cross_ball else clampf(aim.length()*0.8,6.0,15.0)
+	ball.call("kick",aim.normalized(),power)
 	_touch_cooldown = 0.45
 
 
