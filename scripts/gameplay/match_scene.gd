@@ -11,6 +11,9 @@ const MATCH_DURATION := 180.0
 
 var _player: CharacterBody3D
 var _opponent: CharacterBody3D
+var _home_ai: Array[CharacterBody3D] = []
+var _away_ai: Array[CharacterBody3D] = []
+var _reset_pending := false
 var _player_keeper: CharacterBody3D
 var _opponent_keeper: CharacterBody3D
 var _ball: RigidBody3D
@@ -50,10 +53,15 @@ func _process(delta: float) -> void:
 			_hud_message.text = ""
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	if not _match_finished and not _reset_pending:
+		_assign_press(_home_ai, true)
+		_assign_press(_away_ai, false)
+		if absf(_ball.position.x) > 16.0 or absf(_ball.position.z) > 27.0 or _ball.position.y < -2.0:
+			_reset_positions()
 	if _camera_rig != null and _player != null:
-		var target := _player.global_position
-		_camera_rig.global_position = _camera_rig.global_position.lerp(Vector3(target.x,0.0,target.z),0.08)
+		var target := _player.global_position.lerp(_ball.global_position,0.25)
+		_camera_rig.global_position = _camera_rig.global_position.lerp(Vector3(target.x,0.0,target.z),1.0-exp(-5.0*delta))
 	if Input.is_action_just_pressed("restart_match") and _match_finished:
 		_restart_match()
 
@@ -83,7 +91,8 @@ func _add_key_action(action: String, keycode: Key) -> void:
 func _build_pitch() -> void:
 	var environment := WorldEnvironment.new()
 	var env := Environment.new()
-	env.background_mode = Environment.BG_SKY
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color("#a9c5d5")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("#b7c8d0")
 	env.ambient_light_energy = 0.65
@@ -105,7 +114,8 @@ func _build_pitch() -> void:
 	_add_line(Vector3(0.0,0.015,0.0),Vector3(FIELD_WIDTH,0.025,0.08),Color("#e7f0e9"))
 	_add_line(Vector3(0.0,0.015,-FIELD_LENGTH/2.0+7.0),Vector3(FIELD_WIDTH*0.72,0.025,0.07),Color("#e7f0e9"))
 	_add_line(Vector3(0.0,0.015,FIELD_LENGTH/2.0-7.0),Vector3(FIELD_WIDTH*0.72,0.025,0.07),Color("#e7f0e9"))
-	_add_line(Vector3(0.0,0.015,0.0),Vector3(0.08,0.025,FIELD_LENGTH),Color("#e7f0e9"))
+	for stripe in range(10):
+		_add_box("GrassStripe",Vector3(0.0,0.004,-22.5+stripe*5.0),Vector3(29.4,0.008,4.95),Color("#43875b") if stripe%2 == 0 else Color("#397d55"),false)
 	_add_circle(Vector3(0.0,0.025,0.0),5.0,Color("#e7f0e9"))
 	_add_goal(-FIELD_LENGTH/2.0+0.6)
 	_add_goal(FIELD_LENGTH/2.0-0.6)
@@ -126,6 +136,13 @@ func _build_players() -> void:
 	_opponent.position = Vector3(0.0,0.0,-8.0)
 	_opponent.set("goal_position",Vector3(0.0,0.0,FIELD_LENGTH/2.0-1.0))
 	add_child(_opponent)
+	_opponent.set("home_position",_opponent.position)
+	_away_ai.append(_opponent)
+	for spot in [Vector3(-8,0,-10),Vector3(8,0,-10),Vector3(0,0,-17)]:
+		_spawn_ai(spot,false)
+	for spot in [Vector3(-8,0,5),Vector3(8,0,5),Vector3(0,0,17)]:
+		_spawn_ai(spot,true)
+	_player.set("teammates",_home_ai)
 
 	_opponent_keeper = CharacterBody3D.new()
 	_opponent_keeper.name = "OpponentGoalkeeper"
@@ -153,7 +170,8 @@ func _build_ball() -> void:
 	_ball.position = Vector3(0.0,0.24,5.0)
 	add_child(_ball)
 	_player.set("ball",_ball)
-	_opponent.set("ball",_ball)
+	for agent in _home_ai + _away_ai:
+		agent.set("ball",_ball)
 	_player_keeper.set("ball",_ball)
 	_opponent_keeper.set("ball",_ball)
 
@@ -167,7 +185,7 @@ func _build_camera() -> void:
 	_camera.current = true
 	_camera.fov = 68.0
 	_camera_rig.add_child(_camera)
-	_camera.look_at(Vector3(0.0,0.0,-1.0),Vector3.UP)
+	_camera.look_at(_camera_rig.global_position + Vector3(0.0,0.0,-3.0),Vector3.UP)
 
 
 func _build_hud() -> void:
@@ -285,7 +303,7 @@ func _add_goal_sensor(z_position: float, player_scores: bool) -> void:
 
 
 func _on_goal_entered(body: Node3D, player_scores: bool) -> void:
-	if body != _ball or _match_finished:
+	if body != _ball or _match_finished or _reset_pending:
 		return
 	if player_scores:
 		_player_score += 1
@@ -294,15 +312,20 @@ func _on_goal_entered(body: Node3D, player_scores: bool) -> void:
 		_opponent_score += 1
 		_show_message("GOAL!  OPPONENT SCORES")
 	_update_hud()
-	_reset_ball()
+	_reset_pending = true
+	_reset_positions.call_deferred()
 
 
 func _reset_positions() -> void:
 	_player.global_position = Vector3(0.0,0.0,9.0)
-	_opponent.global_position = Vector3(0.0,0.0,-8.0)
+	_player.velocity = Vector3.ZERO
+	for agent in _home_ai + _away_ai:
+		agent.global_position = agent.get("home_position")
+		agent.velocity = Vector3.ZERO
 	_opponent_keeper.global_position = Vector3(0.0,0.0,-FIELD_LENGTH/2.0+2.0)
 	_player_keeper.global_position = Vector3(0.0,0.0,FIELD_LENGTH/2.0-2.0)
 	_reset_ball()
+	_reset_pending = false
 
 
 func _reset_ball() -> void:
@@ -330,7 +353,8 @@ func _show_message(message: String) -> void:
 func _finish_match() -> void:
 	_match_finished = true
 	_player.set("can_control",false)
-	_opponent.set_physics_process(false)
+	for agent in _home_ai + _away_ai:
+		agent.set_physics_process(false)
 	_player_keeper.set_physics_process(false)
 	_opponent_keeper.set_physics_process(false)
 	var result := "FULL TIME  •  VICTORY" if _player_score > _opponent_score else ("FULL TIME  •  DEFEAT" if _player_score < _opponent_score else "FULL TIME  •  DRAW")
@@ -343,7 +367,8 @@ func _restart_match() -> void:
 	_elapsed = 0.0
 	_match_finished = false
 	_player.set("can_control",true)
-	_opponent.set_physics_process(true)
+	for agent in _home_ai + _away_ai:
+		agent.set_physics_process(true)
 	_player_keeper.set_physics_process(true)
 	_opponent_keeper.set_physics_process(true)
 	_reset_positions()
@@ -352,3 +377,31 @@ func _restart_match() -> void:
 
 func _leave_match() -> void:
 	get_tree().change_scene_to_file("res://scenes/main.tscn")
+
+
+func _spawn_ai(spot: Vector3, home: bool) -> void:
+	var agent := CharacterBody3D.new()
+	agent.set_script(OPPONENT_SCRIPT)
+	agent.position = spot
+	agent.set("home_position",spot)
+	agent.set("goal_position",Vector3(0,0,-24 if home else 24))
+	agent.set("team_color",Color("#d9e8ef") if home else Color("#e66b62"))
+	add_child(agent)
+	if home:
+		_home_ai.append(agent)
+	else:
+		_away_ai.append(agent)
+
+
+func _assign_press(team: Array[CharacterBody3D], home: bool) -> void:
+	var nearest: CharacterBody3D = null
+	var distance := INF
+	for agent in team:
+		var candidate := agent.global_position.distance_squared_to(_ball.global_position)
+		if candidate < distance:
+			distance = candidate
+			nearest = agent
+	if home and _player.global_position.distance_squared_to(_ball.global_position) < distance:
+		nearest = null
+	for agent in team:
+		agent.set("pressing",agent == nearest)
