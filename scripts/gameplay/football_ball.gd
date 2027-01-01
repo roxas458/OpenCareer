@@ -41,6 +41,8 @@ func _physics_process(_delta: float) -> void:
 func claim(player: CharacterBody3D) -> bool:
 	if player == null or (owner != null and is_instance_valid(owner) and owner != player):
 		return false
+	if last_actor != null and is_instance_valid(last_actor) and last_actor != player and last_touch_team == str(player.get("team_id")):
+		last_actor.set("completed_passes",int(last_actor.get("completed_passes")) + 1)
 	owner = player
 	last_actor = player
 	freeze = true
