@@ -5,6 +5,7 @@ const Clubs = preload("res://scripts/app/club_catalog.gd")
 const Store = preload("res://scripts/app/profile_store.gd")
 const Service = preload("res://scripts/app/career_service.gd")
 const Match = preload("res://scripts/app/match_simulator.gd")
+const MatchRules = preload("res://scripts/gameplay/match_rules.gd")
 
 
 func _initialize() -> void:
@@ -96,7 +97,7 @@ func _initialize() -> void:
 
 	var loaded: Dictionary = Store.load_profile(str(profile["profile_id"]))
 	assert(loaded.get("ok", false), "Profile reload failed: %s" % str(loaded))
-	assert(int(loaded["profile"]["schema_version"]) == 3)
+	assert(int(loaded["profile"]["schema_version"]) == 4)
 	assert(str(loaded["profile"]["player"]["club_id"]) == "stoneford")
 
 	var legacy_v2: Dictionary = loaded["profile"].duplicate(true)
@@ -106,7 +107,7 @@ func _initialize() -> void:
 	for key in ["week","training_plan","squad_role"]:
 		legacy_v2["career"].erase(key)
 	var migrated: Dictionary = Store._migrate_profile(legacy_v2)
-	assert(int(migrated["schema_version"]) == 3)
+	assert(int(migrated["schema_version"]) == 4)
 	assert(int(migrated["player"]["fitness"]) == 90)
 	assert(int(migrated["career"]["week"]) == 1)
 	var legacy_v1: Dictionary = loaded["profile"].duplicate(true)
@@ -118,7 +119,7 @@ func _initialize() -> void:
 	legacy_v1["career"].erase("training_plan")
 	legacy_v1["career"].erase("squad_role")
 	var migrated_v1: Dictionary = Store._migrate_profile(legacy_v1)
-	assert(int(migrated_v1["schema_version"]) == 3)
+	assert(int(migrated_v1["schema_version"]) == 4)
 	assert(not str(migrated_v1["player"]["club_name"]).is_empty())
 	assert(Store._validate_profile(migrated_v1), "Version 1 profile migration did not produce a valid profile.")
 	var malformed_v3: Dictionary = loaded["profile"].duplicate(true)
@@ -157,5 +158,11 @@ func _initialize() -> void:
 		ProjectSettings.globalize_path("%s/%s.json" % [Store.SAVE_DIRECTORY, str(profile["profile_id"])])
 	)
 	assert(remove_error == OK, "Could not remove temporary smoke-test save.")
-	print("OpenCareer 0.2.0 career-system regression tests passed.")
+	assert(MatchRules.next_card_count(1) == 0)
+	assert(MatchRules.next_card_count(2) == 1)
+	assert(MatchRules.next_card_count(4) == 2)
+	var high_rating := MatchRules.performance_rating({"goals":1,"assists":1,"shots":2,"shots_on_target":2,"passes":10,"completed_passes":9,"tackles":2,"fouls":0},1)
+	var low_rating := MatchRules.performance_rating({"shots":4,"shots_on_target":0,"passes":10,"completed_passes":2,"fouls":3},-1)
+	assert(high_rating > low_rating)
+	print("OpenCareer 0.4.0 career and gameplay regression tests passed.")
 	quit(0)
