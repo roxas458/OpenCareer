@@ -1,19 +1,32 @@
 class_name FootballerController
 extends CharacterBody3D
 
+const RULES = preload("res://scripts/gameplay/match_rules.gd")
+
 @export var move_speed := 6.2
 @export var sprint_speed := 8.8
 @export var acceleration := 24.0
 @export var deceleration := 28.0
+@export var shooting := 65.0
+@export var passing := 65.0
+@export var dribbling := 65.0
 
 var ball: RigidBody3D
 var team_id := "home"
 var shots := 0
 var passes := 0
 var tackles := 0
+var completed_passes := 0
+var shots_on_target := 0
+var interceptions := 0
+var fouls := 0
+var yellow_cards := 0
+var red_card := false
+var offsides := 0
 var _action_animation := 0.0
 var can_control := true
 var teammates: Array[CharacterBody3D] = []
+var opponents: Array[CharacterBody3D] = []
 var _touch_cooldown := 0.0
 var _stride := 0.0
 var stamina := 100.0
@@ -59,6 +72,13 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	if not can_control:
+		velocity.x = move_toward(velocity.x,0.0,deceleration * delta)
+		velocity.z = move_toward(velocity.z,0.0,deceleration * delta)
+		if not is_on_floor():
+			velocity.y -= 24.0 * delta
+		else:
+			velocity.y = -0.5
+		move_and_slide()
 		return
 	_action_animation = maxf(0.0,_action_animation-delta)
 	_touch_cooldown = maxf(0.0, _touch_cooldown - delta)
@@ -79,7 +99,7 @@ func _physics_process(delta: float) -> void:
 	if direction.length_squared() > 1.0:
 		direction = direction.normalized()
 	var speed := sprint_speed if sprinting else move_speed
-	speed *= lerpf(0.72,1.0,stamina/100.0)
+	speed *= lerpf(0.72,1.0,stamina/100.0) * lerpf(0.82,1.12,clampf(dribbling/100.0,0.0,1.0))
 	var target := direction * speed
 	var rate := acceleration if direction.length_squared() > 0.001 else deceleration
 	velocity.x = move_toward(velocity.x,target.x,rate * delta)
@@ -149,7 +169,11 @@ func _kick_ball(power: float, lift: float) -> void:
 	direction.y = lift
 	direction = direction.normalized()
 	ball.set("last_touch_team","home")
+	var projected_x := ball.global_position.x + direction.x * 8.0
+	if direction.z < -0.15 and absf(projected_x) <= 3.66:
+		shots_on_target += 1
 	shots += 1
+	power *= lerpf(0.82,1.18,clampf(shooting/100.0,0.0,1.0))
 	_action_animation = 0.3
 	ball.set("last_actor",self)
 	ball.call("kick",direction,power)
@@ -185,11 +209,16 @@ func _pass_to_teammate(through_ball: bool = false, cross_ball: bool = false) -> 
 	if best == null:
 		_kick_ball(8.0,0.08)
 		return
+	if RULES.is_offside(best.global_position,ball.global_position,opponents):
+		offsides += 1
+		_action_animation = 0.18
+		return
 	var lead_time := 0.65 if through_ball else (0.18 if cross_ball else 0.25)
 	var aim := best.global_position + best.velocity * lead_time - ball.global_position
 	aim.y = 0.38 if cross_ball else (0.03 if through_ball else 0.05)
 	ball.set("last_touch_team","home")
 	var power := clampf(aim.length()*0.8,8.0,18.0) if cross_ball else clampf(aim.length()*0.8,6.0,15.0)
+	power *= lerpf(0.78,1.15,clampf(passing/100.0,0.0,1.0))
 	passes += 1
 	_action_animation = 0.3
 	ball.set("last_actor",self)
@@ -207,6 +236,15 @@ func _tackle_ball() -> void:
 		return
 	var current_owner = ball.get("owner")
 	if current_owner != null and current_owner != self and str(current_owner.get("team_id")) != team_id:
+		if global_position.distance_to(ball.global_position) > 1.65:
+			fouls += 1
+			var card := int(RULES.next_card_count(fouls))
+			if card == 1:
+				yellow_cards += 1
+			elif card == 2:
+				red_card = true
+				can_control = false
+			return
 		ball.call("release")
 		var poke := -global_transform.basis.z + Vector3.UP * 0.04
 		ball.set("last_touch_team","home")
