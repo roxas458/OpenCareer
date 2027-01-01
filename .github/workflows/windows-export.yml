@@ -19,7 +19,13 @@ jobs:
           sudo install -m 0755 /tmp/godot-linux/Godot_v4.4.1-stable_linux.x86_64 /usr/local/bin/godot
           godot --version
       - name: Import project resources
-        run: timeout 120s godot --headless --editor --path . --quit
+        run: |
+          import_log="$(timeout 120s godot --headless --editor --path . --quit 2>&1)" || { echo "$import_log"; exit 1; }
+          printf '%s\n' "$import_log"
+          if printf '%s\n' "$import_log" | grep -Eq 'SCRIPT ERROR:|Failed to load script|Failed to create an autoload'; then
+            echo "Godot reported a project script or autoload error during import."
+            exit 1
+          fi
       - name: Install Windows export templates
         run: |
           mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
@@ -30,15 +36,9 @@ jobs:
       - name: Check project scripts
         run: |
           godot --headless --path . --check-only --script res://scripts/app/game_settings.gd
-          godot --headless --path . --check-only --script res://scripts/app/game_localization.gd
-          godot --headless --path . --check-only --script res://scripts/gameplay/player_model_factory.gd
-          godot --headless --path . --check-only --script res://scripts/ui/main_menu.gd
           godot --headless --path . --check-only --script res://scripts/gameplay/football_ball.gd
-          godot --headless --path . --check-only --script res://scripts/gameplay/opponent_ai.gd
-          godot --headless --path . --check-only --script res://scripts/gameplay/goalkeeper_ai.gd
           godot --headless --path . --check-only --script res://scripts/gameplay/match_rules.gd
-          godot --headless --path . --check-only --script res://scripts/gameplay/match_scene.gd
-          godot --headless --path . --check-only --script res://scripts/gameplay/footballer_controller.gd
+          godot --headless --path . --check-only --script res://scripts/gameplay/team_tactics.gd
           godot --headless --path . --check-only --script res://tests/smoke_test.gd
       - name: Run career regression tests
         run: timeout 120s godot --headless --path . --script res://tests/smoke_test.gd
