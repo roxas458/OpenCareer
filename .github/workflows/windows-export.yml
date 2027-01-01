@@ -1,8 +1,6 @@
 name: OpenCareer Windows export
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 jobs:
@@ -24,7 +22,6 @@ jobs:
         run: godot --headless --editor --path . --quit
       - name: Install Windows export templates
         run: |
-          sudo mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
           mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
           curl -L --fail --retry 3 "https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz" -o /tmp/godot-export-templates.tpz
           mkdir -p /tmp/godot-export-templates
