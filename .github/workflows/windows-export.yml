@@ -1,6 +1,8 @@
 name: OpenCareer Windows export
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
@@ -19,7 +21,7 @@ jobs:
           sudo install -m 0755 /tmp/godot-linux/Godot_v4.4.1-stable_linux.x86_64 /usr/local/bin/godot
           godot --version
       - name: Import project resources
-        run: godot --headless --editor --path . --quit
+        run: timeout 120s godot --headless --editor --path . --quit
       - name: Install Windows export templates
         run: |
           mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
@@ -30,6 +32,10 @@ jobs:
       - name: Check project scripts
         run: |
           godot --headless --path . --check-only --script res://scripts/ui/main_menu.gd
+          godot --headless --path . --check-only --script res://scripts/gameplay/football_ball.gd
+          godot --headless --path . --check-only --script res://scripts/gameplay/opponent_ai.gd
+          godot --headless --path . --check-only --script res://scripts/gameplay/goalkeeper_ai.gd
+          godot --headless --path . --check-only --script res://scripts/gameplay/match_rules.gd
           godot --headless --path . --check-only --script res://scripts/gameplay/match_scene.gd
           godot --headless --path . --check-only --script res://scripts/gameplay/footballer_controller.gd
           godot --headless --path . --check-only --script res://tests/smoke_test.gd

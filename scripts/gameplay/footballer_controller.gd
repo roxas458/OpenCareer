@@ -118,7 +118,7 @@ func _physics_process(delta: float) -> void:
 	_right_leg.rotation.x = -sin(_stride) * 0.65 * gait - sin(_action_animation * PI / 0.3) * 0.8
 
 	if ball != null and global_position.distance_to(ball.global_position) <= 2.1:
-		if direction.length_squared() > 0.05 and _touch_cooldown <= 0.0 and ball.get("owner") == null and global_position.distance_to(ball.global_position) < 1.15:
+		if direction.length_squared() > 0.05 and _touch_cooldown <= 0.0 and ball.get("ball_owner") == null and global_position.distance_to(ball.global_position) < 1.15:
 			ball.set("last_touch_team","home")
 			ball.call("claim",self)
 		if Input.is_action_just_pressed("shoot"):
@@ -138,7 +138,7 @@ func _physics_process(delta: float) -> void:
 			_pass_to_teammate()
 		elif Input.is_action_just_pressed("first_touch"):
 			_first_touch(direction)
-		elif _touch_cooldown <= 0.0 and ball.get("owner") == null and direction.length_squared() > 0.1 and global_position.distance_to(ball.global_position) < 1.35 and ball.linear_velocity.length() < 7.0:
+		elif _touch_cooldown <= 0.0 and ball.get("ball_owner") == null and direction.length_squared() > 0.1 and global_position.distance_to(ball.global_position) < 1.35 and ball.linear_velocity.length() < 7.0:
 			ball.call("receive_touch", direction)
 			_touch_cooldown = 0.22
 
@@ -148,7 +148,7 @@ func _first_touch(movement_direction: Vector3) -> void:
 		return
 	if global_position.distance_to(ball.global_position) > 2.1:
 		return
-	var current_owner = ball.get("owner")
+	var current_owner = ball.get("ball_owner")
 	if current_owner != null and current_owner != self:
 		return
 	var touch_direction := movement_direction
@@ -162,7 +162,7 @@ func _kick_ball(power: float, lift: float) -> void:
 		return
 	if global_position.distance_to(ball.global_position) > 2.1:
 		return
-	var current_owner = ball.get("owner")
+	var current_owner = ball.get("ball_owner")
 	if current_owner != null and current_owner != self:
 		return
 	var direction := -global_transform.basis.z
@@ -181,7 +181,7 @@ func _kick_ball(power: float, lift: float) -> void:
 
 
 func _pass_to_teammate(through_ball: bool = false, cross_ball: bool = false) -> void:
-	var current_owner = ball.get("owner")
+	var current_owner = ball.get("ball_owner")
 	if current_owner != null and current_owner != self:
 		return
 	var best: CharacterBody3D = null
@@ -234,7 +234,7 @@ func _tackle_ball() -> void:
 	stamina = maxf(0.0,stamina-5.0)
 	if global_position.distance_to(ball.global_position) > 2.4:
 		return
-	var current_owner = ball.get("owner")
+	var current_owner = ball.get("ball_owner")
 	if current_owner != null and current_owner != self and str(current_owner.get("team_id")) != team_id:
 		if global_position.distance_to(ball.global_position) > 1.65:
 			fouls += 1

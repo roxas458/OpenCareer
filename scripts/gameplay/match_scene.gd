@@ -514,7 +514,6 @@ func _set_formation(index: int) -> void:
 	if _player != null:
 		_player.set("teammates",_home_ai)
 		_player.set("opponents",_away_ai + [_opponent_keeper])
-		_player.set("opponents",_away_ai + [_opponent_keeper])
 		if _ball != null:
 			for agent in _home_ai + _away_ai:
 				agent.set("ball",_ball)
@@ -540,7 +539,7 @@ func _spawn_ai(spot: Vector3, home: bool) -> void:
 
 
 func _assign_press(team: Array[CharacterBody3D], home: bool) -> void:
-	var owner = _ball.get("owner")
+	var owner = _ball.get("ball_owner")
 	if (home and owner == _player) or team.has(owner):
 		for agent in team:
 			agent.set("pressing",false)

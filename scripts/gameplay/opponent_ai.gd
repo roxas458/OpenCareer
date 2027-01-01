@@ -55,11 +55,11 @@ func _physics_process(delta: float) -> void:
 	_kick_cooldown = maxf(0.0,_kick_cooldown - delta)
 	if ball == null or not is_instance_valid(ball):
 		return
-	if pressing or ball.get("owner") == self:
+	if pressing or ball.get("ball_owner") == self:
 		stamina = maxf(0.0,stamina-7.0*delta)
 	else:
 		stamina = minf(100.0,stamina + 8.0*delta)
-	var current_owner = ball.get("owner")
+	var current_owner = ball.get("ball_owner")
 	if current_owner == self:
 		var attack := goal_position - global_position
 		attack.y = 0.0

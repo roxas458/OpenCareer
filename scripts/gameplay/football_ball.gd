@@ -1,7 +1,7 @@
 class_name FootballBall
 extends RigidBody3D
 
-var owner: CharacterBody3D
+var ball_owner: CharacterBody3D
 var last_actor: CharacterBody3D
 var last_touch_team := "neutral"
 
@@ -29,22 +29,22 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if owner != null:
-		if not is_instance_valid(owner):
+	if ball_owner != null:
+		if not is_instance_valid(ball_owner):
 			release()
 			return
-		var forward := -owner.global_transform.basis.z
-		global_position = owner.global_position + forward * 0.78 + Vector3.UP * 0.22
-		linear_velocity = owner.velocity
+		var forward := -ball_owner.global_transform.basis.z
+		global_position = ball_owner.global_position + forward * 0.78 + Vector3.UP * 0.22
+		linear_velocity = ball_owner.velocity
 
 
 func claim(player: CharacterBody3D) -> bool:
-	if player == null or (owner != null and is_instance_valid(owner) and owner != player):
+	if player == null or (ball_owner != null and is_instance_valid(ball_owner) and ball_owner != player):
 		return false
 	if last_actor != null and is_instance_valid(last_actor) and last_actor != player and last_touch_team == str(player.get("team_id")):
 		if last_actor.get("completed_passes") != null:
 			last_actor.set("completed_passes",int(last_actor.get("completed_passes")) + 1)
-	owner = player
+	ball_owner = player
 	last_actor = player
 	freeze = true
 	linear_velocity = Vector3.ZERO
@@ -53,7 +53,7 @@ func claim(player: CharacterBody3D) -> bool:
 
 
 func release() -> void:
-	owner = null
+	ball_owner = null
 	freeze = false
 	sleeping = false
 
@@ -70,6 +70,6 @@ func receive_touch(direction: Vector3) -> void:
 		return
 	var target := direction.normalized() * 3.4
 	target.y = minf(linear_velocity.y,0.8)
-	if owner != null:
+	if ball_owner != null:
 		release()
 	linear_velocity = linear_velocity.lerp(target,0.62)
