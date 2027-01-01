@@ -30,6 +30,7 @@ var _hud_message: Label
 var _hud_stats: Label
 var _career: Dictionary = {}
 var _personal_goals := 0
+var _personal_assists := 0
 var _committed := false
 var _player_score := 0
 var _opponent_score := 0
@@ -45,6 +46,7 @@ func _ready() -> void:
 	_setup_input()
 	_build_pitch()
 	_build_players()
+	_apply_career_attributes()
 	_build_ball()
 	_build_camera()
 	_build_hud()
@@ -194,6 +196,17 @@ func _build_players() -> void:
 	_player_keeper.set("team_color",Color("#9be2bd"))
 	_player_keeper.set("team_id","home")
 	add_child(_player_keeper)
+
+
+func _apply_career_attributes() -> void:
+	if _career.is_empty():
+		return
+	var attributes: Dictionary = _career.get("player",{}).get("attributes",{})
+	_player.set("shooting",float(attributes.get("shooting",65)))
+	_player.set("passing",float(attributes.get("passing",65)))
+	_player.set("dribbling",float(attributes.get("dribbling",65)))
+	_player.set("move_speed",5.2 + float(attributes.get("pace",65))*0.018)
+	_player.set("sprint_speed",7.0 + float(attributes.get("pace",65))*0.022)
 
 
 func _build_ball() -> void:
@@ -357,6 +370,8 @@ func _on_goal_entered(body: Node3D, player_scores: bool) -> void:
 		_player_score += 1
 		if _ball.get("last_actor") == _player:
 			_personal_goals += 1
+		elif str(_ball.get("last_touch_team")) == "home" and _ball.get("last_actor") != null:
+			_personal_assists += 1
 		_show_message("GOAL!  YOUR TEAM SCORES")
 	else:
 		_opponent_score += 1
@@ -396,7 +411,7 @@ func _update_hud() -> void:
 	_hud_clock.text = "%02d:%02d" % [remaining/60,remaining%60]
 	_hud_stamina.value = float(_player.get("stamina"))
 	_hud_formation.text = _formation_name
-	_hud_stats.text = "Goals %d | Shots %d | Passes %d | Tackles %d | Rating %.1f" % [_personal_goals,_player.get("shots"),_player.get("passes"),_player.get("tackles"),_performance_rating()]
+	_hud_stats.text = "G %d A %d | SH %d SOT %d | PASS %d/%d | TKL %d FOUL %d YC %d | %.1f" % [_personal_goals,_personal_assists,_player.get("shots"),_player.get("shots_on_target"),_player.get("completed_passes"),_player.get("passes"),_player.get("tackles"),_player.get("fouls"),_player.get("yellow_cards"),_performance_rating()]
 
 
 func _show_message(message: String) -> void:
@@ -407,7 +422,7 @@ func _show_message(message: String) -> void:
 
 
 func _performance_rating() -> float:
-	return clampf(6.0 + _personal_goals*0.9 + float(_player.get("passes"))*0.025 + float(_player.get("tackles"))*0.08 + clampf(float(_player_score-_opponent_score)*0.2,-0.6,0.6),1.0,10.0)
+	return MatchRules.performance_rating({"goals":_personal_goals,"assists":_personal_assists,"shots":int(_player.get("shots")),"shots_on_target":int(_player.get("shots_on_target")),"passes":int(_player.get("passes")),"completed_passes":int(_player.get("completed_passes")),"tackles":int(_player.get("tackles")),"interceptions":int(_player.get("interceptions")),"fouls":int(_player.get("fouls"))},_player_score-_opponent_score)
 
 
 func _finish_match() -> void:
@@ -421,7 +436,7 @@ func _finish_match() -> void:
 	_opponent_keeper.set_physics_process(false)
 	var result := "FULL TIME  •  VICTORY" if _player_score > _opponent_score else ("FULL TIME  •  DEFEAT" if _player_score < _opponent_score else "FULL TIME  •  DRAW")
 	if not _career.is_empty():
-		_show_message(result + " • PERSONAL GOALS %d • BACK TO SAVE" % _personal_goals)
+		_show_message(result + " • G %d A %d • RATING %.1f • BACK TO SAVE" % [_personal_goals,_personal_assists,_performance_rating()])
 	else:
 		_show_message(result + "   •   PRESS R TO RESTART")
 
@@ -430,7 +445,13 @@ func _restart_match() -> void:
 	if not _career.is_empty():
 		return
 	_personal_goals = 0
+	_personal_assists = 0
 	_player.set("shots",0)
+	_player.set("shots_on_target",0)
+	_player.set("completed_passes",0)
+	_player.set("fouls",0)
+	_player.set("yellow_cards",0)
+	_player.set("offsides",0)
 	_player.set("passes",0)
 	_player.set("tackles",0)
 	_player.set("stamina",100.0)
@@ -450,14 +471,14 @@ func _restart_match() -> void:
 func _leave_match() -> void:
 	if not _career.is_empty():
 		if _match_finished and not _committed:
-			var result := CareerService.advance_week(_career,{"team_goals":_player_score,"opponent_goals":_opponent_score,"player_goals":_personal_goals,"stamina":float(_player.get("stamina")),"shots":int(_player.get("shots")),"passes":int(_player.get("passes")),"tackles":int(_player.get("tackles")),"rating":_performance_rating()})
+			var result := CareerService.advance_week(_career,{"team_goals":_player_score,"opponent_goals":_opponent_score,"player_goals":_personal_goals,"player_assists":_personal_assists,"stamina":float(_player.get("stamina")),"shots":int(_player.get("shots")),"shots_on_target":int(_player.get("shots_on_target")),"passes":int(_player.get("passes")),"completed_passes":int(_player.get("completed_passes")),"tackles":int(_player.get("tackles")),"interceptions":int(_player.get("interceptions")),"fouls":int(_player.get("fouls")),"yellow_cards":int(_player.get("yellow_cards")),"offsides":int(_player.get("offsides")),"rating":_performance_rating()})
 			if not result.get("ok",false):
 				_show_message(str(result.get("error","Save failed. Try again.")))
 				return
 			_career = result["profile"]
 			_committed = true
 		if not _career.is_empty():
-		get_tree().set_meta("return_career",_career)
+			get_tree().set_meta("return_career",_career)
 	get_tree().change_scene_to_file("res://scenes/main.tscn")
 
 
@@ -490,6 +511,8 @@ func _set_formation(index: int) -> void:
 		agent.set("opponents",home_roster)
 	if _player != null:
 		_player.set("teammates",_home_ai)
+		_player.set("opponents",_away_ai + [_opponent_keeper])
+		_player.set("opponents",_away_ai + [_opponent_keeper])
 		if _ball != null:
 			for agent in _home_ai + _away_ai:
 				agent.set("ball",_ball)
