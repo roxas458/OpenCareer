@@ -1,22 +1,30 @@
 name: OpenCareer Windows export
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
   export-windows:
     runs-on: ubuntu-latest
-    container:
-      image: barichello/godot-ci:4.4.1
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Install Godot 4.4.1
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends curl unzip ca-certificates libx11-6 libxcursor1 libxinerama1 libxi6 libxrandr2 libxrender1 libxkbcommon0 libwayland-client0 libfontconfig1 libfreetype6 libudev1 libvulkan1 libgl1
+          curl -L --fail --retry 3 "https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip" -o /tmp/godot-linux.zip
+          unzip -q /tmp/godot-linux.zip -d /tmp/godot-linux
+          sudo install -m 0755 /tmp/godot-linux/Godot_v4.4.1-stable_linux.x86_64 /usr/local/bin/godot
+          godot --version
       - name: Import project resources
         run: godot --headless --editor --path . --quit
       - name: Install Windows export templates
         run: |
-          apt-get update
-          apt-get install -y --no-install-recommends curl unzip ca-certificates
+          sudo mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
           mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
           curl -L --fail --retry 3 "https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz" -o /tmp/godot-export-templates.tpz
           mkdir -p /tmp/godot-export-templates
