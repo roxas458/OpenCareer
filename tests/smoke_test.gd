@@ -52,7 +52,7 @@ func _initialize() -> void:
 			weight_total += float(weight)
 		if not (is_equal_approx(weight_total,1.0)):
 			push_error(str("Position weights must total 1.0 for %s." % str(position)))
-				quit(1)
+			quit(1)
 			return
 
 	var created: Dictionary = Store.create_profile(
@@ -316,23 +316,23 @@ func _initialize() -> void:
 		var plan_result: Dictionary = Service.set_training_plan(condition_profile,str(plan_id))
 		if not (plan_result.get("ok",false)):
 			push_error(str("Smoke test assertion failed at line 156"))
-				quit(1)
+			quit(1)
 			return
 		var condition_result: Dictionary = Service.advance_week(plan_result["profile"])
 		if not (condition_result.get("ok",false)):
 			push_error(str("Smoke test assertion failed at line 158"))
-				quit(1)
+			quit(1)
 			return
 		if not (int(condition_result["profile"]["player"]["fitness"]) == int(fitness_expectations[plan_id])):
 			push_error(str("Unexpected fitness result for %s." % str(plan_id)))
-				quit(1)
+			quit(1)
 			return
 
 	for i in range(37):
 		var next_week: Dictionary = Service.advance_week(profile)
 		if not (next_week.get("ok", false)):
 			push_error(str("Season progression failed at iteration %d." % i))
-				quit(1)
+			quit(1)
 			return
 		profile = next_week["profile"]
 	if not (int(profile["career"]["season"]) == 2):
