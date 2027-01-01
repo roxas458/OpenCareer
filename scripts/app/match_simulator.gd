@@ -135,7 +135,7 @@ static func simulate_week(profile: Dictionary, played: Dictionary = {}) -> Dicti
 		"player_goals":player_goals,
 		"player_assists":player_assists,
 		"stats":live_stats,
-		"played_live":not played.is_empty
+		"played_live":not played.is_empty()
 	}
 	var history: Array = career.get("match_history",[]).duplicate(true)
 	history.append(match_record)
