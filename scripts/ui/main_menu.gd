@@ -226,7 +226,7 @@ func _show_clubs() -> void:
 		row.add_child(details)
 		details.add_child(_label(str(club.get("name", "")), 16, TEXT))
 		details.add_child(_label(str(club.get("city", "")), 11, MUTED))
-		details.add_child(_label("%s: %d" % [GameLocalization.tr("REPUTATION"), int(club.get("reputation", 65))], 10, ACCENT))
+		details.add_child(_label("%s: %d" % [GameLocalization.translate_text("REPUTATION"), int(club.get("reputation", 65))], 10, ACCENT))
 	_add_button("RETURN TO MENU", _show_home)
 
 
@@ -244,7 +244,7 @@ func _show_settings() -> void:
 	var graphics_scroll := ScrollContainer.new()
 	graphics_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	tabs.add_child(graphics_scroll)
-	tabs.set_tab_title(0, GameLocalization.tr("GRAPHICS"))
+	tabs.set_tab_title(0, GameLocalization.translate_text("GRAPHICS"))
 	var graphics := VBoxContainer.new()
 	graphics.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	graphics.add_theme_constant_override("separation", 10)
@@ -271,7 +271,7 @@ func _show_settings() -> void:
 	var display_scroll := ScrollContainer.new()
 	display_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	tabs.add_child(display_scroll)
-	tabs.set_tab_title(1, GameLocalization.tr("DISPLAY"))
+	tabs.set_tab_title(1, GameLocalization.translate_text("DISPLAY"))
 	var display := VBoxContainer.new()
 	display.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	display.add_theme_constant_override("separation", 10)
@@ -291,7 +291,7 @@ func _show_settings() -> void:
 	var language_scroll := ScrollContainer.new()
 	language_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	tabs.add_child(language_scroll)
-	tabs.set_tab_title(2, GameLocalization.tr("LANGUAGE"))
+	tabs.set_tab_title(2, GameLocalization.translate_text("LANGUAGE"))
 	var language_box := VBoxContainer.new()
 	language_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	language_box.add_theme_constant_override("separation", 10)
@@ -316,7 +316,7 @@ func _add_feature_card(parent: Control, heading: String, description: String) ->
 
 func _add_sidebar_button(parent: Control, caption: String, callback: Callable, highlighted: bool = false) -> void:
 	var button := Button.new()
-	button.text = GameLocalization.tr(caption)
+	button.text = GameLocalization.translate_text(caption)
 	button.custom_minimum_size = Vector2(0, 44)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -344,7 +344,7 @@ func _add_option_setting(parent: Control, heading: String, description: String, 
 	var selector := OptionButton.new()
 	selector.custom_minimum_size = Vector2(200, 38)
 	for option_data in options:
-		selector.add_item(GameLocalization.tr(str(option_data[0])))
+		selector.add_item(GameLocalization.translate_text(str(option_data[0])))
 		selector.set_item_metadata(selector.item_count - 1, option_data[1])
 	var current_value: Variant = GameSettings.get_setting(key, options[0][1])
 	for index in range(selector.item_count):
@@ -384,13 +384,13 @@ func _show_career_form() -> void:
 	_content.add_child(_label("Create your footballer", 25, TEXT))
 	_add_field_label("PLAYER NAME")
 	_name_input = LineEdit.new()
-	_name_input.placeholder_text = GameLocalization.tr("Enter player name")
+	_name_input.placeholder_text = GameLocalization.translate_text("Enter player name")
 	_name_input.max_length = 32
 	_content.add_child(_name_input)
 
 	_add_field_label("NATIONALITY")
 	_nationality_input = LineEdit.new()
-	_nationality_input.placeholder_text = GameLocalization.tr("e.g. Germany")
+	_nationality_input.placeholder_text = GameLocalization.translate_text("e.g. Germany")
 	_nationality_input.max_length = 40
 	_content.add_child(_nationality_input)
 
@@ -403,7 +403,7 @@ func _show_career_form() -> void:
 	_add_field_label("STARTING CLUB")
 	_club_select = OptionButton.new()
 	for club in ClubCatalog.all():
-		_club_select.add_item("%s  —  %s" % [club["name"], GameLocalization.tr("RUSSIAN PREMIER LEAGUE")])
+		_club_select.add_item("%s  —  %s" % [club["name"], GameLocalization.translate_text("RUSSIAN PREMIER LEAGUE")])
 		_club_select.set_item_metadata(_club_select.item_count - 1, club["id"])
 	_content.add_child(_club_select)
 	_content.add_child(_label("You will sign an initial two-year contract.", 12, MUTED))
@@ -442,7 +442,7 @@ func _show_profiles() -> void:
 			var player: Dictionary = profile.get("player", {})
 			var profile_id := str(profile.get("profile_id", ""))
 			var button := Button.new()
-			button.text = GameLocalization.tr("%s  •  %s  •  OVR %s" % [
+			button.text = GameLocalization.translate_text("%s  •  %s  •  OVR %s" % [
 				str(player.get("name", "Unknown")),
 				str(player.get("club_name", "No club")),
 				str(player.get("overall_rating", "?"))
@@ -681,7 +681,7 @@ func _show_career_management() -> void:
 	var plan_select := OptionButton.new()
 	for plan_id in CareerRules.training_plan_ids():
 		var plan_data := CareerRules.plan(plan_id)
-		plan_select.add_item(GameLocalization.tr(str(plan_data.get("name", plan_id))))
+		plan_select.add_item(GameLocalization.translate_text(str(plan_data.get("name", plan_id))))
 		plan_select.set_item_metadata(plan_select.item_count - 1, plan_id)
 	var selected_plan := str(career.get("training_plan", "balanced"))
 	for i in range(plan_select.item_count):
@@ -777,8 +777,8 @@ func _confirm_transfer(club_id: String) -> void:
 		return
 	var offer: Dictionary = result["offer"]
 	var dialog := ConfirmationDialog.new()
-	dialog.title = GameLocalization.tr("Transfer offer")
-	dialog.dialog_text = GameLocalization.tr("Offer from %s\nSquad role: %s\nContract: %s years\nWeekly wage: %s credits\n\nAccept this transfer?") % [
+	dialog.title = GameLocalization.translate_text("Transfer offer")
+	dialog.dialog_text = GameLocalization.translate_text("Offer from %s\nSquad role: %s\nContract: %s years\nWeekly wage: %s credits\n\nAccept this transfer?") % [
 		str(offer["club_name"]),
 		str(offer["role"]),
 		str(offer["years"]),
@@ -850,7 +850,7 @@ func _add_metric(parent: Control, caption: String, value: String, value_color: C
 
 func _add_button_to(parent: Node, caption: String, callback: Callable, highlighted: bool = false, height: int = 42) -> void:
 	var button := Button.new()
-	button.text = GameLocalization.tr(caption)
+	button.text = GameLocalization.translate_text(caption)
 	button.custom_minimum_size = Vector2(0,height)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.add_theme_font_size_override("font_size",12)
@@ -875,7 +875,7 @@ func _add_section(caption: String) -> void:
 
 func _add_button(caption: String, callback: Callable, highlighted: bool = false) -> void:
 	var button := Button.new()
-	button.text = GameLocalization.tr(caption)
+	button.text = GameLocalization.translate_text(caption)
 	button.custom_minimum_size = Vector2(0, 42)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.add_theme_font_size_override("font_size", 13)
@@ -890,7 +890,7 @@ func _add_button(caption: String, callback: Callable, highlighted: bool = false)
 
 func _label(caption: String, font_size: int, color: Color) -> Label:
 	var label := Label.new()
-	label.text = GameLocalization.tr(caption)
+	label.text = GameLocalization.translate_text(caption)
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

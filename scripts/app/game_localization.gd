@@ -2,7 +2,6 @@ extends Node
 
 const RU := {
 	"MAIN MENU": "ГЛАВНОЕ МЕНЮ",
-	"NEW STORY": "НОВАЯ ИСТОРИЯ",
 	"Start your story": "Начни свою футбольную историю",
 	"Create a player or continue a saved career.": "Создай футболиста или продолжи сохранённую карьеру.",
 	"NEW CAREER": "НОВАЯ КАРЬЕРА",
@@ -239,7 +238,7 @@ const RU := {
 }
 
 
-func tr(value: String) -> String:
+func translate_text(value: String) -> String:
 	if str(GameSettings.get_setting("language", "ru")) != "ru":
 		return value
 	if RU.has(value):

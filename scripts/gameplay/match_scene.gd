@@ -306,7 +306,7 @@ func _build_hud() -> void:
 	layer.add_child(_hud_stamina)
 
 	var controls := Label.new()
-	controls.text = GameLocalization.tr("WASD MOVE  SHIFT SPRINT  SPACE SHOT  E PASS  V THROUGH BALL  C CROSS  F TACKLE  1/2/3 FORMATION")
+	controls.text = GameLocalization.translate_text("WASD MOVE  SHIFT SPRINT  SPACE SHOT  E PASS  V THROUGH BALL  C CROSS  F TACKLE  1/2/3 FORMATION")
 	controls.position = Vector2(24.0,104.0)
 	controls.add_theme_font_size_override("font_size",11)
 	controls.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -325,7 +325,7 @@ func _build_hud() -> void:
 	_hud_stats.add_theme_font_size_override("font_size",16)
 	layer.add_child(_hud_stats)
 	var back := Button.new()
-	back.text = GameLocalization.tr("BACK TO MENU")
+	back.text = GameLocalization.translate_text("BACK TO MENU")
 	back.position = Vector2(24.0,660.0)
 	back.custom_minimum_size = Vector2(160.0,38.0)
 	back.pressed.connect(_leave_match)
@@ -454,18 +454,18 @@ func _reset_ball() -> void:
 func _update_hud() -> void:
 	if _hud_score == null:
 		return
-	_hud_score.text = GameLocalization.tr("HOME %d — %d AWAY") % [_player_score,_opponent_score]
+	_hud_score.text = GameLocalization.translate_text("HOME %d — %d AWAY") % [_player_score,_opponent_score]
 	var remaining := maxi(0,ceili(MATCH_DURATION-_elapsed))
 	_hud_clock.text = "%02d:%02d" % [remaining/60,remaining%60]
 	_hud_stamina.value = float(_player.get("stamina"))
 	_hud_formation.text = _formation_name
-	_hud_stats.text = GameLocalization.tr("G %d A %d | SH %d SOT %d | PASS %d/%d | TKL %d FOUL %d YC %d | %.1f") % [_personal_goals,_personal_assists,_player.get("shots"),_player.get("shots_on_target"),_player.get("completed_passes"),_player.get("passes"),_player.get("tackles"),_player.get("fouls"),_player.get("yellow_cards"),_performance_rating()]
+	_hud_stats.text = GameLocalization.translate_text("G %d A %d | SH %d SOT %d | PASS %d/%d | TKL %d FOUL %d YC %d | %.1f") % [_personal_goals,_personal_assists,_player.get("shots"),_player.get("shots_on_target"),_player.get("completed_passes"),_player.get("passes"),_player.get("tackles"),_player.get("fouls"),_player.get("yellow_cards"),_performance_rating()]
 
 
 func _show_message(message: String) -> void:
 	if _hud_message == null:
 		return
-	_hud_message.text = GameLocalization.tr(message)
+	_hud_message.text = GameLocalization.translate_text(message)
 	_message_time = 3.0
 
 
