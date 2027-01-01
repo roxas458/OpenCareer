@@ -81,3 +81,12 @@ OpenCareer is in early pre-alpha. Roadmap items are plans unless marked complete
 - [ ] Improve stadiums, animation, audio, accessibility, localization, and controllers.
 - [ ] Performance and stability testing.
 - [ ] Windows packaging and public beta.
+
+
+## 0.4.0 — Match Realism & Career Integration
+- [x] Add portable offside, discipline, and player-rating rule helpers.
+- [x] Track live match statistics and persist them to career saves.
+- [x] Apply career attributes to live match control.
+- [ ] Complete referee, free-kick, penalty, and restart state machines.
+- [ ] Add advanced animation rigs and full player movement sets.
+- [ ] Validate gameplay through repeated Windows playtests.
