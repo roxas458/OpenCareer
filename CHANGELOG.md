@@ -67,3 +67,20 @@
 - Expanded the pitch to full-size proportions and added stands and floodlight towers.
 - Improved camera framing and expanded match controls.
 - Runtime tests, physics tuning, advanced football rules, and performance profiling remain pending. No build or workflow was run.
+
+
+## [0.4.0] — Match Realism & Career Integration
+
+### Added
+- Added a portable match-rules module for offside decisions, disciplinary thresholds, and performance ratings.
+- Added offside checks before user-directed passes using the second-last defender and ball position.
+- Added foul and yellow/red-card progression for mistimed close-range tackles.
+- Added shots on target, completed passes, assists, interceptions, fouls, cards, and offside counters.
+- Added a performance rating based on attacking, passing, defensive, and disciplinary contributions.
+- Applied career attributes to the live player's pace, dribbling, shooting, and passing.
+- Persisted live match statistics in career profiles with schema v4 migration from earlier saves.
+- Expanded regression coverage and updated the Windows x64 export artifact to 0.4.0.
+
+### Notes
+- Offside and foul handling are simplified gameplay prototypes, not a complete referee/rule simulation.
+- Runtime behavior remains subject to playtesting.
