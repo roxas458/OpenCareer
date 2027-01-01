@@ -185,7 +185,7 @@ func _initialize() -> void:
 	assert(MatchRulesScript.next_card_count(2) == 1)
 	assert(MatchRulesScript.next_card_count(4) == 2)
 	var high_rating := MatchRulesScript.performance_rating({"goals":1,"assists":1,"shots":2,"shots_on_target":2,"passes":10,"completed_passes":9,"tackles":2,"fouls":0},1)
-	var low_rating := MatchRules.performance_rating({"shots":4,"shots_on_target":0,"passes":10,"completed_passes":2,"fouls":3},-1)
+	var low_rating := MatchRulesScript.performance_rating({"shots":4,"shots_on_target":0,"passes":10,"completed_passes":2,"fouls":3},-1)
 	assert(high_rating > low_rating)
 	print("OpenCareer 0.4.0 career and gameplay regression tests passed.")
 	_watchdog.stop()
