@@ -2,7 +2,7 @@ class_name ProfileStore
 extends RefCounted
 
 const SAVE_DIRECTORY := "user://profiles"
-const PROFILE_SCHEMA_VERSION := 3
+const PROFILE_SCHEMA_VERSION := 4
 
 
 static func create_profile(player_name: String, position: String, nationality: String, club_id: String) -> Dictionary:
@@ -29,7 +29,7 @@ static func create_profile(player_name: String, position: String, nationality: S
 		},
 		"career":{
 			"season":1,"week":1,"appearances":0,"goals":0,"assists":0,"training_points":3,
-			"training_plan":"balanced","squad_role":"Prospect","match_history":[],
+			"training_plan":"balanced","squad_role":"Prospect","match_history":[],"shots":0,"shots_on_target":0,"passes":0,"completed_passes":0,"tackles":0,"interceptions":0,"fouls":0,"yellow_cards":0,"offsides":0,
 			"contract":{"club_id":club_id,"club_name":club["name"],"years_remaining":2,
 				"weekly_wage":int(club["weekly_wage"]),"status":"Active"}
 		}
@@ -195,6 +195,10 @@ static func _migrate_profile(profile: Dictionary) -> Dictionary:
 		career["training_plan"] = str(career.get("training_plan","balanced"))
 		career["squad_role"] = str(career.get("squad_role","Prospect"))
 		version = 3
+	if version < 4:
+		for stat_key in ["shots","shots_on_target","passes","completed_passes","tackles","interceptions","fouls","yellow_cards","offsides"]:
+			career[stat_key] = int(career.get(stat_key,0))
+		version = 4
 	var normalized_club := ClubCatalog.get_by_id(str(player.get("club_id","")))
 	if not normalized_club.is_empty():
 		player["club_name"] = str(normalized_club["name"])
@@ -291,7 +295,9 @@ static func _validate_profile(profile: Dictionary) -> bool:
 		return false
 	if career.has("last_match") and typeof(career["last_match"]) != TYPE_DICTIONARY:
 		return false
-	for counter_key in ["appearances","goals","assists"]:
+	for counter_key in ["appearances","goals","assists","shots","shots_on_target","passes","completed_passes","tackles","interceptions","fouls","yellow_cards","offsides"]:
 		if int(career.get(counter_key,0)) < 0:
 			return false
+	if int(career.get("shots_on_target",0)) > int(career.get("shots",0)) or int(career.get("completed_passes",0)) > int(career.get("passes",0)):
+		return false
 	return true
