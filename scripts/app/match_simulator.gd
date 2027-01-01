@@ -69,6 +69,7 @@ static func simulate_week(profile: Dictionary, played: Dictionary = {}) -> Dicti
 	var match_rating := 0.0
 	var player_goals := 0
 	var player_assists := 0
+	var live_stats: Dictionary = {}
 	if appeared:
 		var attributes: Dictionary = player.get("attributes",{})
 		var overall := int(player.get("overall_rating",1))
@@ -101,13 +102,19 @@ static func simulate_week(profile: Dictionary, played: Dictionary = {}) -> Dicti
 		appeared = true
 		player_goals = clampi(int(played.get("player_goals",0)),0,team_goals)
 		player_assists = clampi(int(played.get("player_assists",0)),0,team_goals-player_goals)
-		match_rating = clampf(6.0 + player_goals*0.9 + player_assists*0.6 + (0.3 if team_goals > opponent_goals else -0.3 if team_goals < opponent_goals else 0.0),1.0,10.0)
+		for stat_key in ["shots","shots_on_target","passes","completed_passes","tackles","interceptions","fouls","yellow_cards","offsides"]:
+			live_stats[stat_key] = maxi(0,int(played.get(stat_key,0)))
+		live_stats["shots_on_target"] = mini(int(live_stats["shots_on_target"]),int(live_stats["shots"]))
+		live_stats["completed_passes"] = mini(int(live_stats["completed_passes"]),int(live_stats["passes"]))
+		match_rating = clampf(float(played.get("rating",6.0 + player_goals*0.9 + player_assists*0.6)),1.0,10.0)
 		player["form"] = clampi(int(player.get("form",50))+roundi((match_rating-6.0)*3.0),0,100)
 		player["fitness"] = maxi(0,int(player.get("fitness",90))-roundi((100.0-clampf(float(played.get("stamina",100)),0,100))*0.15))
 	if appeared:
 		career["appearances"] = int(career.get("appearances",0)) + 1
 		career["goals"] = int(career.get("goals",0)) + player_goals
 		career["assists"] = int(career.get("assists",0)) + player_assists
+		for stat_key in ["shots","shots_on_target","passes","completed_passes","tackles","interceptions","fouls","yellow_cards","offsides"]:
+			career[stat_key] = int(career.get(stat_key,0)) + int(live_stats.get(stat_key,0))
 
 	var outcome := "Draw"
 	if team_goals > opponent_goals:
@@ -127,7 +134,8 @@ static func simulate_week(profile: Dictionary, played: Dictionary = {}) -> Dicti
 		"player_rating":match_rating,
 		"player_goals":player_goals,
 		"player_assists":player_assists,
-		"played_live":not played.is_empty()
+		"stats":live_stats,
+		"played_live":not played.is_empty
 	}
 	var history: Array = career.get("match_history",[]).duplicate(true)
 	history.append(match_record)
