@@ -1,6 +1,8 @@
 name: OpenCareer Windows export
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
@@ -22,8 +24,11 @@ jobs:
           mkdir -p /tmp/godot-export-templates
           unzip -q /tmp/godot-export-templates.tpz -d /tmp/godot-export-templates
           cp /tmp/godot-export-templates/templates/* "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
-      - name: Check main UI script
-        run: godot --headless --path . --check-only --script res://scripts/ui/main_menu.gd
+      - name: Check project scripts
+        run: |
+          godot --headless --path . --check-only --script res://scripts/ui/main_menu.gd
+          godot --headless --path . --check-only --script res://scripts/gameplay/match_scene.gd
+          godot --headless --path . --check-only --script res://scripts/gameplay/footballer_controller.gd
       - name: Run career regression tests
         run: godot --headless --path . --script res://tests/smoke_test.gd
       - name: Export Windows x64 executable
@@ -34,7 +39,7 @@ jobs:
       - name: Upload Windows build
         uses: actions/upload-artifact@v4
         with:
-          name: OpenCareer-0.2.0-Windows-x64
+          name: OpenCareer-0.4.0-Windows-x64
           path: build/Windows/
           if-no-files-found: error
           retention-days: 30
