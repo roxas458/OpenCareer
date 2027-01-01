@@ -16,6 +16,7 @@ var _right_leg: Node3D
 var _stride := 0.0
 var _kick_cooldown := 0.0
 var stamina := 100.0
+var completed_passes := 0
 
 
 func _ready() -> void:
