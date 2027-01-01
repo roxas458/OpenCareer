@@ -143,6 +143,12 @@ func _build_pitch() -> void:
 	sun.rotation_degrees = Vector3(-52.0,-28.0,0.0)
 	sun.light_energy = 1.15
 	sun.shadow_enabled = shadow_quality > 0
+	if shadow_quality == 1:
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+		sun.directional_shadow_max_distance = 65.0
+	elif shadow_quality >= 2:
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+		sun.directional_shadow_max_distance = 100.0
 	add_child(sun)
 
 	_add_box("Pitch",Vector3(0.0,-0.5,0.0),Vector3(FIELD_WIDTH,1.0,FIELD_LENGTH),Color("#397d55"),true)

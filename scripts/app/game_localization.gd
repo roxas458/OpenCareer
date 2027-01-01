@@ -2,6 +2,7 @@ extends Node
 
 const RU := {
 	"MAIN MENU": "ГЛАВНОЕ МЕНЮ",
+	"NEW STORY": "НОВАЯ ИСТОРИЯ",
 	"Start your story": "Начни свою футбольную историю",
 	"Create a player or continue a saved career.": "Создай футболиста или продолжи сохранённую карьеру.",
 	"NEW CAREER": "НОВАЯ КАРЬЕРА",
@@ -136,6 +137,9 @@ const RU := {
 	"Win": "Победа",
 	"Loss": "Поражение",
 	"Draw": "Ничья",
+	"WIN": "ПОБЕДА",
+	"LOSS": "ПОРАЖЕНИЕ",
+	"DRAW": "НИЧЬЯ",
 	"Season": "Сезон",
 	"Week": "Неделя",
 	"Muscle strain": "Растяжение мышцы",
