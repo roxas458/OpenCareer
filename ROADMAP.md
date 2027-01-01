@@ -54,14 +54,25 @@ OpenCareer is in early pre-alpha. Roadmap items are plans unless marked complete
 - [ ] Replace procedural placeholders with authored models, skeletons, and animation clips.
 - [ ] Runtime validation, performance profiling, and gameplay balancing.
 
-## 0.5.0 — Match AI & Career Integration
+## 0.5.0 — Presentation, Localization & RPL Foundation
+- [x] Rebuild the main menu with a game-style shell, sidebar navigation, featured home screen, and club directory.
+- [x] Add Russian and English interface languages with Russian as the default.
+- [x] Add persistent graphics and display settings, including render scale, FXAA, shadows, pitch/model/animation detail, VSync, resolution, FPS cap, and FPS counter.
+- [x] Add all 16 Russian Premier League participants for the 2026/27 season.
+- [x] Keep legacy fictional club IDs available for older career saves.
+- [x] Introduce an improved procedural footballer model and club-colour kits.
+- [ ] Add verified real-world player rosters and properly licensed club crests.
+- [ ] Validate the UI at common desktop resolutions and profile graphics settings in a Windows playtest.
+- [ ] Replace procedural player placeholders with authored skeletal models and animation clips.
+
+## 0.6.0 — Match AI & Career Integration
 - [ ] Teammate and opponent positioning.
 - [ ] Team tactics and role instructions.
 - [ ] Match events and performance evaluation.
 - [ ] Connect match results to career progression.
 - [ ] Improve animation, camera, and audio feedback.
 
-## 0.6.0 — Cooperative Architecture
+## 0.7.0 — Cooperative Architecture
 - [ ] Define the 2–4 player cooperative career experience.
 - [ ] Choose authoritative session and persistence model.
 - [ ] Define versioned network messages and stable entity IDs.
@@ -69,14 +80,14 @@ OpenCareer is in early pre-alpha. Roadmap items are plans unless marked complete
 - [ ] Synchronize player inputs and authoritative match state.
 - [ ] Handle disconnect, reconnect, and late join safely.
 
-## 0.7.0 — Cooperative Career Prototype
+## 0.8.0 — Cooperative Career Prototype
 - [ ] Shared two-player career session.
 - [ ] Expand to four players.
 - [ ] Shared fixtures and match progression.
 - [ ] Independent player profiles and progression.
 - [ ] Validate save consistency and reconnect behavior.
 
-## 0.8.0+ — Content, Polish & Release Preparation
+## 0.9.0+ — Content, Polish & Release Preparation
 - [ ] Expand leagues and competitions using original or properly licensed data.
 - [ ] Improve stadiums, animation, audio, accessibility, localization, and controllers.
 - [ ] Performance and stability testing.

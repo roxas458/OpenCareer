@@ -1,54 +1,102 @@
 # OpenCareer
 
-**Open-source football career simulator built with Godot.**
+**Open-source football career simulator built with Godot 4.4.1.**
 
 OpenCareer is an independent football project focused on the journey of an individual footballer: developing a player, earning a place in a team, progressing through a career, and eventually playing together with friends in a cooperative career.
 
-> Early pre-alpha. Roadmap features are plans unless explicitly marked implemented.
+> Early pre-alpha. The 0.5.0 milestone improves the presentation and establishes the Russian Premier League club foundation. Match gameplay, generated squad data, and procedural models remain in active development.
 
 ## Current development
-**Milestone:** 0.4.0 — Advanced Football Mechanics & Team AI  
-**Engine:** Godot 4.x · **Language:** GDScript · **Initial target:** Windows x64 · **Current test milestone:** 0.4.0
 
-The interface now uses a full-width career dashboard, player overview, condition metrics, two-column attribute cards, contract summary, season progress, and a match centre with recent form.
+**Milestone:** 0.5.0 — Presentation, Russian Localization & RPL Foundation  
+**Engine:** Godot 4.4.1 · **Language:** GDScript · **Initial target:** Windows x64  
+**Build policy:** GitHub Actions is manual-only.
 
-Weekly career progression generates deterministic fictional league fixtures and player statistics. The 3D match prototype now creates two 11-player sides (10 outfield players and a goalkeeper), with selectable 4-4-2, 4-3-3, and 4-2-3-1 layouts. It includes a possession-based ball carrier, dribbling, tackles, charged shots, ground passes, through balls, crosses, stamina, basic attacking/pressing AI, simple procedural player models with gait animation, throw-in/corner/goal-kick restart placement, a full-size pitch, stands, and floodlights. Runtime balancing and validation are still pending; no Godot build or match playtest has been run for this milestone.
+The main menu now uses a game-style application shell with sidebar navigation, a featured career panel, a club directory, league club tiles, and dedicated settings pages. The default interface language is Russian; English can be selected in Settings.
 
-The career prototype includes:
+### Russian Premier League clubs
+
+The club catalog contains the 16 clubs listed for the 2026/27 Russian Premier League season:
+
+1. Акрон — Тольятти
+2. Ахмат — Грозный
+3. Балтика — Калининград
+4. Динамо-Махачкала — Махачкала
+5. Динамо-Москва — Москва
+6. Зенит — Санкт-Петербург
+7. Краснодар — Краснодар
+8. Крылья Советов — Самара
+9. Локомотив — Москва
+10. Оренбург — Оренбург
+11. ПФК ЦСКА — Москва
+12. Родина — Москва
+13. Ростов — Ростов-на-Дону
+14. Рубин — Казань
+15. Спартак-Москва — Москва
+16. Факел — Воронеж
+
+The participant list follows the Russian Football Union's 2026/27 competition document: [РФС — регламент и участники сезона](https://www.rfs.ru/subject/1/documents/preview?documentId=2226).
+
+**Data and licensing note:** club names are used to identify the real participating teams. The project does not bundle official club crests or player likenesses. The colored initials shown in the UI are original placeholders, not official badges. Squad members are generated placeholder players; their names, ratings, wages, and reputation values are not real-world roster or performance data. Real squad data and properly licensed imagery will be a separate content stage.
+
+The five fictional clubs from 0.4.0 remain in the legacy catalog only so existing career saves can still load. New careers and transfer destinations use the RPL club catalog.
+
+### Career system
+
 - Player creation and position-based attributes.
-- Fictional clubs with squad members, positions, ratings, and roles.
+- Player overall rating and training-point progression.
 - Six training plans and age-dependent development.
-- Fitness, morale, form, and basic injury recovery state.
-- A 38-week career calendar and season rollover.
-- Contract renewal with editable terms, calculated transfer wages and squad-role offers, confirmation before transfers, and transfer history.
-- Versioned local JSON saves (schema v4) with validation, interrupted-write backup recovery, backward-compatible migration, and persisted live-match statistics.
+- Fitness, morale, form, injury recovery, and a 38-week season calendar.
+- Contract renewal, wage negotiation, transfers, and transfer history.
+- Deterministic weekly fixtures and match-stat progression.
+- Versioned local JSON saves (schema v4), validation, interrupted-write backup recovery, and backward-compatible migration.
 
-Career-system regression tests cover position-weight totals, age-dependent growth, interrupted-save recovery, invalid profile data, contract renewal, transfer offers, and season rollover. Gameplay rule tests cover discipline thresholds and performance-rating boundaries. Offside detection for user-directed passes, a basic foul/card progression, live match statistics, and attribute-driven player control are experimental prototype mechanics. Full referee simulation, penalty/free-kick flow, professional animation, and online multiplayer are not implemented yet.
+### Match prototype
 
-## Engine portability
-Godot is the current engine, not a permanent architectural dependency. See [README-ENGINE-PORTABILITY.md](README-ENGINE-PORTABILITY.md) before adding major gameplay systems. Career rules and persistent data must remain independent from Godot scene APIs.
+The playable 3D match creates two 11-player sides, with selectable 4-4-2, 4-3-3, and 4-2-3-1 formations. It includes a possession-based ball carrier, dribbling, tackles, charged shots, passing, through balls, crosses, stamina, basic attacking and pressing AI, throw-in/corner/goal-kick placement, a full-size pitch, stands, and floodlights.
+
+The new procedural player model is assembled from a jersey, shorts, neck, head, arms, legs, socks, and boots. Team shirt colours follow the selected club palette. These models are still original procedural placeholders: they do not yet use professional skeletal rigs, motion-capture animation, or official player likenesses.
+
+### Graphics and display settings
+
+- 3D render scale: 50%, 67%, 75%, 85%, or 100%.
+- FXAA or disabled anti-aliasing.
+- Shadow quality.
+- Pitch/stadium detail level.
+- Player model detail.
+- Procedural animation quality.
+- Windowed or fullscreen mode.
+- Window resolution: 1280×720, 1600×900, or 1920×1080.
+- Vertical sync.
+- FPS cap: 30, 60, 90, 120, 144, 240, or unlimited.
+- Optional FPS counter in matches.
+
+Settings are stored locally in the per-user settings file. The project currently uses Godot's GL Compatibility renderer; MSAA is not exposed as an option because it is not supported by that renderer.
 
 ## Match controls
-- `WASD` — move.
-- `Shift` — sprint.
-- Hold/release `Space` — charge and shoot.
-- `E` — pass to a teammate.
-- `V` — through ball.
-- `C` — cross.
-- `F` — tackle.
-- `Q` — first touch / directional control.
-- `1`, `2`, `3` — select 4-4-2, 4-3-3, or 4-2-3-1.
-- `R` — restart after full time.
 
-Open a career dashboard and choose **PLAY MATCH** to enter the 3D prototype. The match can also be opened directly from `scenes/match.tscn`.
+- WASD — move.
+- Shift — sprint.
+- Hold/release Space — charge and shoot.
+- E — pass to a teammate.
+- V — through ball.
+- C — cross.
+- F — tackle.
+- Q — first touch / directional control.
+- 1, 2, 3 — select 4-4-2, 4-3-3, or 4-2-3-1.
+- R — restart after full time.
+
+Open a career dashboard and choose **СЫГРАТЬ МАТЧ / PLAY MATCH** to enter the 3D prototype.
 
 ## Getting started
-1. Install a compatible Godot 4.x stable release.
+
+1. Install Godot 4.4.1 stable or a compatible 4.4 release.
 2. Clone this repository.
 3. Open the repository folder in Godot Project Manager.
 4. Run the project with F6/F5 or the Play button.
 
 ## Repository structure
+
 ~~~text
 OpenCareer/
 ├── README-ENGINE-PORTABILITY.md
@@ -57,6 +105,7 @@ OpenCareer/
 ├── scenes/match.tscn
 ├── scripts/gameplay/
 │   ├── footballer_controller.gd
+│   ├── player_model_factory.gd
 │   ├── football_ball.gd
 │   ├── opponent_ai.gd
 │   ├── goalkeeper_ai.gd
@@ -66,6 +115,8 @@ OpenCareer/
 │   ├── career_rules.gd
 │   ├── career_service.gd
 │   ├── club_catalog.gd
+│   ├── game_settings.gd
+│   ├── game_localization.gd
 │   └── profile_store.gd
 ├── scripts/ui/main_menu.gd
 ├── tests/smoke_test.gd
@@ -76,10 +127,16 @@ OpenCareer/
 └── LICENSE
 ~~~
 
+## Validation status
+
+The career regression suite and Godot headless script checks are defined in the manual Windows export workflow. The 0.5.0 workflow has not yet been run, so runtime rendering, visual layout, and gameplay still require a Windows playtest.
+
 ## Build policy
-GitHub Actions validation is manual-only. No automatic push or pull-request builds are configured. Do not trigger a workflow unless explicitly requested.
+
+GitHub Actions validation and Windows packaging are manual-only. No automatic push or pull-request builds are configured. Do not trigger a workflow unless explicitly requested.
 
 ## License
+
 MIT. See [LICENSE](LICENSE).
 
 OpenCareer is independent and is not affiliated with any football league, club, governing body, or commercial football game publisher.

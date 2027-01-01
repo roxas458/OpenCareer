@@ -2,6 +2,7 @@ class_name FootballerController
 extends CharacterBody3D
 
 const RULES = preload("res://scripts/gameplay/match_rules.gd")
+const MODEL_FACTORY = preload("res://scripts/gameplay/player_model_factory.gd")
 
 @export var move_speed := 6.2
 @export var sprint_speed := 8.8
@@ -13,6 +14,7 @@ const RULES = preload("res://scripts/gameplay/match_rules.gd")
 
 var ball: RigidBody3D
 var team_id := "home"
+var team_color := Color("#d9e8ef")
 var shots := 0
 var passes := 0
 var tackles := 0
@@ -35,6 +37,7 @@ var _tackle_cooldown := 0.0
 var _visual: MeshInstance3D
 var _left_leg: Node3D
 var _right_leg: Node3D
+var _animation_quality := 2
 
 
 func _ready() -> void:
@@ -48,26 +51,12 @@ func _ready() -> void:
 	collision.position.y = 0.88
 	add_child(collision)
 
-	_visual = MeshInstance3D.new()
-	var mesh := CapsuleMesh.new()
-	mesh.radius = 0.31
-	mesh.height = 1.15
-	_visual.mesh = mesh
-	_visual.position.y = 1.0
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color("#d9e8ef")
-	_visual.material_override = material
-	add_child(_visual)
-	var head := MeshInstance3D.new()
-	var head_mesh := SphereMesh.new()
-	head_mesh.radius = 0.19
-	head_mesh.height = 0.38
-	head.mesh = head_mesh
-	head.position = Vector3(0.0,1.72,0.0)
-	head.material_override = material
-	add_child(head)
-	_left_leg = _create_limb(Vector3(-0.17,0.52,0.0),Color("#263c4a"))
-	_right_leg = _create_limb(Vector3(0.17,0.52,0.0),Color("#263c4a"))
+	_animation_quality = int(GameSettings.get_setting("animation_quality", 2))
+	var model: Dictionary = MODEL_FACTORY.create(team_color)
+	add_child(model["root"])
+	_visual = model["torso"]
+	_left_leg = model["left_leg"]
+	_right_leg = model["right_leg"]
 
 
 func _physics_process(delta: float) -> void:
@@ -112,10 +101,11 @@ func _physics_process(delta: float) -> void:
 		rotation.y = lerp_angle(rotation.y, atan2(-direction.x,-direction.z), 1.0-exp(-14.0*delta))
 	move_and_slide()
 	_stride += Vector2(velocity.x,velocity.z).length() * delta * 2.5
-	_visual.position.y = 1.0 + absf(sin(_stride)) * 0.035 * minf(1.0,Vector2(velocity.x,velocity.z).length())
-	var gait := minf(1.0,Vector2(velocity.x,velocity.z).length()/move_speed)
+	var animation_scale := 0.0 if _animation_quality <= 0 else (0.65 if _animation_quality == 1 else 1.0)
+	_visual.position.y = 1.17 + absf(sin(_stride)) * 0.035 * minf(1.0,Vector2(velocity.x,velocity.z).length()) * animation_scale
+	var gait := minf(1.0,Vector2(velocity.x,velocity.z).length()/move_speed) * animation_scale
 	_left_leg.rotation.x = sin(_stride) * 0.65 * gait
-	_right_leg.rotation.x = -sin(_stride) * 0.65 * gait - sin(_action_animation * PI / 0.3) * 0.8
+	_right_leg.rotation.x = -sin(_stride) * 0.65 * gait - sin(_action_animation * PI / 0.3) * 0.8 * animation_scale
 
 	if ball != null and global_position.distance_to(ball.global_position) <= 2.1:
 		if direction.length_squared() > 0.05 and _touch_cooldown <= 0.0 and ball.get("ball_owner") == null and global_position.distance_to(ball.global_position) < 1.15:

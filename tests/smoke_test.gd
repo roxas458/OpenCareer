@@ -101,6 +101,23 @@ func _initialize() -> void:
 		quit(1)
 		return
 
+	if not (Clubs.all().size() == 16):
+		push_error(str("RPL 2026/27 must contain exactly 16 clubs."))
+		quit(1)
+		return
+	if not (not Clubs.get_by_id("rodina").is_empty() and not Clubs.get_by_id("fakel").is_empty()):
+		push_error(str("RPL club catalog is missing expected clubs."))
+		quit(1)
+		return
+	if not (Clubs.get_squad("zenit").size() >= 11):
+		push_error(str("A generated RPL squad must include at least 11 players."))
+		quit(1)
+		return
+	if not (not Clubs.get_by_id("eastvale").is_empty()):
+		push_error(str("Legacy club mapping must remain available for old saves."))
+		quit(1)
+		return
+
 	_test_stage = "training and player development"
 	print("SMOKE: save recovery and player creation passed")
 	var training_result: Dictionary = Service.set_training_plan(profile, "recovery")
@@ -396,5 +413,5 @@ func _initialize() -> void:
 		push_error(str("Smoke test assertion failed at line 189"))
 		quit(1)
 		return
-	print("OpenCareer 0.4.0 career and gameplay regression tests passed.")
+	print("OpenCareer 0.5.0 career, RPL catalog and gameplay regression tests passed.")
 	quit(0)

@@ -1,6 +1,8 @@
 class_name OpponentAI
 extends CharacterBody3D
 
+const MODEL_FACTORY = preload("res://scripts/gameplay/player_model_factory.gd")
+
 var ball: RigidBody3D
 var goal_position := Vector3(0.0,0.0,22.0)
 var move_speed := 4.7
@@ -17,6 +19,7 @@ var _stride := 0.0
 var _kick_cooldown := 0.0
 var stamina := 100.0
 var completed_passes := 0
+var _animation_quality := 2
 
 
 func _ready() -> void:
@@ -28,27 +31,12 @@ func _ready() -> void:
 	collision.shape = capsule
 	collision.position.y = 0.9
 	add_child(collision)
-	var visual := MeshInstance3D.new()
-	var mesh := CapsuleMesh.new()
-	mesh.radius = 0.34
-	mesh.height = 1.2
-	visual.mesh = mesh
-	visual.position.y = 1.0
-	var material := StandardMaterial3D.new()
-	material.albedo_color = team_color
-	visual.material_override = material
-	add_child(visual)
-	_visual = visual
-	var head := MeshInstance3D.new()
-	var head_mesh := SphereMesh.new()
-	head_mesh.radius = 0.19
-	head_mesh.height = 0.38
-	head.mesh = head_mesh
-	head.position = Vector3(0.0,1.72,0.0)
-	head.material_override = material
-	add_child(head)
-	_left_leg = _create_limb(Vector3(-0.17,0.52,0.0))
-	_right_leg = _create_limb(Vector3(0.17,0.52,0.0))
+	_animation_quality = int(GameSettings.get_setting("animation_quality", 2))
+	var model: Dictionary = MODEL_FACTORY.create(team_color)
+	add_child(model["root"])
+	_visual = model["torso"]
+	_left_leg = model["left_leg"]
+	_right_leg = model["right_leg"]
 
 
 func _physics_process(delta: float) -> void:
@@ -154,7 +142,8 @@ func _create_limb(offset: Vector3) -> Node3D:
 
 func _update_gait(delta: float) -> void:
 	_stride += Vector2(velocity.x,velocity.z).length()*delta*2.5
-	_visual.position.y = 1.0 + absf(sin(_stride))*0.035*minf(1.0,Vector2(velocity.x,velocity.z).length())
-	var gait := minf(1.0,Vector2(velocity.x,velocity.z).length()/move_speed)
+	var animation_scale := 0.0 if _animation_quality <= 0 else (0.65 if _animation_quality == 1 else 1.0)
+	_visual.position.y = 1.17 + absf(sin(_stride))*0.035*minf(1.0,Vector2(velocity.x,velocity.z).length())*animation_scale
+	var gait := minf(1.0,Vector2(velocity.x,velocity.z).length()/move_speed)*animation_scale
 	_left_leg.rotation.x = sin(_stride)*0.65*gait
 	_right_leg.rotation.x = -sin(_stride)*0.65*gait

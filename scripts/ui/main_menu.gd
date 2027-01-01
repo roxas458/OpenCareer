@@ -25,59 +25,357 @@ func _ready() -> void:
 
 
 func _build_interface() -> void:
+	GameSettings.apply_settings()
 	var background := ColorRect.new()
-	background.color = BG
+	background.color = Color("#07131a")
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 
-	var root_margin := MarginContainer.new()
-	root_margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side in ["left","right","top","bottom"]:
-		root_margin.add_theme_constant_override("margin_" + side, 30 if side in ["left","right"] else 18)
-	add_child(root_margin)
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override("margin_left", 24)
+	margin.add_theme_constant_override("margin_right", 24)
+	margin.add_theme_constant_override("margin_top", 18)
+	margin.add_theme_constant_override("margin_bottom", 18)
+	add_child(margin)
 
-	var root := VBoxContainer.new()
-	root.add_theme_constant_override("separation",18)
-	root_margin.add_child(root)
+	var shell := HBoxContainer.new()
+	shell.add_theme_constant_override("separation", 18)
+	margin.add_child(shell)
 
-	var header := HBoxContainer.new()
-	header.add_theme_constant_override("separation",16)
-	root.add_child(header)
-	var brand := _label("OPENCAREER",20,TEXT)
-	header.add_child(brand)
-	var version := _label("PLAYER CAREER SIMULATOR  •  PRE-ALPHA 0.4.0",11,MUTED)
-	version.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	version.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	header.add_child(version)
-	var online_status := _label("●  OFFLINE CAREER",11,ACCENT)
-	header.add_child(online_status)
+	var sidebar_panel := PanelContainer.new()
+	sidebar_panel.custom_minimum_size = Vector2(230, 0)
+	sidebar_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sidebar_panel.add_theme_stylebox_override("panel", _panel_style(Color("#0c2028"), 16))
+	shell.add_child(sidebar_panel)
 
-	var divider := HSeparator.new()
-	root.add_child(divider)
+	var sidebar := VBoxContainer.new()
+	sidebar.add_theme_constant_override("separation", 12)
+	sidebar_panel.add_child(sidebar)
+	sidebar.add_child(_label("OPENCAREER", 25, TEXT))
+	sidebar.add_child(_label("FOOTBALL CAREER", 10, ACCENT))
+	var side_divider := HSeparator.new()
+	sidebar.add_child(side_divider)
+	_add_sidebar_button(sidebar, "NEW STORY", _show_career_form, true)
+	_add_sidebar_button(sidebar, "CONTINUE CAREER", _continue_latest)
+	_add_sidebar_button(sidebar, "LOAD CAREER", _show_profiles)
+	_add_sidebar_button(sidebar, "CLUB DIRECTORY", _show_clubs)
+	_add_sidebar_button(sidebar, "COOPERATIVE CAREER", _show_coop_info)
+	_add_sidebar_button(sidebar, "SETTINGS", _show_settings)
+	_add_sidebar_button(sidebar, "ABOUT", _show_about)
+	var side_spacer := Control.new()
+	side_spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sidebar.add_child(side_spacer)
+	sidebar.add_child(_label("OFFLINE MODE", 10, ACCENT))
+	sidebar.add_child(_label("0.5.0 • PRE-ALPHA", 10, MUTED))
+
+	var main_column := VBoxContainer.new()
+	main_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	main_column.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	main_column.add_theme_constant_override("separation", 12)
+	shell.add_child(main_column)
+
+	var topbar := HBoxContainer.new()
+	topbar.custom_minimum_size.y = 48
+	topbar.add_child(_label("CAREER HUB", 17, TEXT))
+	var top_spacer := Control.new()
+	top_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	topbar.add_child(top_spacer)
+	topbar.add_child(_label("●  OFFLINE CAREER", 11, ACCENT))
+	_add_button_to(topbar, "SETTINGS", _show_settings, false, 36)
+	main_column.add_child(topbar)
+	var separator := HSeparator.new()
+	main_column.add_child(separator)
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	root.add_child(scroll)
+	main_column.add_child(scroll)
 
 	_content = VBoxContainer.new()
 	_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_content.add_theme_constant_override("separation",18)
+	_content.add_theme_constant_override("separation", 18)
 	scroll.add_child(_content)
 	_show_home()
 
 
 func _show_home() -> void:
 	_clear_content()
-	_content.add_child(_label("MAIN MENU", 13, ACCENT))
-	_content.add_child(_label("Start your story", 27, TEXT))
-	_content.add_child(_label("Create a player or continue a saved career.", 14, MUTED))
-	_add_button("NEW CAREER", _show_career_form, true)
-	_add_button("LOAD CAREER", _show_profiles)
-	_add_button("COOPERATIVE CAREER", _show_coop_info)
-	_add_button("ABOUT THE PROJECT", _show_about)
-	_content.add_child(_label("Career prototype • Local saves", 12, MUTED))
+	var hero := _make_card(Color("#102b2e"))
+	_content.add_child(hero)
+	var hero_row := HBoxContainer.new()
+	hero_row.add_theme_constant_override("separation", 22)
+	hero.add_child(hero_row)
+
+	var hero_text := VBoxContainer.new()
+	hero_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hero_text.add_theme_constant_override("separation", 12)
+	hero_row.add_child(hero_text)
+	hero_text.add_child(_label("THE ROAD STARTS HERE", 12, ACCENT))
+	hero_text.add_child(_label("YOUR CAREER.\nYOUR LEGACY.", 36, TEXT))
+	hero_text.add_child(_label(
+		"Build your player, earn your place, and write your own football story.",
+		14, MUTED
+	))
+	var primary_actions := HBoxContainer.new()
+	primary_actions.add_theme_constant_override("separation", 10)
+	hero_text.add_child(primary_actions)
+	_add_button_to(primary_actions, "NEW CAREER", _show_career_form, true, 50)
+	_add_button_to(primary_actions, "CONTINUE CAREER", _continue_latest, false, 50)
+
+	var visual_panel := PanelContainer.new()
+	visual_panel.custom_minimum_size = Vector2(265, 205)
+	visual_panel.add_theme_stylebox_override("panel", _panel_style(Color("#0a1c24"), 14))
+	hero_row.add_child(visual_panel)
+	var visual := VBoxContainer.new()
+	visual.alignment = BoxContainer.ALIGNMENT_CENTER
+	visual.add_theme_constant_override("separation", 8)
+	visual_panel.add_child(visual)
+	visual.add_child(_label("90:00", 42, ACCENT))
+	visual.add_child(_label("RPL 2026/27", 16, TEXT))
+	visual.add_child(_label("16 CLUBS • ONE DREAM", 10, MUTED))
+	var visual_line := HSeparator.new()
+	visual.add_child(visual_line)
+	visual.add_child(_label("PLAY. DEVELOP. BECOME A LEGEND.", 10, ACCENT))
+
+	var league_card := _make_card(Color("#10232c"))
+	_content.add_child(league_card)
+	var league_body := VBoxContainer.new()
+	league_body.add_theme_constant_override("separation", 10)
+	league_card.add_child(league_body)
+	var league_heading := HBoxContainer.new()
+	league_body.add_child(league_heading)
+	var league_title := _label("RUSSIAN PREMIER LEAGUE", 15, TEXT)
+	league_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	league_heading.add_child(league_title)
+	league_heading.add_child(_label("SEASON 2026/27", 11, ACCENT))
+	var clubs_grid := GridContainer.new()
+	clubs_grid.columns = 4
+	clubs_grid.add_theme_constant_override("h_separation", 8)
+	clubs_grid.add_theme_constant_override("v_separation", 8)
+	league_body.add_child(clubs_grid)
+	for club in ClubCatalog.all():
+		var tile := _make_card(Color("#172e37"))
+		tile.custom_minimum_size = Vector2(0, 62)
+		clubs_grid.add_child(tile)
+		var tile_row := HBoxContainer.new()
+		tile_row.add_theme_constant_override("separation", 8)
+		tile.add_child(tile_row)
+		var crest := PanelContainer.new()
+		crest.custom_minimum_size = Vector2(38, 38)
+		crest.add_theme_stylebox_override(
+			"panel",
+			_panel_style(Color(str(club.get("primary_color", "#176d58"))), 8)
+		)
+		tile_row.add_child(crest)
+		var initials := _label(str(club.get("short", "FC")), 10, Color("#ffffff"))
+		initials.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		crest.add_child(initials)
+		var identity := VBoxContainer.new()
+		identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		identity.alignment = BoxContainer.ALIGNMENT_CENTER
+		tile_row.add_child(identity)
+		identity.add_child(_label(str(club.get("name", "Club")), 12, TEXT))
+		identity.add_child(_label(str(club.get("city", "")), 9, MUTED))
+	league_body.add_child(_label("NO OFFICIAL CLUB CRESTS", 9, MUTED))
+
+	var features := GridContainer.new()
+	features.columns = 3
+	features.add_theme_constant_override("h_separation", 12)
+	features.add_theme_constant_override("v_separation", 12)
+	_content.add_child(features)
+	_add_feature_card(features, "CAREER MODE", "Create a footballer and progress from prospect to star.")
+	_add_feature_card(features, "MATCHDAY", "Take control on the pitch in a playable 3D match.")
+	_add_feature_card(features, "REAL CLUBS", "Start your career at one of the 16 RPL clubs.")
+
+
+func _continue_latest() -> void:
+	var profiles := ProfileStore.list_profiles()
+	if profiles.is_empty():
+		_show_career_form()
+		return
+	_load_profile(str(profiles[0].get("profile_id", "")))
+
+
+func _show_clubs() -> void:
+	_clear_content()
+	_content.add_child(_label("CLUB DIRECTORY", 12, ACCENT))
+	_content.add_child(_label("RPL 2026/27", 30, TEXT))
+	_content.add_child(_label("16 клубов высшего дивизиона России. Сила и зарплатные бюджеты — игровые балансировочные значения.", 13, MUTED))
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 12)
+	_content.add_child(grid)
+	for club in ClubCatalog.all():
+		var tile := _make_card()
+		grid.add_child(tile)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		tile.add_child(row)
+		var crest := PanelContainer.new()
+		crest.custom_minimum_size = Vector2(54, 54)
+		crest.add_theme_stylebox_override("panel", _panel_style(Color(str(club.get("primary_color", "#176d58"))), 10))
+		row.add_child(crest)
+		var short_label := _label(str(club.get("short", "FC")), 13, Color("#ffffff"))
+		short_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		crest.add_child(short_label)
+		var details := VBoxContainer.new()
+		details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(details)
+		details.add_child(_label(str(club.get("name", "")), 16, TEXT))
+		details.add_child(_label(str(club.get("city", "")), 11, MUTED))
+		details.add_child(_label("Репутация: %d" % int(club.get("reputation", 65)), 10, ACCENT))
+	_add_button("RETURN TO MENU", _show_home)
+
+
+func _show_settings() -> void:
+	_clear_content()
+	_content.add_child(_label("SETTINGS", 12, ACCENT))
+	_content.add_child(_label("Graphics, display and language", 28, TEXT))
+	_content.add_child(_label("Apply instantly", 12, MUTED))
+
+	var tabs := TabContainer.new()
+	tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tabs.custom_minimum_size.y = 500
+	_content.add_child(tabs)
+
+	var graphics_scroll := ScrollContainer.new()
+	graphics_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	tabs.add_child(graphics_scroll)
+	tabs.set_tab_title(0, GameLocalization.tr("GRAPHICS"))
+	var graphics := VBoxContainer.new()
+	graphics.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	graphics.add_theme_constant_override("separation", 10)
+	graphics_scroll.add_child(graphics)
+	_add_option_setting(graphics, "Rendering resolution", "Lower scales improve performance; higher scales look sharper.", "render_scale", [
+		["50%", 0.5], ["67%", 0.67], ["75%", 0.75], ["85%", 0.85], ["100%", 1.0]
+	])
+	_add_option_setting(graphics, "Anti-aliasing", "FXAA smooths 3D edges with a small performance cost.", "anti_aliasing", [
+		["Off", 0], ["FXAA", 1]
+	])
+	_add_option_setting(graphics, "Shadow quality", "Changes whether pitch and stadium lighting cast shadows.", "shadow_quality", [
+		["Off", 0], ["Medium", 1], ["High", 2]
+	])
+	_add_option_setting(graphics, "Pitch detail", "Controls grass striping and additional stadium details.", "pitch_detail", [
+		["Low", 0], ["Medium", 1], ["High", 2]
+	])
+	_add_option_setting(graphics, "Player model detail", "Toggles additional player model parts and kit details.", "model_detail", [
+		["Low", 0], ["Medium", 1], ["High", 2]
+	])
+	_add_option_setting(graphics, "Animation quality", "Controls the amount of procedural gait animation.", "animation_quality", [
+		["Low", 0], ["Medium", 1], ["High", 2]
+	])
+
+	var display_scroll := ScrollContainer.new()
+	display_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	tabs.add_child(display_scroll)
+	tabs.set_tab_title(1, GameLocalization.tr("DISPLAY"))
+	var display := VBoxContainer.new()
+	display.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	display.add_theme_constant_override("separation", 10)
+	display_scroll.add_child(display)
+	_add_option_setting(display, "Screen mode", "Switch between windowed and fullscreen presentation.", "display_mode", [
+		["Windowed", 0], ["Fullscreen", 1]
+	])
+	_add_option_setting(display, "Window resolution", "Applied when the game is running in windowed mode.", "resolution", [
+		["1280 × 720", "1280x720"], ["1600 × 900", "1600x900"], ["1920 × 1080", "1920x1080"]
+	])
+	_add_check_setting(display, "Vertical sync", "Reduces screen tearing; may limit the frame rate.", "vsync")
+	_add_option_setting(display, "Frame rate limit", "Choose a frame limit or remove the cap.", "fps_limit", [
+		["30 FPS", 30], ["60 FPS", 60], ["90 FPS", 90], ["120 FPS", 120], ["144 FPS", 144], ["240 FPS", 240], ["Unlimited", 0]
+	])
+	_add_check_setting(display, "Show FPS counter", "Display live frame rate in the match HUD.", "show_fps")
+
+	var language_scroll := ScrollContainer.new()
+	language_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	tabs.add_child(language_scroll)
+	tabs.set_tab_title(2, GameLocalization.tr("LANGUAGE"))
+	var language_box := VBoxContainer.new()
+	language_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	language_box.add_theme_constant_override("separation", 10)
+	language_scroll.add_child(language_box)
+	_add_option_setting(language_box, "Language", "The interface can be switched between Russian and English.", "language", [
+		["Русский", "ru"], ["English", "en"]
+	])
+	language_box.add_child(_label("Changes are saved automatically.", 12, MUTED))
+
+	_add_button("RETURN TO MENU", _show_home)
+
+
+func _add_feature_card(parent: Control, heading: String, description: String) -> void:
+	var card := _make_card(Color("#10232c"))
+	parent.add_child(card)
+	var body := VBoxContainer.new()
+	body.add_theme_constant_override("separation", 7)
+	card.add_child(body)
+	body.add_child(_label(heading, 12, ACCENT))
+	body.add_child(_label(description, 12, MUTED))
+
+
+func _add_sidebar_button(parent: Control, caption: String, callback: Callable, highlighted: bool = false) -> void:
+	var button := Button.new()
+	button.text = GameLocalization.tr(caption)
+	button.custom_minimum_size = Vector2(0, 44)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.add_theme_font_size_override("font_size", 12)
+	button.add_theme_color_override("font_color", TEXT)
+	button.add_theme_color_override("font_hover_color", TEXT)
+	button.add_theme_stylebox_override("normal", _panel_style(Color("#163641") if highlighted else Color("#102832"), 8))
+	button.add_theme_stylebox_override("hover", _panel_style(Color("#205046"), 8))
+	button.pressed.connect(callback)
+	parent.add_child(button)
+
+
+func _add_option_setting(parent: Control, heading: String, description: String, key: String, options: Array) -> void:
+	var card := _make_card(Color("#102630"))
+	parent.add_child(card)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	card.add_child(row)
+	var text_column := VBoxContainer.new()
+	text_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text_column.add_theme_constant_override("separation", 4)
+	row.add_child(text_column)
+	text_column.add_child(_label(heading, 13, TEXT))
+	text_column.add_child(_label(description, 10, MUTED))
+	var selector := OptionButton.new()
+	selector.custom_minimum_size = Vector2(200, 38)
+	for option_data in options:
+		selector.add_item(GameLocalization.tr(str(option_data[0])))
+		selector.set_item_metadata(selector.item_count - 1, option_data[1])
+	var current_value: Variant = GameSettings.get_setting(key, options[0][1])
+	for index in range(selector.item_count):
+		if selector.get_item_metadata(index) == current_value:
+			selector.select(index)
+	selector.item_selected.connect(func(index: int) -> void:
+		GameSettings.set_setting(key, selector.get_item_metadata(index))
+		if key == "language":
+			call_deferred("_show_settings")
+	)
+	row.add_child(selector)
+
+
+func _add_check_setting(parent: Control, heading: String, description: String, key: String) -> void:
+	var card := _make_card(Color("#102630"))
+	parent.add_child(card)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	card.add_child(row)
+	var text_column := VBoxContainer.new()
+	text_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text_column.add_theme_constant_override("separation", 4)
+	row.add_child(text_column)
+	text_column.add_child(_label(heading, 13, TEXT))
+	text_column.add_child(_label(description, 10, MUTED))
+	var toggle := CheckButton.new()
+	toggle.button_pressed = bool(GameSettings.get_setting(key, true))
+	toggle.toggled.connect(func(enabled: bool) -> void:
+		GameSettings.set_setting(key, enabled)
+	)
+	row.add_child(toggle)
 
 
 func _show_career_form() -> void:
@@ -86,13 +384,13 @@ func _show_career_form() -> void:
 	_content.add_child(_label("Create your footballer", 25, TEXT))
 	_add_field_label("PLAYER NAME")
 	_name_input = LineEdit.new()
-	_name_input.placeholder_text = "Enter player name"
+	_name_input.placeholder_text = GameLocalization.tr("Enter player name")
 	_name_input.max_length = 32
 	_content.add_child(_name_input)
 
 	_add_field_label("NATIONALITY")
 	_nationality_input = LineEdit.new()
-	_nationality_input.placeholder_text = "e.g. Germany"
+	_nationality_input.placeholder_text = GameLocalization.tr("e.g. Germany")
 	_nationality_input.max_length = 40
 	_content.add_child(_nationality_input)
 
@@ -144,11 +442,11 @@ func _show_profiles() -> void:
 			var player: Dictionary = profile.get("player", {})
 			var profile_id := str(profile.get("profile_id", ""))
 			var button := Button.new()
-			button.text = "%s  •  %s  •  OVR %s" % [
+			button.text = GameLocalization.tr("%s  •  %s  •  OVR %s" % [
 				str(player.get("name", "Unknown")),
 				str(player.get("club_name", "No club")),
 				str(player.get("overall_rating", "?"))
-			]
+			])
 			button.custom_minimum_size = Vector2(0, 46)
 			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			button.pressed.connect(_load_profile.bind(profile_id))
@@ -383,7 +681,7 @@ func _show_career_management() -> void:
 	var plan_select := OptionButton.new()
 	for plan_id in CareerRules.training_plan_ids():
 		var plan_data := CareerRules.plan(plan_id)
-		plan_select.add_item(str(plan_data.get("name", plan_id)))
+		plan_select.add_item(GameLocalization.tr(str(plan_data.get("name", plan_id))))
 		plan_select.set_item_metadata(plan_select.item_count - 1, plan_id)
 	var selected_plan := str(career.get("training_plan", "balanced"))
 	for i in range(plan_select.item_count):
@@ -479,8 +777,8 @@ func _confirm_transfer(club_id: String) -> void:
 		return
 	var offer: Dictionary = result["offer"]
 	var dialog := ConfirmationDialog.new()
-	dialog.title = "Transfer offer"
-	dialog.dialog_text = "Offer from %s\nSquad role: %s\nContract: %s years\nWeekly wage: %s credits\n\nAccept this transfer?" % [
+	dialog.title = GameLocalization.tr("Transfer offer")
+	dialog.dialog_text = GameLocalization.tr("Offer from %s\nSquad role: %s\nContract: %s years\nWeekly wage: %s credits\n\nAccept this transfer?") % [
 		str(offer["club_name"]),
 		str(offer["role"]),
 		str(offer["years"]),
@@ -552,7 +850,7 @@ func _add_metric(parent: Control, caption: String, value: String, value_color: C
 
 func _add_button_to(parent: Node, caption: String, callback: Callable, highlighted: bool = false, height: int = 42) -> void:
 	var button := Button.new()
-	button.text = caption
+	button.text = GameLocalization.tr(caption)
 	button.custom_minimum_size = Vector2(0,height)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.add_theme_font_size_override("font_size",12)
@@ -577,7 +875,7 @@ func _add_section(caption: String) -> void:
 
 func _add_button(caption: String, callback: Callable, highlighted: bool = false) -> void:
 	var button := Button.new()
-	button.text = caption
+	button.text = GameLocalization.tr(caption)
 	button.custom_minimum_size = Vector2(0, 42)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.add_theme_font_size_override("font_size", 13)
@@ -592,7 +890,7 @@ func _add_button(caption: String, callback: Callable, highlighted: bool = false)
 
 func _label(caption: String, font_size: int, color: Color) -> Label:
 	var label := Label.new()
-	label.text = caption
+	label.text = GameLocalization.tr(caption)
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

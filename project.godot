@@ -3,9 +3,13 @@ config_version=5
 
 [application]
 config/name="OpenCareer"
-config/version="0.4.0"
+config/version="0.5.0"
 config/description="Open-source football career simulator with a playable 3D match prototype"
 run/main_scene="res://scenes/main.tscn"
+
+[autoload]
+GameSettings="*res://scripts/app/game_settings.gd"
+GameLocalization="*res://scripts/app/game_localization.gd"
 
 [display]
 window/size/viewport_width=1280

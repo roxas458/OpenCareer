@@ -1,6 +1,8 @@
 class_name GoalkeeperAI
 extends CharacterBody3D
 
+const MODEL_FACTORY = preload("res://scripts/gameplay/player_model_factory.gd")
+
 var ball: RigidBody3D
 var defended_goal_z := -22.0
 var clear_direction := Vector3.FORWARD
@@ -18,16 +20,8 @@ func _ready() -> void:
 	collision.shape = capsule
 	collision.position.y = 0.95
 	add_child(collision)
-	var visual := MeshInstance3D.new()
-	var mesh := CapsuleMesh.new()
-	mesh.radius = 0.48
-	mesh.height = 1.9
-	visual.mesh = mesh
-	visual.position.y = 0.95
-	var material := StandardMaterial3D.new()
-	material.albedo_color = team_color
-	visual.material_override = material
-	add_child(visual)
+	var model: Dictionary = MODEL_FACTORY.create(team_color, true)
+	add_child(model["root"])
 
 
 func _physics_process(delta: float) -> void:

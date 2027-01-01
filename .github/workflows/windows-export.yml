@@ -29,6 +29,9 @@ jobs:
           cp /tmp/godot-export-templates/templates/* "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
       - name: Check project scripts
         run: |
+          godot --headless --path . --check-only --script res://scripts/app/game_settings.gd
+          godot --headless --path . --check-only --script res://scripts/app/game_localization.gd
+          godot --headless --path . --check-only --script res://scripts/gameplay/player_model_factory.gd
           godot --headless --path . --check-only --script res://scripts/ui/main_menu.gd
           godot --headless --path . --check-only --script res://scripts/gameplay/football_ball.gd
           godot --headless --path . --check-only --script res://scripts/gameplay/opponent_ai.gd
@@ -47,7 +50,7 @@ jobs:
       - name: Upload Windows build
         uses: actions/upload-artifact@v4
         with:
-          name: OpenCareer-0.4.0-Windows-x64
+          name: OpenCareer-0.5.0-Windows-x64
           path: build/Windows/
           if-no-files-found: error
           retention-days: 30

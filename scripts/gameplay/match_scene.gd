@@ -6,6 +6,7 @@ const OPPONENT_SCRIPT = preload("res://scripts/gameplay/opponent_ai.gd")
 const GOALKEEPER_SCRIPT = preload("res://scripts/gameplay/goalkeeper_ai.gd")
 const TACTICS = preload("res://scripts/gameplay/team_tactics.gd")
 const MatchRules = preload("res://scripts/gameplay/match_rules.gd")
+const CLUB_CATALOG = preload("res://scripts/app/club_catalog.gd")
 
 const FIELD_WIDTH := 68.0
 const FIELD_LENGTH := 100.0
@@ -29,6 +30,10 @@ var _hud_formation: Label
 var _out_restart_cooldown := 0.0
 var _hud_message: Label
 var _hud_stats: Label
+var _hud_fps: Label
+var _fps_refresh := 0.0
+var _home_team_color := Color("#d9e8ef")
+var _away_team_color := Color("#e66b62")
 var _career: Dictionary = {}
 var _personal_goals := 0
 var _personal_assists := 0
@@ -62,6 +67,11 @@ func _process(delta: float) -> void:
 			_elapsed = MATCH_DURATION
 			_finish_match()
 	_update_hud()
+	if _hud_fps != null:
+		_fps_refresh += delta
+		if _fps_refresh >= 0.25:
+			_hud_fps.text = "FPS: %d" % Engine.get_frames_per_second()
+			_fps_refresh = 0.0
 	if _message_time > 0.0:
 		_message_time -= delta
 		if _message_time <= 0.0 and not _match_finished:
@@ -128,9 +138,11 @@ func _build_pitch() -> void:
 	environment.environment = env
 	add_child(environment)
 
+	var shadow_quality := int(GameSettings.get_setting("shadow_quality", 1))
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-52.0,-28.0,0.0)
 	sun.light_energy = 1.15
+	sun.shadow_enabled = shadow_quality > 0
 	add_child(sun)
 
 	_add_box("Pitch",Vector3(0.0,-0.5,0.0),Vector3(FIELD_WIDTH,1.0,FIELD_LENGTH),Color("#397d55"),true)
@@ -143,8 +155,12 @@ func _build_pitch() -> void:
 	_add_line(Vector3(0.0,0.015,0.0),Vector3(FIELD_WIDTH,0.025,0.08),Color("#e7f0e9"))
 	_add_line(Vector3(0.0,0.015,-FIELD_LENGTH/2.0+16.5),Vector3(40.3,0.025,0.07),Color("#e7f0e9"))
 	_add_line(Vector3(0.0,0.015,FIELD_LENGTH/2.0-16.5),Vector3(40.3,0.025,0.07),Color("#e7f0e9"))
-	for stripe in range(20):
-		_add_box("GrassStripe",Vector3(0.0,0.004,-47.5+stripe*5.0),Vector3(67.4,0.008,4.95),Color("#43875b") if stripe%2 == 0 else Color("#397d55"),false)
+	var pitch_detail := int(GameSettings.get_setting("pitch_detail", 2))
+	var stripe_count := 8 if pitch_detail <= 0 else (14 if pitch_detail == 1 else 20)
+	var stripe_width := 95.0 / float(stripe_count)
+	for stripe in range(stripe_count):
+		var stripe_z := -47.5 + (float(stripe) + 0.5) * stripe_width
+		_add_box("GrassStripe",Vector3(0.0,0.004,stripe_z),Vector3(67.4,0.008,stripe_width-0.05),Color("#43875b") if stripe%2 == 0 else Color("#397d55"),false)
 	_add_circle(Vector3(0.0,0.025,0.0),9.15,Color("#e7f0e9"))
 	for end_sign in [-1.0,1.0]:
 		for edge_x in [-20.15,20.15]:
@@ -165,8 +181,9 @@ func _build_pitch() -> void:
 			_add_box("FloodlightTower",Vector3(tower_x,10.0,tower_z),Vector3(0.45,20.0,0.45),Color("#71828a"),false)
 			var lamp := OmniLight3D.new()
 			lamp.position = Vector3(tower_x,20.0,tower_z)
-			lamp.light_energy = 1.4
+			lamp.light_energy = 1.4 if shadow_quality > 0 else 0.9
 			lamp.omni_range = 38.0
+			lamp.shadow_enabled = false
 			add_child(lamp)
 
 
@@ -174,6 +191,14 @@ func _build_players() -> void:
 	_player = CharacterBody3D.new()
 	_player.name = "PlayerFootballer"
 	_player.set_script(PLAYER_SCRIPT)
+	var player_data: Dictionary = _career.get("player", {})
+	var club_data: Dictionary = CLUB_CATALOG.get_by_id(str(player_data.get("club_id", "zenit")))
+	if not club_data.is_empty():
+		_home_team_color = Color(str(club_data.get("primary_color", "#d9e8ef")))
+		_away_team_color = Color(str(club_data.get("secondary_color", "#e66b62")))
+		if _home_team_color.is_equal_approx(_away_team_color):
+			_away_team_color = Color("#e66b62")
+	_player.set("team_color", _home_team_color)
 	add_child(_player)
 	_set_formation(0)
 	_player.set("teammates",_home_ai)
@@ -184,7 +209,7 @@ func _build_players() -> void:
 	_opponent_keeper.position = Vector3(0.0,0.0,-FIELD_LENGTH/2.0+2.0)
 	_opponent_keeper.set("defended_goal_z",-FIELD_LENGTH/2.0+1.0)
 	_opponent_keeper.set("clear_direction",Vector3(0.0,0.0,1.0))
-	_opponent_keeper.set("team_color",Color("#e6c46a"))
+	_opponent_keeper.set("team_color",_away_team_color.lightened(0.18))
 	_opponent_keeper.set("team_id","away")
 	add_child(_opponent_keeper)
 	_player.set("opponents",_away_ai + [_opponent_keeper])
@@ -195,7 +220,7 @@ func _build_players() -> void:
 	_player_keeper.position = Vector3(0.0,0.0,FIELD_LENGTH/2.0-2.0)
 	_player_keeper.set("defended_goal_z",FIELD_LENGTH/2.0-1.0)
 	_player_keeper.set("clear_direction",Vector3(0.0,0.0,-1.0))
-	_player_keeper.set("team_color",Color("#9be2bd"))
+	_player_keeper.set("team_color",Color("#f2c230"))
 	_player_keeper.set("team_id","home")
 	add_child(_player_keeper)
 
@@ -275,9 +300,11 @@ func _build_hud() -> void:
 	layer.add_child(_hud_stamina)
 
 	var controls := Label.new()
-	controls.text = "WASD MOVE  SHIFT SPRINT  SPACE SHOT  E PASS  V THROUGH BALL  C CROSS  F TACKLE  1/2/3 FORMATION"
+	controls.text = GameLocalization.tr("WASD MOVE  SHIFT SPRINT  SPACE SHOT  E PASS  V THROUGH BALL  C CROSS  F TACKLE  1/2/3 FORMATION")
 	controls.position = Vector2(24.0,104.0)
-	controls.add_theme_font_size_override("font_size",13)
+	controls.add_theme_font_size_override("font_size",11)
+	controls.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	controls.size = Vector2(980.0, 34.0)
 	controls.add_theme_color_override("font_color",Color("#f4f7f4"))
 	layer.add_child(controls)
 
@@ -292,11 +319,24 @@ func _build_hud() -> void:
 	_hud_stats.add_theme_font_size_override("font_size",16)
 	layer.add_child(_hud_stats)
 	var back := Button.new()
-	back.text = "BACK TO MENU"
+	back.text = GameLocalization.tr("BACK TO MENU")
 	back.position = Vector2(24.0,660.0)
 	back.custom_minimum_size = Vector2(160.0,38.0)
 	back.pressed.connect(_leave_match)
 	layer.add_child(back)
+	if bool(GameSettings.get_setting("show_fps", true)):
+		_hud_fps = Label.new()
+		_hud_fps.text = "FPS: --"
+		_hud_fps.anchor_left = 1.0
+		_hud_fps.anchor_right = 1.0
+		_hud_fps.offset_left = -110.0
+		_hud_fps.offset_right = -24.0
+		_hud_fps.offset_top = 20.0
+		_hud_fps.offset_bottom = 44.0
+		_hud_fps.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_hud_fps.add_theme_font_size_override("font_size", 14)
+		_hud_fps.add_theme_color_override("font_color", Color("#9be2bd"))
+		layer.add_child(_hud_fps)
 
 
 func _add_box(node_name: String, position: Vector3, size: Vector3, color: Color, solid: bool) -> void:
@@ -408,18 +448,18 @@ func _reset_ball() -> void:
 func _update_hud() -> void:
 	if _hud_score == null:
 		return
-	_hud_score.text = "YOU  %d  —  %d  CPU" % [_player_score,_opponent_score]
+	_hud_score.text = GameLocalization.tr("HOME %d — %d AWAY") % [_player_score,_opponent_score]
 	var remaining := maxi(0,ceili(MATCH_DURATION-_elapsed))
 	_hud_clock.text = "%02d:%02d" % [remaining/60,remaining%60]
 	_hud_stamina.value = float(_player.get("stamina"))
 	_hud_formation.text = _formation_name
-	_hud_stats.text = "G %d A %d | SH %d SOT %d | PASS %d/%d | TKL %d FOUL %d YC %d | %.1f" % [_personal_goals,_personal_assists,_player.get("shots"),_player.get("shots_on_target"),_player.get("completed_passes"),_player.get("passes"),_player.get("tackles"),_player.get("fouls"),_player.get("yellow_cards"),_performance_rating()]
+	_hud_stats.text = GameLocalization.tr("G %d A %d | SH %d SOT %d | PASS %d/%d | TKL %d FOUL %d YC %d | %.1f") % [_personal_goals,_personal_assists,_player.get("shots"),_player.get("shots_on_target"),_player.get("completed_passes"),_player.get("passes"),_player.get("tackles"),_player.get("fouls"),_player.get("yellow_cards"),_performance_rating()]
 
 
 func _show_message(message: String) -> void:
 	if _hud_message == null:
 		return
-	_hud_message.text = message
+	_hud_message.text = GameLocalization.tr(message)
 	_message_time = 3.0
 
 
@@ -526,7 +566,7 @@ func _spawn_ai(spot: Vector3, home: bool) -> void:
 	agent.position = spot
 	agent.set("home_position",spot)
 	agent.set("goal_position",Vector3(0,0,-48 if home else 48))
-	agent.set("team_color",Color("#d9e8ef") if home else Color("#e66b62"))
+	agent.set("team_color",_home_team_color if home else _away_team_color)
 	agent.set("team_id","home" if home else "away")
 	agent.set("pressing",false)
 	add_child(agent)
