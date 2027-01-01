@@ -202,7 +202,7 @@ func _show_clubs() -> void:
 	_clear_content()
 	_content.add_child(_label("CLUB DIRECTORY", 12, ACCENT))
 	_content.add_child(_label("RPL 2026/27", 30, TEXT))
-	_content.add_child(_label("16 клубов высшего дивизиона России. Сила и зарплатные бюджеты — игровые балансировочные значения.", 13, MUTED))
+	_content.add_child(_label("16 clubs of the Russian top division. Club strength and wage budgets are gameplay balancing values.", 13, MUTED))
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 12)
@@ -226,7 +226,7 @@ func _show_clubs() -> void:
 		row.add_child(details)
 		details.add_child(_label(str(club.get("name", "")), 16, TEXT))
 		details.add_child(_label(str(club.get("city", "")), 11, MUTED))
-		details.add_child(_label("Репутация: %d" % int(club.get("reputation", 65)), 10, ACCENT))
+		details.add_child(_label("%s: %d" % [GameLocalization.tr("REPUTATION"), int(club.get("reputation", 65))], 10, ACCENT))
 	_add_button("RETURN TO MENU", _show_home)
 
 
@@ -234,7 +234,7 @@ func _show_settings() -> void:
 	_clear_content()
 	_content.add_child(_label("SETTINGS", 12, ACCENT))
 	_content.add_child(_label("Graphics, display and language", 28, TEXT))
-	_content.add_child(_label("Apply instantly", 12, MUTED))
+	_content.add_child(_label("Settings are saved automatically; some match graphics take effect when the next match loads.", 12, MUTED))
 
 	var tabs := TabContainer.new()
 	tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -403,7 +403,7 @@ func _show_career_form() -> void:
 	_add_field_label("STARTING CLUB")
 	_club_select = OptionButton.new()
 	for club in ClubCatalog.all():
-		_club_select.add_item("%s  —  %s" % [club["name"], club["league"]])
+		_club_select.add_item("%s  —  %s" % [club["name"], GameLocalization.tr("RUSSIAN PREMIER LEAGUE")])
 		_club_select.set_item_metadata(_club_select.item_count - 1, club["id"])
 	_content.add_child(_club_select)
 	_content.add_child(_label("You will sign an initial two-year contract.", 12, MUTED))
