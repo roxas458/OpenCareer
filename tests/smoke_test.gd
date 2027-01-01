@@ -5,10 +5,21 @@ const Clubs = preload("res://scripts/app/club_catalog.gd")
 const Store = preload("res://scripts/app/profile_store.gd")
 const Service = preload("res://scripts/app/career_service.gd")
 const Match = preload("res://scripts/app/match_simulator.gd")
-const MatchRules = preload("res://scripts/gameplay/match_rules.gd")
+const MatchRulesScript = preload("res://scripts/gameplay/match_rules.gd")
+
+var _test_stage := "initialization"
+var _watchdog: Timer
 
 
 func _initialize() -> void:
+	_watchdog = Timer.new()
+	_watchdog.one_shot = true
+	_watchdog.wait_time = 60.0
+	_watchdog.timeout.connect(_on_watchdog_timeout)
+	root.add_child(_watchdog)
+	_watchdog.start()
+	print("SMOKE: starting career regression suite")
+	_test_stage = "career rules and player creation"
 	var attributes: Dictionary = Rules.starting_attributes("ST")
 	assert(attributes.has("shooting"))
 	assert(Rules.calculate_overall("ST", attributes) > 1)
@@ -46,6 +57,8 @@ func _initialize() -> void:
 	assert(int(player["fitness"]) == 90)
 	assert(Clubs.get_squad("eastvale").size() >= 4)
 
+	_test_stage = "training and player development"
+	print("SMOKE: save recovery and player creation passed")
 	var training_result: Dictionary = Service.set_training_plan(profile, "recovery")
 	assert(training_result.get("ok", false), "Training plan selection failed.")
 	profile = training_result["profile"]
@@ -62,6 +75,8 @@ func _initialize() -> void:
 	assert(not Service.accept_transfer(profile, "eastvale").get("ok", false))
 	assert(not Service.renew_contract(profile, 2, 1).get("ok", false))
 
+	_test_stage = "weekly match simulation"
+	print("SMOKE: training and player development passed")
 	var match_a: Dictionary = Match.simulate_week(profile)
 	var match_b: Dictionary = Match.simulate_week(profile)
 	assert(match_a.get("ok",false), "Match simulation failed.")
@@ -78,6 +93,8 @@ func _initialize() -> void:
 	assert(profile["career"]["match_history"].size() == 1)
 	assert(profile["career"].has("last_match"))
 
+	_test_stage = "contracts and transfers"
+	print("SMOKE: weekly match simulation passed")
 	var contract_result: Dictionary = Service.renew_contract(profile, 2, 600)
 	assert(contract_result.get("ok", false), "Contract renewal failed: %s" % str(contract_result))
 	profile = contract_result["profile"]
@@ -100,6 +117,8 @@ func _initialize() -> void:
 	assert(int(loaded["profile"]["schema_version"]) == 4)
 	assert(str(loaded["profile"]["player"]["club_id"]) == "stoneford")
 
+	_test_stage = "save schema migration"
+	print("SMOKE: contracts and transfers passed")
 	var legacy_v2: Dictionary = loaded["profile"].duplicate(true)
 	legacy_v2["schema_version"] = 2
 	for key in ["fitness","morale","form","injury","injury_weeks"]:
@@ -127,6 +146,8 @@ func _initialize() -> void:
 	var guarded_migration: Dictionary = Store._migrate_profile(malformed_v3)
 	assert(not Store._validate_profile(guarded_migration), "Malformed contract data passed profile validation.")
 
+	_test_stage = "training plan and season rollover"
+	print("SMOKE: save schema migration passed")
 	var fitness_expectations := {"balanced":89,"attacking":85,"technical":88,"defensive":87,"fitness":91,"recovery":100}
 	for plan_id in fitness_expectations:
 		var condition_profile: Dictionary = profile.duplicate(true)
@@ -158,11 +179,19 @@ func _initialize() -> void:
 		ProjectSettings.globalize_path("%s/%s.json" % [Store.SAVE_DIRECTORY, str(profile["profile_id"])])
 	)
 	assert(remove_error == OK, "Could not remove temporary smoke-test save.")
-	assert(MatchRules.next_card_count(1) == 0)
-	assert(MatchRules.next_card_count(2) == 1)
-	assert(MatchRules.next_card_count(4) == 2)
-	var high_rating := MatchRules.performance_rating({"goals":1,"assists":1,"shots":2,"shots_on_target":2,"passes":10,"completed_passes":9,"tackles":2,"fouls":0},1)
+	_test_stage = "gameplay rating and discipline rules"
+	print("SMOKE: season rollover and save validation passed")
+	assert(MatchRulesScript.next_card_count(1) == 0)
+	assert(MatchRulesScript.next_card_count(2) == 1)
+	assert(MatchRulesScript.next_card_count(4) == 2)
+	var high_rating := MatchRulesScript.performance_rating({"goals":1,"assists":1,"shots":2,"shots_on_target":2,"passes":10,"completed_passes":9,"tackles":2,"fouls":0},1)
 	var low_rating := MatchRules.performance_rating({"shots":4,"shots_on_target":0,"passes":10,"completed_passes":2,"fouls":3},-1)
 	assert(high_rating > low_rating)
 	print("OpenCareer 0.4.0 career and gameplay regression tests passed.")
+	_watchdog.stop()
 	quit(0)
+
+
+func _on_watchdog_timeout() -> void:
+	push_error("OpenCareer smoke tests timed out during: %s" % _test_stage)
+	quit(1)

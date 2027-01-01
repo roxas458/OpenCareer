@@ -1,6 +1,8 @@
 name: OpenCareer Windows export
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
@@ -27,8 +29,9 @@ jobs:
           godot --headless --path . --check-only --script res://scripts/ui/main_menu.gd
           godot --headless --path . --check-only --script res://scripts/gameplay/match_scene.gd
           godot --headless --path . --check-only --script res://scripts/gameplay/footballer_controller.gd
+          godot --headless --path . --check-only --script res://tests/smoke_test.gd
       - name: Run career regression tests
-        run: godot --headless --path . --script res://tests/smoke_test.gd
+        run: timeout 120s godot --headless --path . --script res://tests/smoke_test.gd
       - name: Export Windows x64 executable
         run: |
           mkdir -p build/Windows
