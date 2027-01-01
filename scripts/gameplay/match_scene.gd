@@ -5,6 +5,7 @@ const BALL_SCRIPT = preload("res://scripts/gameplay/football_ball.gd")
 const OPPONENT_SCRIPT = preload("res://scripts/gameplay/opponent_ai.gd")
 const GOALKEEPER_SCRIPT = preload("res://scripts/gameplay/goalkeeper_ai.gd")
 const TACTICS = preload("res://scripts/gameplay/team_tactics.gd")
+const MatchRules = preload("res://scripts/gameplay/match_rules.gd")
 
 const FIELD_WIDTH := 68.0
 const FIELD_LENGTH := 100.0
@@ -186,6 +187,7 @@ func _build_players() -> void:
 	_opponent_keeper.set("team_color",Color("#e6c46a"))
 	_opponent_keeper.set("team_id","away")
 	add_child(_opponent_keeper)
+	_player.set("opponents",_away_ai + [_opponent_keeper])
 
 	_player_keeper = CharacterBody3D.new()
 	_player_keeper.name = "PlayerGoalkeeper"
