@@ -31,13 +31,16 @@ func _physics_process(delta: float) -> void:
 		return
 	_cooldown = maxf(0.0,_cooldown-delta)
 	var predicted_x := ball.global_position.x
+	var predicted_y := ball.global_position.y
 	if absf(ball.linear_velocity.z) > 0.5:
 		var arrival := (global_position.z-ball.global_position.z)/ball.linear_velocity.z
-		if arrival > 0.0 and arrival < 1.2:
+		if arrival > 0.0 and arrival < 1.35:
 			predicted_x += ball.linear_velocity.x*arrival
-	var target_x := clampf(predicted_x,-2.8,2.8)
-	velocity.x = move_toward(velocity.x,clampf(target_x-global_position.x,-5.5,5.5),18.0*delta)
-	velocity.z = move_toward(velocity.z,0.0,20.0*delta)
+			predicted_y += ball.linear_velocity.y*arrival
+	var target_x := clampf(predicted_x,-3.35,3.35)
+	var lateral_speed := 7.2 if absf(predicted_x-global_position.x) > 2.0 else 5.0
+	velocity.x = move_toward(velocity.x,clampf(target_x-global_position.x,-lateral_speed,lateral_speed),22.0*delta)
+	velocity.z = move_toward(velocity.z,0.0,22.0*delta)
 	if not is_on_floor():
 		velocity.y -= 24.0*delta
 	else:
@@ -45,10 +48,12 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	var ball_to_goalkeeper := global_position.distance_to(ball.global_position)
 	var ball_is_coming := ball.linear_velocity.dot(clear_direction) < -0.5
-	if ball_to_goalkeeper < 2.0 and ball_is_coming and _cooldown <= 0.0:
+	var ball_in_reach := predicted_y < 2.6 and predicted_y > 0.0
+	if ball_to_goalkeeper < 2.15 and ball_is_coming and ball_in_reach and _cooldown <= 0.0:
 		var clear := clear_direction
-		clear.y = 0.16
+		clear.x += signf(global_position.x) * 0.08
+		clear.y = 0.20
 		ball.linear_velocity = Vector3.ZERO
 		ball.set("last_touch_team",team_id)
-		ball.call("kick",clear.normalized(),11.0)
-		_cooldown = 0.8
+		ball.call("kick",clear.normalized(),12.5)
+		_cooldown = 0.75
