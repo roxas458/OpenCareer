@@ -59,7 +59,13 @@ func _initialize() -> void:
 		"OpenCareer Smoke %s" % str(Time.get_ticks_usec()),
 		"ST",
 		"Testland",
-		"eastvale"
+		"eastvale",
+		{
+			"height_cm": 188,
+			"weight_kg": 82,
+			"preferred_foot": "Left",
+			"shirt_number": 9
+		}
 	)
 	if not (created.get("ok", false)):
 		push_error(str("Profile creation failed: %s" % str(created)))
@@ -94,6 +100,14 @@ func _initialize() -> void:
 		return
 	if not (int(player["fitness"]) == 90):
 		push_error(str("Smoke test assertion failed at line 57"))
+		quit(1)
+		return
+	if not (int(player["height_cm"]) == 188 and int(player["weight_kg"]) == 82):
+		push_error("Custom player body profile was not saved.")
+		quit(1)
+		return
+	if not (str(player["preferred_foot"]) == "Left" and int(player["shirt_number"]) == 9):
+		push_error("Custom player foot or shirt number was not saved.")
 		quit(1)
 		return
 	if not (Clubs.get_squad("eastvale").size() >= 4):

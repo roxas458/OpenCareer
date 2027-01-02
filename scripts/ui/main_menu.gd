@@ -13,6 +13,16 @@ var _name_input: LineEdit
 var _nationality_input: LineEdit
 var _position_select: OptionButton
 var _club_select: OptionButton
+var _creator_age: SpinBox
+var _creator_height: SpinBox
+var _creator_weight: SpinBox
+var _creator_number: SpinBox
+var _creator_foot: OptionButton
+var _creator_attribute_sliders: Dictionary = {}
+var _creator_points_label: Label
+var _creator_club_info: Label
+var _main_tabs: TabBar
+var _syncing_tabs := false
 var _active_profile: Dictionary = {}
 
 
@@ -39,54 +49,41 @@ func _build_interface() -> void:
 	margin.add_theme_constant_override("margin_bottom", 18)
 	add_child(margin)
 
-	var shell := HBoxContainer.new()
-	shell.add_theme_constant_override("separation", 18)
-	margin.add_child(shell)
-
-	var sidebar_panel := PanelContainer.new()
-	sidebar_panel.custom_minimum_size = Vector2(230, 0)
-	sidebar_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	sidebar_panel.add_theme_stylebox_override("panel", _panel_style(Color("#0c2028"), 16))
-	shell.add_child(sidebar_panel)
-
-	var sidebar := VBoxContainer.new()
-	sidebar.add_theme_constant_override("separation", 12)
-	sidebar_panel.add_child(sidebar)
-	sidebar.add_child(_label("OPENCAREER", 25, TEXT))
-	sidebar.add_child(_label("FOOTBALL CAREER", 10, ACCENT))
-	var side_divider := HSeparator.new()
-	sidebar.add_child(side_divider)
-	_add_sidebar_button(sidebar, "NEW STORY", _show_career_form, true)
-	_add_sidebar_button(sidebar, "CONTINUE CAREER", _continue_latest)
-	_add_sidebar_button(sidebar, "LOAD CAREER", _show_profiles)
-	_add_sidebar_button(sidebar, "CLUB DIRECTORY", _show_clubs)
-	_add_sidebar_button(sidebar, "COOPERATIVE CAREER", _show_coop_info)
-	_add_sidebar_button(sidebar, "SETTINGS", _show_settings)
-	_add_sidebar_button(sidebar, "ABOUT", _show_about)
-	var side_spacer := Control.new()
-	side_spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	sidebar.add_child(side_spacer)
-	sidebar.add_child(_label("OFFLINE MODE", 10, ACCENT))
-	sidebar.add_child(_label("0.5.0 • PRE-ALPHA", 10, MUTED))
-
 	var main_column := VBoxContainer.new()
 	main_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	main_column.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	main_column.add_theme_constant_override("separation", 12)
-	shell.add_child(main_column)
+	margin.add_child(main_column)
 
-	var topbar := HBoxContainer.new()
-	topbar.custom_minimum_size.y = 48
-	topbar.add_child(_label("CAREER HUB", 17, TEXT))
-	var top_spacer := Control.new()
-	top_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	topbar.add_child(top_spacer)
-	topbar.add_child(_label("●  OFFLINE CAREER", 11, ACCENT))
-	_add_button_to(topbar, "SETTINGS", _show_settings, false, 36)
-	main_column.add_child(topbar)
+	var header := _make_card(Color("#102630"))
+	header.custom_minimum_size.y = 76
+	main_column.add_child(header)
+	var brand_row := HBoxContainer.new()
+	brand_row.add_theme_constant_override("separation", 16)
+	header.add_child(brand_row)
+	var brand := VBoxContainer.new()
+	brand.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	brand.add_theme_constant_override("separation", 2)
+	brand_row.add_child(brand)
+	brand.add_child(_label("OPENCAREER", 24, TEXT))
+	brand.add_child(_label("FOOTBALL CAREER SIMULATOR  •  0.6.0 PRE-ALPHA", 10, ACCENT))
+	brand_row.add_child(_label("OFFLINE CAREER", 11, MUTED))
+
+	_main_tabs = TabBar.new()
+	_main_tabs.custom_minimum_size.y = 44
+	_main_tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_main_tabs.tab_alignment = TabBar.ALIGNMENT_LEFT
+	_main_tabs.add_tab("OVERVIEW")
+	_main_tabs.add_tab("NEW CAREER")
+	_main_tabs.add_tab("CLUBS")
+	_main_tabs.add_tab("SAVED CAREERS")
+	_main_tabs.add_tab("SETTINGS")
+	_main_tabs.add_theme_font_size_override("font_size", 12)
+	_main_tabs.tab_changed.connect(_on_main_tab_changed)
+	main_column.add_child(_main_tabs)
+
 	var separator := HSeparator.new()
 	main_column.add_child(separator)
-
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -100,7 +97,32 @@ func _build_interface() -> void:
 	_show_home()
 
 
+func _select_main_tab(index: int) -> void:
+	if _main_tabs == null or _main_tabs.current_tab == index:
+		return
+	_syncing_tabs = true
+	_main_tabs.current_tab = index
+	_syncing_tabs = false
+
+
+func _on_main_tab_changed(index: int) -> void:
+	if _syncing_tabs:
+		return
+	match index:
+		0:
+			_show_home()
+		1:
+			_show_career_form()
+		2:
+			_show_clubs()
+		3:
+			_show_profiles()
+		4:
+			_show_settings()
+
+
 func _show_home() -> void:
+	_select_main_tab(0)
 	_clear_content()
 	var hero := _make_card(Color("#102b2e"))
 	_content.add_child(hero)
@@ -188,6 +210,11 @@ func _show_home() -> void:
 	_add_feature_card(features, "CAREER MODE", "Create a footballer and progress from prospect to star.")
 	_add_feature_card(features, "MATCHDAY", "Take control on the pitch in a playable 3D match.")
 	_add_feature_card(features, "REAL CLUBS", "Start your career at one of the 16 RPL clubs.")
+	var extra_actions := HBoxContainer.new()
+	extra_actions.add_theme_constant_override("separation", 10)
+	_content.add_child(extra_actions)
+	_add_button_to(extra_actions, "COOPERATIVE CAREER", _show_coop_info, false, 40)
+	_add_button_to(extra_actions, "ABOUT OPENCAREER", _show_about, false, 40)
 
 
 func _continue_latest() -> void:
@@ -199,6 +226,7 @@ func _continue_latest() -> void:
 
 
 func _show_clubs() -> void:
+	_select_main_tab(2)
 	_clear_content()
 	_content.add_child(_label("CLUB DIRECTORY", 12, ACCENT))
 	_content.add_child(_label("RPL 2026/27", 30, TEXT))
@@ -226,11 +254,13 @@ func _show_clubs() -> void:
 		row.add_child(details)
 		details.add_child(_label(str(club.get("name", "")), 16, TEXT))
 		details.add_child(_label(str(club.get("city", "")), 11, MUTED))
-		details.add_child(_label("%s: %d" % [GameLocalization.translate_text("REPUTATION"), int(club.get("reputation", 65))], 10, ACCENT))
+		details.add_child(_label("MANAGER  •  %s" % ClubCatalog.get_manager(str(club.get("id", ""))), 10, ACCENT))
+		details.add_child(_label("%s: %d" % [GameLocalization.translate_text("REPUTATION"), int(club.get("reputation", 65))], 10, MUTED))
 	_add_button("RETURN TO MENU", _show_home)
 
 
 func _show_settings() -> void:
+	_select_main_tab(4)
 	_clear_content()
 	_content.add_child(_label("SETTINGS", 12, ACCENT))
 	_content.add_child(_label("Graphics, display and language", 28, TEXT))
@@ -379,49 +409,221 @@ func _add_check_setting(parent: Control, heading: String, description: String, k
 
 
 func _show_career_form() -> void:
+	_select_main_tab(1)
 	_clear_content()
+	_creator_attribute_sliders.clear()
 	_content.add_child(_label("NEW CAREER", 13, ACCENT))
-	_content.add_child(_label("Create your footballer", 25, TEXT))
-	_add_field_label("PLAYER NAME")
+	_content.add_child(_label("Build your footballer", 28, TEXT))
+	_content.add_child(_label("Identity, physical profile, playing style and first club — all in one editor.", 13, MUTED))
+
+	var tabs := TabContainer.new()
+	tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tabs.custom_minimum_size.y = 510
+	_content.add_child(tabs)
+
+	var identity_scroll := ScrollContainer.new()
+	identity_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	tabs.add_child(identity_scroll)
+	tabs.set_tab_title(0, "IDENTITY")
+	var identity := VBoxContainer.new()
+	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	identity.add_theme_constant_override("separation", 10)
+	identity_scroll.add_child(identity)
+	identity.add_child(_label("PLAYER NAME", 11, MUTED))
 	_name_input = LineEdit.new()
-	_name_input.placeholder_text = GameLocalization.translate_text("Enter player name")
+	_name_input.placeholder_text = "e.g. Alex Carter"
 	_name_input.max_length = 32
-	_content.add_child(_name_input)
-
-	_add_field_label("NATIONALITY")
+	_name_input.custom_minimum_size.y = 40
+	identity.add_child(_name_input)
+	identity.add_child(_label("NATIONALITY", 11, MUTED))
 	_nationality_input = LineEdit.new()
-	_nationality_input.placeholder_text = GameLocalization.translate_text("e.g. Germany")
+	_nationality_input.text = "England"
 	_nationality_input.max_length = 40
-	_content.add_child(_nationality_input)
+	_nationality_input.custom_minimum_size.y = 40
+	identity.add_child(_nationality_input)
 
-	_add_field_label("POSITION")
+	_creator_age = _creator_spin(16, 40, 18)
+	_add_creator_row(identity, "AGE", _creator_age)
 	_position_select = OptionButton.new()
 	for position in ["ST", "LW", "RW", "CAM", "CM", "CDM", "LB", "CB", "RB", "GK"]:
 		_position_select.add_item(position)
-	_content.add_child(_position_select)
+		_position_select.set_item_metadata(_position_select.item_count - 1, position)
+	_add_creator_row(identity, "PRIMARY POSITION", _position_select)
+	_position_select.item_selected.connect(_on_creator_position_changed)
 
-	_add_field_label("STARTING CLUB")
+	var physical_scroll := ScrollContainer.new()
+	physical_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	tabs.add_child(physical_scroll)
+	tabs.set_tab_title(1, "PHYSICAL")
+	var physical := VBoxContainer.new()
+	physical.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	physical.add_theme_constant_override("separation", 12)
+	physical_scroll.add_child(physical)
+	physical.add_child(_label("PLAYER BUILD", 16, ACCENT))
+	physical.add_child(_label("Your body profile affects the on-pitch model proportions.", 12, MUTED))
+	_creator_height = _creator_spin(150, 210, 180)
+	_add_creator_row(physical, "HEIGHT (CM)", _creator_height)
+	_creator_weight = _creator_spin(45, 120, 75)
+	_add_creator_row(physical, "WEIGHT (KG)", _creator_weight)
+	_creator_foot = OptionButton.new()
+	_creator_foot.add_item("Right")
+	_creator_foot.set_item_metadata(0, "Right")
+	_creator_foot.add_item("Left")
+	_creator_foot.set_item_metadata(1, "Left")
+	_add_creator_row(physical, "PREFERRED FOOT", _creator_foot)
+	_creator_number = _creator_spin(1, 99, 10)
+	_add_creator_row(physical, "SHIRT NUMBER", _creator_number)
+	var body_card := _make_card(Color("#102b2e"))
+	physical.add_child(body_card)
+	var body_note := _label("PROFILE PREVIEW  •  %d CM  /  %d KG" % [int(_creator_height.value), int(_creator_weight.value)], 14, TEXT)
+	body_card.add_child(body_note)
+	_creator_height.value_changed.connect(func(_value: float) -> void:
+		body_note.text = "PROFILE PREVIEW  •  %d CM  /  %d KG" % [int(_creator_height.value), int(_creator_weight.value)]
+	)
+	_creator_weight.value_changed.connect(func(_value: float) -> void:
+		body_note.text = "PROFILE PREVIEW  •  %d CM  /  %d KG" % [int(_creator_height.value), int(_creator_weight.value)]
+	)
+
+	var attributes_scroll := ScrollContainer.new()
+	attributes_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	tabs.add_child(attributes_scroll)
+	tabs.set_tab_title(2, "ATTRIBUTES")
+	var attributes_box := VBoxContainer.new()
+	attributes_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	attributes_box.add_theme_constant_override("separation", 8)
+	attributes_scroll.add_child(attributes_box)
+	var default_attributes := CareerRules.starting_attributes("ST")
+	_creator_points_label = _label("ATTRIBUTE POINTS  /  430", 15, ACCENT)
+	attributes_box.add_child(_creator_points_label)
+	attributes_box.add_child(_label("Adjust the seven core attributes. Your total cannot exceed the career-creation budget.", 12, MUTED))
+	for attribute in CareerRules.ATTRIBUTE_KEYS:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		attributes_box.add_child(row)
+		var stat_label := _label(attribute.to_upper(), 12, TEXT)
+		stat_label.custom_minimum_size.x = 150
+		stat_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(stat_label)
+		var stat_input := _creator_spin(1, 99, int(default_attributes.get(attribute, 40)))
+		stat_input.custom_minimum_size.x = 110
+		stat_input.value_changed.connect(func(_value: float) -> void:
+			_update_creator_points()
+		)
+		_creator_attribute_sliders[attribute] = stat_input
+		row.add_child(stat_input)
+	_update_creator_points()
+
+	var club_scroll := ScrollContainer.new()
+	club_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	tabs.add_child(club_scroll)
+	tabs.set_tab_title(3, "STARTING CLUB")
+	var club_box := VBoxContainer.new()
+	club_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	club_box.add_theme_constant_override("separation", 10)
+	club_scroll.add_child(club_box)
+	club_box.add_child(_label("CHOOSE YOUR FIRST CONTRACT", 16, ACCENT))
+	club_box.add_child(_label("Club and generated squad names are shown in English.", 12, MUTED))
 	_club_select = OptionButton.new()
+	_club_select.custom_minimum_size.y = 42
 	for club in ClubCatalog.all():
-		_club_select.add_item("%s  —  %s" % [club["name"], GameLocalization.translate_text("RUSSIAN PREMIER LEAGUE")])
+		_club_select.add_item("%s  —  %s" % [club["name"], club["city"]])
 		_club_select.set_item_metadata(_club_select.item_count - 1, club["id"])
-	_content.add_child(_club_select)
-	_content.add_child(_label("You will sign an initial two-year contract.", 12, MUTED))
+	club_box.add_child(_club_select)
+	_creator_club_info = _label("", 13, TEXT)
+	var club_card := _make_card(Color("#102b2e"))
+	club_card.add_child(_creator_club_info)
+	club_box.add_child(club_card)
+	_club_select.item_selected.connect(_on_creator_club_changed)
+	_on_creator_club_changed(0)
 
-	_add_button("CREATE CAREER", _create_player, true)
-	_add_button("BACK", _show_home)
+	var action_row := HBoxContainer.new()
+	_content.add_child(action_row)
+	_add_button_to(action_row, "CREATE CAREER", _create_player, true, 48)
+	_add_button_to(action_row, "BACK", _show_home, false, 48)
 	_status = _label("", 12, Color("#ffb3a7"))
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_content.add_child(_status)
 
 
+func _creator_spin(minimum: float, maximum: float, initial: float) -> SpinBox:
+	var control := SpinBox.new()
+	control.min_value = minimum
+	control.max_value = maximum
+	control.step = 1
+	control.value = initial
+	control.custom_minimum_size = Vector2(150, 38)
+	return control
+
+
+func _add_creator_row(parent: Control, caption: String, control: Control) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	parent.add_child(row)
+	var field_label := _label(caption, 11, MUTED)
+	field_label.custom_minimum_size.x = 190
+	field_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(field_label)
+	row.add_child(control)
+
+
+func _on_creator_position_changed(index: int) -> void:
+	if _position_select == null or _creator_attribute_sliders.is_empty():
+		return
+	var position := str(_position_select.get_item_metadata(index))
+	var defaults := CareerRules.starting_attributes(position)
+	for key in CareerRules.ATTRIBUTE_KEYS:
+		var input: SpinBox = _creator_attribute_sliders[key]
+		input.value = int(defaults.get(key, 40))
+	_update_creator_points()
+
+
+func _update_creator_points() -> void:
+	if _creator_points_label == null:
+		return
+	var attributes: Dictionary = {}
+	for key in CareerRules.ATTRIBUTE_KEYS:
+		if _creator_attribute_sliders.has(key):
+			attributes[key] = int((_creator_attribute_sliders[key] as SpinBox).value)
+	var used := CareerRules.attribute_points_used(attributes)
+	var remaining := CareerRules.ATTRIBUTE_BUDGET - used
+	_creator_points_label.text = "ATTRIBUTE POINTS  •  %d / %d USED  •  %d REMAINING" % [
+		used, CareerRules.ATTRIBUTE_BUDGET, remaining
+	]
+	_creator_points_label.add_theme_color_override("font_color", ACCENT if remaining >= 0 else Color("#ff817e"))
+
+
+func _on_creator_club_changed(index: int) -> void:
+	if _club_select == null or _club_select.item_count == 0:
+		return
+	var club_id := str(_club_select.get_item_metadata(index))
+	var club := ClubCatalog.get_by_id(club_id)
+	_creator_club_info.text = "MANAGER  •  %s\nHOME GROUND  •  %s\nREPUTATION  •  %d" % [
+		ClubCatalog.get_manager(club_id), ClubCatalog.get_stadium(club_id), int(club.get("reputation", 65))
+	]
+
+
 func _create_player() -> void:
+	var attributes: Dictionary = {}
+	for key in CareerRules.ATTRIBUTE_KEYS:
+		attributes[key] = int((_creator_attribute_sliders[key] as SpinBox).value)
+	if CareerRules.attribute_points_used(attributes) > CareerRules.ATTRIBUTE_BUDGET:
+		_status.text = "The player exceeds the 430-point attribute budget. Reduce one or more attributes."
+		return
 	var club_id := str(_club_select.get_item_metadata(_club_select.selected))
+	var custom_data := {
+		"age": int(_creator_age.value),
+		"height_cm": int(_creator_height.value),
+		"weight_kg": int(_creator_weight.value),
+		"preferred_foot": str(_creator_foot.get_item_metadata(_creator_foot.selected)),
+		"shirt_number": int(_creator_number.value),
+		"attributes": attributes
+	}
 	var result := ProfileStore.create_profile(
 		_name_input.text,
-		_position_select.get_item_text(_position_select.selected),
+		str(_position_select.get_item_metadata(_position_select.selected)),
 		_nationality_input.text,
-		club_id
+		club_id,
+		custom_data
 	)
 	if not result.get("ok", false):
 		_status.text = str(result.get("error", "Could not create career."))
@@ -431,6 +633,7 @@ func _create_player() -> void:
 
 
 func _show_profiles() -> void:
+	_select_main_tab(3)
 	_clear_content()
 	_content.add_child(_label("LOAD CAREER", 13, ACCENT))
 	_content.add_child(_label("Saved careers", 25, TEXT))
@@ -465,6 +668,7 @@ func _load_profile(profile_id: String) -> void:
 
 
 func _show_dashboard() -> void:
+	_select_main_tab(0)
 	_clear_content()
 	if _active_profile.is_empty():
 		_show_home()
@@ -500,6 +704,10 @@ func _show_dashboard() -> void:
 		str(player.get("age",18)),
 		str(career.get("squad_role","Prospect"))
 	],13,MUTED))
+	player_identity.add_child(_label("#%02d  •  %d CM  •  %d KG  •  %s FOOT" % [
+		int(player.get("shirt_number", 10)), int(player.get("height_cm", 180)),
+		int(player.get("weight_kg", 75)), str(player.get("preferred_foot", "Right")).to_upper()
+	], 12, ACCENT))
 	var rating_column := VBoxContainer.new()
 	rating_column.custom_minimum_size.x = 150
 	rating_column.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -667,6 +875,7 @@ func _start_match() -> void:
 
 
 func _show_career_management() -> void:
+	_select_main_tab(0)
 	_clear_content()
 	var player: Dictionary = _active_profile.get("player", {})
 	var career: Dictionary = _active_profile.get("career", {})
@@ -705,13 +914,15 @@ func _show_career_management() -> void:
 	_content.add_child(_label("Injury: %s" % injury_text, 13, MUTED))
 
 	_add_section("CLUB SQUAD")
+	_content.add_child(_label("HEAD COACH  •  %s" % ClubCatalog.get_manager(club_id), 13, ACCENT))
+	_content.add_child(_label("HOME GROUND  •  %s" % ClubCatalog.get_stadium(club_id), 12, MUTED))
 	var squad := ClubCatalog.get_squad(club_id)
 	if squad.is_empty():
 		_content.add_child(_label("Squad data unavailable.", 12, MUTED))
 	else:
 		for member in squad:
 			_content.add_child(_label("%s • %s • OVR %s • %s" % [
-				str(member.get("name", "Player")),
+				"#%02d  %s" % [int(member.get("shirt_number", 0)), str(member.get("name", "Player"))],
 				str(member.get("position", "")),
 				str(member.get("overall", "?")),
 				str(member.get("role", "Squad"))
