@@ -2,10 +2,10 @@ class_name ProfileStore
 extends RefCounted
 
 const SAVE_DIRECTORY := "user://profiles"
-const PROFILE_SCHEMA_VERSION := 4
+const PROFILE_SCHEMA_VERSION := 5
 
 
-static func create_profile(player_name: String, position: String, nationality: String, club_id: String) -> Dictionary:
+static func create_profile(player_name: String, position: String, nationality: String, club_id: String, custom_data: Dictionary = {}) -> Dictionary:
 	var clean_name := player_name.strip_edges()
 	if clean_name.is_empty():
 		return {"ok":false,"error":"Player name cannot be empty."}
@@ -14,14 +14,37 @@ static func create_profile(player_name: String, position: String, nationality: S
 	var club := ClubCatalog.get_by_id(club_id)
 	if club.is_empty():
 		return {"ok":false,"error":"Choose a valid starting club."}
-	var attributes := CareerRules.starting_attributes(position)
+	var age := int(custom_data.get("age", 18))
+	var height_cm := int(custom_data.get("height_cm", 180))
+	var weight_kg := int(custom_data.get("weight_kg", 75))
+	var preferred_foot := str(custom_data.get("preferred_foot", "Right"))
+	var shirt_number := int(custom_data.get("shirt_number", 10))
+	if age < 16 or age > 40:
+		return {"ok":false,"error":"Player age must be between 16 and 40."}
+	if height_cm < 150 or height_cm > 210:
+		return {"ok":false,"error":"Player height must be between 150 and 210 cm."}
+	if weight_kg < 45 or weight_kg > 120:
+		return {"ok":false,"error":"Player weight must be between 45 and 120 kg."}
+	if not ["Left", "Right"].has(preferred_foot):
+		return {"ok":false,"error":"Choose a valid preferred foot."}
+	if shirt_number < 1 or shirt_number > 99:
+		return {"ok":false,"error":"Shirt number must be between 1 and 99."}
+	var attributes: Dictionary = custom_data.get("attributes", CareerRules.starting_attributes(position)).duplicate(true)
+	for key in CareerRules.ATTRIBUTE_KEYS:
+		var value := int(attributes.get(key, 1))
+		if value < 1 or value > CareerRules.MAX_ATTRIBUTE:
+			return {"ok":false,"error":"Player attributes must be between 1 and 99."}
+	if CareerRules.attribute_points_used(attributes) > CareerRules.ATTRIBUTE_BUDGET:
+		return {"ok":false,"error":"The player exceeds the available attribute point budget."}
 	var profile_id := _make_profile_id(clean_name)
 	var profile := {
 		"schema_version":PROFILE_SCHEMA_VERSION,
 		"profile_id":profile_id,
 		"player":{
-			"name":clean_name,"position":position,"nationality":nationality.strip_edges(),
-			"age":18,"attributes":attributes,
+			"name":clean_name,"position":position,"nationality":nationality.strip_edges() if not nationality.strip_edges().is_empty() else "England",
+			"age":age,"height_cm":height_cm,"weight_kg":weight_kg,
+			"preferred_foot":preferred_foot,"shirt_number":shirt_number,
+			"attributes":attributes,
 			"overall_rating":CareerRules.calculate_overall(position,attributes),
 			"club_id":club_id,"club_name":club["name"],
 			"fitness":90,"morale":65,"form":50,"injury":"","injury_weeks":0,
@@ -199,6 +222,12 @@ static func _migrate_profile(profile: Dictionary) -> Dictionary:
 		for stat_key in ["shots","shots_on_target","passes","completed_passes","tackles","interceptions","fouls","yellow_cards","offsides"]:
 			career[stat_key] = int(career.get(stat_key,0))
 		version = 4
+	if version < 5:
+		player["height_cm"] = int(player.get("height_cm", 180))
+		player["weight_kg"] = int(player.get("weight_kg", 75))
+		player["preferred_foot"] = str(player.get("preferred_foot", "Right"))
+		player["shirt_number"] = int(player.get("shirt_number", 10))
+		version = 5
 	var normalized_club := ClubCatalog.get_by_id(str(player.get("club_id","")))
 	if not normalized_club.is_empty():
 		player["club_name"] = str(normalized_club["name"])
@@ -253,6 +282,16 @@ static func _validate_profile(profile: Dictionary) -> bool:
 		var value := int(attributes[key])
 		if value < 1 or value > CareerRules.MAX_ATTRIBUTE:
 			return false
+	if CareerRules.attribute_points_used(attributes) > CareerRules.ATTRIBUTE_BUDGET:
+		return false
+	if int(player.get("height_cm", 0)) < 150 or int(player.get("height_cm", 0)) > 210:
+		return false
+	if int(player.get("weight_kg", 0)) < 45 or int(player.get("weight_kg", 0)) > 120:
+		return false
+	if not ["Left", "Right"].has(str(player.get("preferred_foot", ""))):
+		return false
+	if int(player.get("shirt_number", 0)) < 1 or int(player.get("shirt_number", 0)) > 99:
+		return false
 	if ClubCatalog.get_by_id(str(player.get("club_id",""))).is_empty():
 		return false
 	if int(player.get("overall_rating",0)) != CareerRules.calculate_overall(position,attributes):

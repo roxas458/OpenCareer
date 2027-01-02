@@ -3,6 +3,7 @@ extends RefCounted
 
 const ATTRIBUTE_KEYS := ["pace", "shooting", "passing", "dribbling", "defending", "physical", "goalkeeping"]
 const MAX_ATTRIBUTE := 99
+const ATTRIBUTE_BUDGET := 430
 const TRAINING_PLANS := {
 	"balanced":{"name":"Balanced","focus":["pace","shooting","passing","dribbling","defending","physical"],"fitness_cost":5,"morale_change":1},
 	"attacking":{"name":"Attacking","focus":["pace","shooting","dribbling"],"fitness_cost":9,"morale_change":1},
@@ -40,6 +41,13 @@ const POSITION_BASE := {
 static func starting_attributes(position: String) -> Dictionary:
 	var source: Dictionary = POSITION_BASE.get(position, POSITION_BASE["CM"])
 	return source.duplicate(true)
+
+
+static func attribute_points_used(attributes: Dictionary) -> int:
+	var total := 0
+	for key in ATTRIBUTE_KEYS:
+		total += clampi(int(attributes.get(key, 1)), 1, MAX_ATTRIBUTE)
+	return total
 
 
 static func calculate_overall(position: String, attributes: Dictionary) -> int:

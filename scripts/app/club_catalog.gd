@@ -4,23 +4,50 @@ extends RefCounted
 ## Russian Premier League participants for the 2026/27 season.
 ## Reputation and wage values are gameplay-balancing estimates, not official data.
 const CLUBS: Array[Dictionary] = [
-	{"id":"zenit","name":"Зенит","city":"Санкт-Петербург","league":"Российская Премьер-Лига","tier":1,"weekly_wage":1400,"reputation":84,"short":"ЗЕН","primary_color":"#1597d4","secondary_color":"#ffffff"},
-	{"id":"krasnodar","name":"Краснодар","city":"Краснодар","league":"Российская Премьер-Лига","tier":1,"weekly_wage":1320,"reputation":83,"short":"КРА","primary_color":"#16804a","secondary_color":"#ffffff"},
-	{"id":"lokomotiv","name":"Локомотив","city":"Москва","league":"Российская Премьер-Лига","tier":1,"weekly_wage":1220,"reputation":80,"short":"ЛОК","primary_color":"#16804a","secondary_color":"#d52b35"},
-	{"id":"spartak","name":"Спартак-Москва","city":"Москва","league":"Российская Премьер-Лига","tier":1,"weekly_wage":1280,"reputation":82,"short":"СПА","primary_color":"#d52b35","secondary_color":"#ffffff"},
-	{"id":"cska","name":"ПФК ЦСКА","city":"Москва","league":"Российская Премьер-Лига","tier":1,"weekly_wage":1250,"reputation":81,"short":"ЦСК","primary_color":"#17458b","secondary_color":"#d52b35"},
-	{"id":"baltika","name":"Балтика","city":"Калининград","league":"Российская Премьер-Лига","tier":1,"weekly_wage":880,"reputation":72,"short":"БАЛ","primary_color":"#111c31","secondary_color":"#ffffff"},
-	{"id":"dynamo_moscow","name":"Динамо-Москва","city":"Москва","league":"Российская Премьер-Лига","tier":1,"weekly_wage":1160,"reputation":79,"short":"ДИН","primary_color":"#1266a4","secondary_color":"#ffffff"},
-	{"id":"rubin","name":"Рубин","city":"Казань","league":"Российская Премьер-Лига","tier":1,"weekly_wage":940,"reputation":75,"short":"РУБ","primary_color":"#8c1f3b","secondary_color":"#16804a"},
-	{"id":"akhmat","name":"Ахмат","city":"Грозный","league":"Российская Премьер-Лига","tier":1,"weekly_wage":900,"reputation":73,"short":"АХМ","primary_color":"#16804a","secondary_color":"#ffffff"},
-	{"id":"rostov","name":"Ростов","city":"Ростов-на-Дону","league":"Российская Премьер-Лига","tier":1,"weekly_wage":920,"reputation":74,"short":"РОС","primary_color":"#f2c230","secondary_color":"#17458b"},
-	{"id":"krylia_sovetov","name":"Крылья Советов","city":"Самара","league":"Российская Премьер-Лига","tier":1,"weekly_wage":860,"reputation":72,"short":"КРЫ","primary_color":"#16804a","secondary_color":"#ffffff"},
-	{"id":"orenburg","name":"Оренбург","city":"Оренбург","league":"Российская Премьер-Лига","tier":1,"weekly_wage":820,"reputation":70,"short":"ОРЕ","primary_color":"#1677b8","secondary_color":"#ffffff"},
-	{"id":"akron","name":"Акрон","city":"Тольятти","league":"Российская Премьер-Лига","tier":1,"weekly_wage":780,"reputation":69,"short":"АКР","primary_color":"#d52b35","secondary_color":"#171717"},
-	{"id":"dynamo_makhachkala","name":"Динамо-Махачкала","city":"Махачкала","league":"Российская Премьер-Лига","tier":1,"weekly_wage":760,"reputation":68,"short":"ДМХ","primary_color":"#17458b","secondary_color":"#ffffff"},
-	{"id":"rodina","name":"Родина","city":"Москва","league":"Российская Премьер-Лига","tier":1,"weekly_wage":800,"reputation":70,"short":"РОД","primary_color":"#1d3557","secondary_color":"#ffffff"},
-	{"id":"fakel","name":"Факел","city":"Воронеж","league":"Российская Премьер-Лига","tier":1,"weekly_wage":790,"reputation":69,"short":"ФАК","primary_color":"#1266a4","secondary_color":"#ffffff"}
+	{"id":"zenit","name":"Zenit","city":"Saint Petersburg","league":"Российская Премьер-Лига","tier":1,"weekly_wage":1400,"reputation":84,"short":"ZEN","primary_color":"#1597d4","secondary_color":"#ffffff"},
+	{"id":"krasnodar","name":"Krasnodar","city":"Krasnodar","league":"Российская Премьер-Лига","tier":1,"weekly_wage":1320,"reputation":83,"short":"KRA","primary_color":"#16804a","secondary_color":"#ffffff"},
+	{"id":"lokomotiv","name":"Lokomotiv Moscow","city":"Moscow","league":"Российская Премьер-Лига","tier":1,"weekly_wage":1220,"reputation":80,"short":"LOK","primary_color":"#16804a","secondary_color":"#d52b35"},
+	{"id":"spartak","name":"Spartak Moscow","city":"Moscow","league":"Российская Премьер-Лига","tier":1,"weekly_wage":1280,"reputation":82,"short":"SPA","primary_color":"#d52b35","secondary_color":"#ffffff"},
+	{"id":"cska","name":"CSKA Moscow","city":"Moscow","league":"Российская Премьер-Лига","tier":1,"weekly_wage":1250,"reputation":81,"short":"CSK","primary_color":"#17458b","secondary_color":"#d52b35"},
+	{"id":"baltika","name":"Baltika","city":"Kaliningrad","league":"Российская Премьер-Лига","tier":1,"weekly_wage":880,"reputation":72,"short":"BAL","primary_color":"#111c31","secondary_color":"#ffffff"},
+	{"id":"dynamo_moscow","name":"Dynamo Moscow","city":"Moscow","league":"Российская Премьер-Лига","tier":1,"weekly_wage":1160,"reputation":79,"short":"DYN","primary_color":"#1266a4","secondary_color":"#ffffff"},
+	{"id":"rubin","name":"Rubin Kazan","city":"Kazan","league":"Российская Премьер-Лига","tier":1,"weekly_wage":940,"reputation":75,"short":"RUB","primary_color":"#8c1f3b","secondary_color":"#16804a"},
+	{"id":"akhmat","name":"Akhmat Grozny","city":"Grozny","league":"Российская Премьер-Лига","tier":1,"weekly_wage":900,"reputation":73,"short":"AKH","primary_color":"#16804a","secondary_color":"#ffffff"},
+	{"id":"rostov","name":"Rostov","city":"Rostov-on-Don","league":"Российская Премьер-Лига","tier":1,"weekly_wage":920,"reputation":74,"short":"ROS","primary_color":"#f2c230","secondary_color":"#17458b"},
+	{"id":"krylia_sovetov","name":"Krylia Sovetov","city":"Samara","league":"Российская Премьер-Лига","tier":1,"weekly_wage":860,"reputation":72,"short":"KRY","primary_color":"#16804a","secondary_color":"#ffffff"},
+	{"id":"orenburg","name":"Orenburg","city":"Orenburg","league":"Российская Премьер-Лига","tier":1,"weekly_wage":820,"reputation":70,"short":"ORE","primary_color":"#1677b8","secondary_color":"#ffffff"},
+	{"id":"akron","name":"Akron Tolyatti","city":"Tolyatti","league":"Российская Премьер-Лига","tier":1,"weekly_wage":780,"reputation":69,"short":"AKR","primary_color":"#d52b35","secondary_color":"#171717"},
+	{"id":"dynamo_makhachkala","name":"Dynamo Makhachkala","city":"Makhachkala","league":"Российская Премьер-Лига","tier":1,"weekly_wage":760,"reputation":68,"short":"DMK","primary_color":"#17458b","secondary_color":"#ffffff"},
+	{"id":"rodina","name":"Rodina Moscow","city":"Moscow","league":"Российская Премьер-Лига","tier":1,"weekly_wage":800,"reputation":70,"short":"ROD","primary_color":"#1d3557","secondary_color":"#ffffff"},
+	{"id":"fakel","name":"Fakel Voronezh","city":"Voronezh","league":"Российская Премьер-Лига","tier":1,"weekly_wage":790,"reputation":69,"short":"FAK","primary_color":"#1266a4","secondary_color":"#ffffff"}
 ]
+
+const FIRST_NAMES := [
+	"Liam", "Noah", "Oliver", "Elijah", "James", "Lucas", "Mason", "Ethan", "Leo", "Theo",
+	"Jack", "Henry", "Oscar", "Arthur", "Finn", "Daniel", "Alexander", "Max", "Ryan", "Adam",
+	"Mateo", "Nico", "Rafael", "Diego", "Marco", "Milan", "Kai", "Emil", "Samuel", "Elliot"
+]
+const LAST_NAMES := [
+	"Carter", "Bennett", "Walker", "Foster", "Reed", "Hayes", "Turner", "Parker", "Brooks", "Morgan",
+	"Cooper", "Price", "Ward", "Mills", "Hughes", "Cole", "Murphy", "Bailey", "Ross", "Rowan",
+	"Silva", "Costa", "Santos", "Navarro", "Romero", "Novak", "Petrov", "Keller", "Fischer", "Larsen"
+]
+const MANAGERS := {
+	"zenit":"Martin Hayes", "krasnodar":"Adrian Cole", "lokomotiv":"Daniel Foster",
+	"spartak":"Oliver Grant", "cska":"Thomas Reed", "baltika":"Elliot Ward",
+	"dynamo_moscow":"James Carter", "rubin":"Nicolas Moreau", "akhmat":"Marco Silva",
+	"rostov":"Rafael Costa", "krylia_sovetov":"Samuel Brooks", "orenburg":"Henry Walker",
+	"akron":"Liam Parker", "dynamo_makhachkala":"Milan Novak", "rodina":"Oscar Bennett",
+	"fakel":"Arthur Hughes"
+}
+const STADIUMS := {
+	"zenit":"Northshore Arena", "krasnodar":"Krasnodar Park", "lokomotiv":"Railway Stadium",
+	"spartak":"Red Star Park", "cska":"Army Arena", "baltika":"Baltic Stadium",
+	"dynamo_moscow":"Blue Gate Arena", "rubin":"Volga Stadium", "akhmat":"Caucasus Arena",
+	"rostov":"Don Stadium", "krylia_sovetov":"Samara Park", "orenburg":"Steppe Arena",
+	"akron":"Tolyatti Stadium", "dynamo_makhachkala":"Caspian Arena", "rodina":"Capital Stadium",
+	"fakel":"Central Fire Stadium"
+}
 
 ## Retained solely so existing 0.4.0 careers can still be loaded and migrated.
 const LEGACY_CLUBS: Array[Dictionary] = [
@@ -79,6 +106,14 @@ static func get_by_id(club_id: String) -> Dictionary:
 	return {}
 
 
+static func get_manager(club_id: String) -> String:
+	return str(MANAGERS.get(club_id, "Alex Morgan"))
+
+
+static func get_stadium(club_id: String) -> String:
+	return str(STADIUMS.get(club_id, "City Stadium"))
+
+
 static func get_squad(club_id: String) -> Array[Dictionary]:
 	var club := get_by_id(club_id)
 	var squad: Array[Dictionary] = []
@@ -89,17 +124,31 @@ static func get_squad(club_id: String) -> Array[Dictionary]:
 			squad.append(member.duplicate(true))
 		return squad
 
-	## No player database is bundled yet. This generated roster is explicitly placeholder data.
-	var positions := ["GK","RB","CB","CB","LB","CDM","CM","CAM","RW","ST","LW","GK","CB","CM","ST"]
+	## Fictional English-language players are generated for gameplay; they are not real rosters.
+	var positions := ["RB", "CB", "CB", "LB", "CDM", "CM", "CAM", "RW", "ST", "LW",
+		"GK", "GK", "RB", "CB", "LB", "CM", "ST", "LW", "CDM", "RW", "CB", "ST"]
 	var reputation := int(club.get("reputation", 65))
+	var club_offset := 0
+	for index in range(CLUBS.size()):
+		if str(CLUBS[index].get("id", "")) == club_id:
+			club_offset = index
+			break
 	for index in range(positions.size()):
-		var overall := clampi(reputation + 5 - (index % 6) * 2 + (2 if index < 11 else -4), 45, 88)
+		var first_index := posmod(index * 7 + club_offset * 3, FIRST_NAMES.size())
+		var last_index := posmod(index * 11 + club_offset * 5, LAST_NAMES.size())
+		var position := str(positions[index])
+		var overall := clampi(reputation + 5 - (index % 7) * 2 + (3 if index < 11 else -3), 45, 88)
 		squad.append({
 			"id": "%s_generated_%02d" % [club_id, index + 1],
-			"name": "Игрок %02d" % (index + 1),
-			"position": positions[index],
+			"name": "%s %s" % [FIRST_NAMES[first_index], LAST_NAMES[last_index]],
+			"position": position,
+			"shirt_number": index + 1,
+			"age": 18 + posmod(index * 3 + club_offset, 15),
+			"height_cm": 170 + posmod(index * 5 + club_offset, 23),
+			"weight_kg": 65 + posmod(index * 3 + club_offset, 24),
+			"preferred_foot": "Left" if posmod(index + club_offset, 4) == 0 else "Right",
 			"overall": overall,
-			"role": "Сгенерированный состав",
+			"role": "First Team" if index < 11 else "Rotation",
 			"placeholder": true
 		})
 	return squad
