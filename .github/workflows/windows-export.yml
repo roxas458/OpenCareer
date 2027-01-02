@@ -46,7 +46,7 @@ jobs:
       - name: Run formation data tests
         run: timeout 60s godot --headless --path . --script res://tests/formation_test.gd
       - name: Run live 11v11 scene tests
-        run: timeout 120s godot --headless --path . --script res://tests/match_lineup_test.gd
+        run: timeout 120s godot --headless --path . res://tests/match_lineup_test.tscn
       - name: Export Windows x64 executable
         run: |
           mkdir -p build/Windows
