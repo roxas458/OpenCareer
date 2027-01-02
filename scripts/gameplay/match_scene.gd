@@ -513,6 +513,17 @@ func _broadcast_camera_size() -> float:
 	return maxf(76.0, FIELD_LENGTH / maxf(aspect * 0.90, 0.5))
 
 
+func _make_hud_panel_style(color: Color, corner_radius: int) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = color
+	style.set_corner_radius_all(corner_radius)
+	style.content_margin_left = 10
+	style.content_margin_right = 10
+	style.content_margin_top = 6
+	style.content_margin_bottom = 6
+	return style
+
+
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 5
@@ -582,7 +593,7 @@ func _build_hud() -> void:
 	stamina_panel.offset_right = 264.0
 	stamina_panel.offset_top = -76.0
 	stamina_panel.offset_bottom = -38.0
-	stamina_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.025, 0.075, 0.09, 0.92), 8))
+	stamina_panel.add_theme_stylebox_override("panel", _make_hud_panel_style(Color(0.025, 0.075, 0.09, 0.92), 8))
 	layer.add_child(stamina_panel)
 	_hud_stamina = ProgressBar.new()
 	_hud_stamina.min_value = 0.0
@@ -643,7 +654,7 @@ func _build_hud() -> void:
 	back.custom_minimum_size = Vector2(150.0, 36.0)
 	back.add_theme_font_size_override("font_size", 10)
 	back.pressed.connect(_leave_match)
-	back.add_theme_stylebox_override("normal", _panel_style(Color(0.025, 0.075, 0.09, 0.92), 8))
+	back.add_theme_stylebox_override("normal", _make_hud_panel_style(Color(0.025, 0.075, 0.09, 0.92), 8))
 	back.add_theme_color_override("font_color", Color("#f4f7f4"))
 	layer.add_child(back)
 
