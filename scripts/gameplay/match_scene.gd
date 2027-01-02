@@ -542,6 +542,10 @@ func _build_hud() -> void:
 	_hud_clock.add_theme_font_size_override("font_size", 22)
 	_hud_clock.add_theme_color_override("font_color", Color("#9be2bd"))
 	score_row.add_child(_hud_clock)
+	_hud_formation = Label.new()
+	_hud_formation.add_theme_font_size_override("font_size", 10)
+	_hud_formation.add_theme_color_override("font_color", Color("#9be2bd"))
+	score_row.add_child(_hud_formation)
 
 	var live_tag := Label.new()
 	live_tag.text = "● LIVE  •  11 V 11"
@@ -870,7 +874,7 @@ func _set_formation(index: int) -> void:
 		_spawn_ai(mirrored, false)
 
 	_sync_team_links()
-	if _home_roster().size() != TEAM_PLAYER_COUNT or _away_roster().size() != TEAM_PLAYER_COUNT:
+	if not _validate_lineups():
 		push_error("Formation %s did not generate 11 players per team." % _formation_name)
 	_show_message("FORMATION  " + _formation_name)
 
