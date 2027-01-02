@@ -332,8 +332,7 @@ func _show_settings() -> void:
 	tabs.custom_minimum_size.y = 500
 	_content.add_child(tabs)
 
-	var graphics_scroll := ScrollContainer.new()
-	graphics_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var graphics_scroll := VBoxContainer.new()
 	tabs.add_child(graphics_scroll)
 	tabs.set_tab_title(0, GameLocalization.translate_text("GRAPHICS"))
 	var graphics := VBoxContainer.new()
@@ -359,8 +358,7 @@ func _show_settings() -> void:
 		["Low", 0], ["Medium", 1], ["High", 2]
 	])
 
-	var display_scroll := ScrollContainer.new()
-	display_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var display_scroll := VBoxContainer.new()
 	tabs.add_child(display_scroll)
 	tabs.set_tab_title(1, GameLocalization.translate_text("DISPLAY"))
 	var display := VBoxContainer.new()
@@ -379,8 +377,7 @@ func _show_settings() -> void:
 	])
 	_add_check_setting(display, "Show FPS counter", "Display live frame rate in the match HUD.", "show_fps")
 
-	var language_scroll := ScrollContainer.new()
-	language_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var language_scroll := VBoxContainer.new()
 	tabs.add_child(language_scroll)
 	tabs.set_tab_title(2, GameLocalization.translate_text("LANGUAGE"))
 	var language_box := VBoxContainer.new()
@@ -479,11 +476,10 @@ func _show_career_form() -> void:
 
 	var tabs := TabContainer.new()
 	tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tabs.custom_minimum_size.y = 510
+	tabs.custom_minimum_size.y = 0
 	_content.add_child(tabs)
 
-	var identity_scroll := ScrollContainer.new()
-	identity_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var identity_scroll := VBoxContainer.new()
 	tabs.add_child(identity_scroll)
 	tabs.set_tab_title(0, GameLocalization.translate_text("IDENTITY"))
 	var identity := VBoxContainer.new()
@@ -517,8 +513,7 @@ func _show_career_form() -> void:
 	_add_creator_row(identity, "PRIMARY POSITION", _position_select)
 	_position_select.item_selected.connect(_on_creator_position_changed)
 
-	var physical_scroll := ScrollContainer.new()
-	physical_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var physical_scroll := VBoxContainer.new()
 	tabs.add_child(physical_scroll)
 	tabs.set_tab_title(1, GameLocalization.translate_text("PHYSICAL"))
 	var physical := VBoxContainer.new()
@@ -550,8 +545,7 @@ func _show_career_form() -> void:
 		body_note.text = "PROFILE PREVIEW  •  %d CM  /  %d KG" % [int(_creator_height.value), int(_creator_weight.value)]
 	)
 
-	var attributes_scroll := ScrollContainer.new()
-	attributes_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var attributes_scroll := VBoxContainer.new()
 	tabs.add_child(attributes_scroll)
 	tabs.set_tab_title(2, GameLocalization.translate_text("ATTRIBUTES"))
 	var attributes_box := VBoxContainer.new()
@@ -579,8 +573,7 @@ func _show_career_form() -> void:
 		row.add_child(stat_input)
 	_update_creator_points()
 
-	var club_scroll := ScrollContainer.new()
-	club_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var club_scroll := VBoxContainer.new()
 	tabs.add_child(club_scroll)
 	tabs.set_tab_title(3, GameLocalization.translate_text("STARTING CLUB"))
 	var club_box := VBoxContainer.new()
