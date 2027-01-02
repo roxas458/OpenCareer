@@ -43,8 +43,10 @@ jobs:
           godot --headless --path . --check-only --script res://tests/smoke_test.gd
       - name: Run career regression tests
         run: timeout 120s godot --headless --path . --script res://tests/smoke_test.gd
-      - name: Run 11v11 match tactics tests
+      - name: Run formation data tests
         run: timeout 60s godot --headless --path . --script res://tests/formation_test.gd
+      - name: Run live 11v11 scene tests
+        run: timeout 120s godot --headless --path . --script res://tests/match_lineup_test.gd
       - name: Export Windows x64 executable
         run: |
           mkdir -p build/Windows
@@ -53,7 +55,7 @@ jobs:
       - name: Upload Windows build
         uses: actions/upload-artifact@v4
         with:
-          name: OpenCareer-0.7.0-Windows-x64
+          name: OpenCareer-0.8.0-Windows-x64
           path: build/Windows/
           if-no-files-found: error
           retention-days: 30
