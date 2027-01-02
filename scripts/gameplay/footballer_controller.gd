@@ -22,6 +22,7 @@ var player_name := "PLAYER"
 var height_cm := 180
 var weight_kg := 75
 var goalkeeper_mode := false
+var goalkeeping := 45.0
 var shots := 0
 var passes := 0
 var tackles := 0
@@ -115,6 +116,7 @@ func _physics_process(delta: float) -> void:
 		rotation.y = lerp_angle(rotation.y, atan2(-direction.x,-direction.z), 1.0-exp(-14.0*delta))
 	move_and_slide()
 	_clamp_goalkeeper_position()
+	_try_goalkeeper_save()
 	_stride += Vector2(velocity.x,velocity.z).length() * delta * 2.5
 	var animation_scale := 0.0 if _animation_quality <= 0 else (0.65 if _animation_quality == 1 else 1.0)
 	_visual.position.y = 1.17 + absf(sin(_stride)) * 0.035 * minf(1.0,Vector2(velocity.x,velocity.z).length()) * animation_scale
@@ -153,6 +155,25 @@ func _clamp_goalkeeper_position() -> void:
 		return
 	global_position.x = clampf(global_position.x, -8.0, 8.0)
 	global_position.z = clampf(global_position.z, 41.5, 49.0)
+
+
+func _try_goalkeeper_save() -> void:
+	if not goalkeeper_mode or ball == null or not is_instance_valid(ball):
+		return
+	if ball.global_position.z < 41.5 or ball.global_position.z > 50.5:
+		return
+	var owner = ball.get("ball_owner")
+	if owner != null and is_instance_valid(owner) and str(owner.get("team_id")) == team_id:
+		return
+	var save_radius := 1.25 + clampf(goalkeeping, 1.0, 99.0) * 0.008
+	if global_position.distance_to(ball.global_position) > save_radius:
+		return
+	if owner != null and is_instance_valid(owner):
+		ball.call("release")
+	if ball.get("ball_owner") == null:
+		ball.set("last_touch_team", team_id)
+		ball.call("claim", self)
+		_touch_cooldown = 0.35
 
 
 func _first_touch(movement_direction: Vector3) -> void:

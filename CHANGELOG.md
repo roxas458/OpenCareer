@@ -14,7 +14,7 @@
 - Improved stadium dressing with tiered stands, roof structures, LED boards, dugouts, technical areas, corner flags, and staff figures.
 - Added four switchable match-camera presets, cycled with Tab.
 - Connected physical and defending attributes to stamina economy and tackle reach.
-- Added a controllable goalkeeper career role with goalkeeper kit and penalty-area movement limits.
+- Added a controllable goalkeeper career role with goalkeeper kit, penalty-area movement limits, and attribute-scaled close-range ball claiming.
 
 ### Compatibility
 - Existing v4 career saves are migrated with default physical details and shirt numbers.

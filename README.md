@@ -54,7 +54,7 @@ The five fictional clubs from 0.4.0 remain in the legacy catalog only so existin
 
 ### Match prototype
 
-The playable 3D match creates two 11-player sides with shirt numbers and name decals, and includes a controllable goalkeeper role when selected, with selectable 4-4-2, 4-3-3, and 4-2-3-1 formations. It includes a possession-based ball carrier, dribbling, tackles, charged shots, passing, through balls, crosses, stamina, basic attacking and pressing AI, throw-in/corner/goal-kick placement, a full-size pitch, tiered stands, roof structures, LED boards, technical areas, coaches, and floodlights. Four camera presets can be cycled with Tab.
+The playable 3D match creates two 11-player sides with shirt numbers and name decals, and includes a controllable goalkeeper role with attribute-scaled close-range claims when selected, with selectable 4-4-2, 4-3-3, and 4-2-3-1 formations. It includes a possession-based ball carrier, dribbling, tackles, charged shots, passing, through balls, crosses, stamina, basic attacking and pressing AI, throw-in/corner/goal-kick placement, a full-size pitch, tiered stands, roof structures, LED boards, technical areas, coaches, and floodlights. Four camera presets can be cycled with Tab.
 
 The new procedural player model is assembled from a jersey, shorts, neck, head, arms, legs, socks, and boots. Team shirt colours follow the selected club palette. These models are still original procedural placeholders: they do not yet use professional skeletal rigs, motion-capture animation, or official player likenesses.
 

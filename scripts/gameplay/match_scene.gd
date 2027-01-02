@@ -356,6 +356,7 @@ func _apply_career_attributes() -> void:
 	_player.set("dribbling",float(attributes.get("dribbling",65)))
 	_player.set("defending",float(attributes.get("defending",55)))
 	_player.set("physical",float(attributes.get("physical",55)))
+	_player.set("goalkeeping",float(attributes.get("goalkeeping",45)))
 	_player.set("move_speed",5.2 + float(attributes.get("pace",65))*0.018)
 	_player.set("sprint_speed",7.0 + float(attributes.get("pace",65))*0.022)
 
