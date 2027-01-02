@@ -66,7 +66,7 @@ func _physics_process(delta: float) -> void:
 	if owner != null and is_instance_valid(owner):
 		owner_team = str(owner.get("team_id"))
 
-	var running := pressing or owner == self or global_position.distance_to(ball.global_position) < 11.0
+	var running: bool = pressing or owner == self or global_position.distance_to(ball.global_position) < 11.0
 	if running:
 		stamina = maxf(0.0, stamina - 8.0 * delta)
 	else:
