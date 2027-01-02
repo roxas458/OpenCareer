@@ -94,11 +94,13 @@ func _physics_process(delta: float) -> void:
 		if _out_restart_cooldown <= 0.0 and (absf(_ball.global_position.x) > FIELD_WIDTH/2.0 or absf(_ball.global_position.z) > FIELD_LENGTH/2.0 or _ball.global_position.y < -2.0):
 			_handle_ball_out()
 	if _camera_rig != null and _player != null and _ball != null:
-		var target := _player.global_position.lerp(_ball.global_position, 0.62)
+		var target := _player.global_position.lerp(_ball.global_position, 0.72)
 		if _camera_mode == 0:
-			# Broadcast camera stays on the sideline and pans only along the length of the pitch.
-			var follow_z := clampf(target.z * 0.24, -16.0, 16.0)
-			_camera_rig.global_position = _camera_rig.global_position.lerp(Vector3(0.0, 0.0, follow_z), 1.0 - exp(-2.2 * delta))
+			# Live-TV sideline view: the complete 112 m pitch stays in frame while
+			# the camera gently follows the ball's horizontal field position.
+			var follow_z := clampf(target.z * 0.15, -7.0, 7.0)
+			_camera_rig.global_position = _camera_rig.global_position.lerp(Vector3(0.0, 0.0, follow_z), 1.0 - exp(-1.7 * delta))
+			_camera.size = lerpf(_camera.size, 80.0 + absf(target.x) * 0.035, 1.0 - exp(-1.2 * delta))
 		else:
 			_camera_rig.global_position = _camera_rig.global_position.lerp(Vector3(target.x, 0.0, target.z), 1.0 - exp(-5.0 * delta))
 	if Input.is_action_just_pressed("restart_match") and _match_finished:
@@ -470,119 +472,183 @@ func _set_camera_mode(mode: int) -> void:
 	if _camera == null:
 		return
 	var offsets := [
-		Vector3(-88.0, 52.0, 0.0),
-		Vector3(0.0, 25.0, 33.0),
-		Vector3(0.0, 67.0, 2.0),
+		Vector3(-100.0, 62.0, 0.0),
+		Vector3(-70.0, 38.0, 0.0),
+		Vector3(0.0, 94.0, 0.0),
 		Vector3(0.0, 10.0, 16.0)
 	]
 	var targets := [
 		Vector3.ZERO,
-		Vector3(0.0, 0.0, -5.0),
+		Vector3.ZERO,
 		Vector3.ZERO,
 		Vector3(0.0, 1.2, -3.0)
 	]
-	var fovs := [68.0, 58.0, 72.0, 82.0]
+	var fovs := [48.0, 42.0, 68.0, 82.0]
 	_camera.position = offsets[_camera_mode]
 	if _camera_mode == 0:
 		_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-		_camera.size = 82.0
+		_camera.size = 80.0
+	elif _camera_mode == 2:
+		_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+		_camera.size = 90.0
 	else:
 		_camera.projection = Camera3D.PROJECTION_PERSPECTIVE
 		_camera.fov = fovs[_camera_mode]
-	_camera.look_at(_camera_rig.to_global(targets[_camera_mode]), Vector3.UP)
+	if _camera_mode == 2:
+		_camera.look_at(_camera_rig.to_global(targets[_camera_mode]), Vector3(0.0, 0.0, -1.0))
+	else:
+		_camera.look_at(_camera_rig.to_global(targets[_camera_mode]), Vector3.UP)
 	if _camera_mode_label != null:
-		_camera_mode_label.text = ["BROADCAST • SIDELINE", "TELE", "TACTICAL", "PLAYER CAM"][_camera_mode]
-
+		_camera_mode_label.text = [
+			"LIVE TV  •  SIDELINE",
+			"TELEPHOTO  •  FOLLOW ACTION",
+			"TACTICAL  •  FULL PITCH",
+			"PLAYER  •  BEHIND THE BALL"
+		][_camera_mode]
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
+	layer.layer = 5
 	add_child(layer)
-	var panel := PanelContainer.new()
-	panel.position = Vector2(24.0,20.0)
-	panel.custom_minimum_size = Vector2(340.0,78.0)
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.035,0.09,0.11,0.88)
-	style.set_corner_radius_all(10)
-	style.content_margin_left = 18
-	style.content_margin_right = 18
-	style.content_margin_top = 10
-	style.content_margin_bottom = 10
-	panel.add_theme_stylebox_override("panel",style)
-	layer.add_child(panel)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation",24)
-	panel.add_child(row)
+
+	var score_panel := PanelContainer.new()
+	score_panel.anchor_left = 0.5
+	score_panel.anchor_right = 0.5
+	score_panel.offset_left = -285.0
+	score_panel.offset_right = 285.0
+	score_panel.offset_top = 18.0
+	score_panel.offset_bottom = 88.0
+	var score_style := StyleBoxFlat.new()
+	score_style.bg_color = Color(0.025, 0.075, 0.09, 0.94)
+	score_style.set_corner_radius_all(12)
+	score_style.content_margin_left = 16
+	score_style.content_margin_right = 16
+	score_style.content_margin_top = 9
+	score_style.content_margin_bottom = 9
+	score_panel.add_theme_stylebox_override("panel", score_style)
+	layer.add_child(score_panel)
+
+	var score_row := HBoxContainer.new()
+	score_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	score_row.add_theme_constant_override("separation", 20)
+	score_panel.add_child(score_row)
 	_hud_score = Label.new()
-	_hud_score.add_theme_font_size_override("font_size",24)
-	_hud_score.add_theme_color_override("font_color",Color("#f4f7f4"))
-	row.add_child(_hud_score)
+	_hud_score.add_theme_font_size_override("font_size", 19)
+	_hud_score.add_theme_color_override("font_color", Color("#f4f7f4"))
+	_hud_score.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hud_score.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	score_row.add_child(_hud_score)
 	_hud_clock = Label.new()
-	_hud_clock.add_theme_font_size_override("font_size",22)
-	_hud_clock.add_theme_color_override("font_color",Color("#9be2bd"))
-	row.add_child(_hud_clock)
-	_hud_formation = Label.new()
-	_hud_formation.add_theme_font_size_override("font_size",15)
-	_hud_formation.add_theme_color_override("font_color",Color("#9be2bd"))
-	row.add_child(_hud_formation)
+	_hud_clock.add_theme_font_size_override("font_size", 22)
+	_hud_clock.add_theme_color_override("font_color", Color("#9be2bd"))
+	score_row.add_child(_hud_clock)
+
+	var live_tag := Label.new()
+	live_tag.text = "● LIVE  •  11 V 11"
+	live_tag.position = Vector2(26.0, 20.0)
+	live_tag.add_theme_font_size_override("font_size", 12)
+	live_tag.add_theme_color_override("font_color", Color("#9be2bd"))
+	layer.add_child(live_tag)
+
+	_camera_mode_label = Label.new()
+	_camera_mode_label.anchor_left = 1.0
+	_camera_mode_label.anchor_right = 1.0
+	_camera_mode_label.offset_left = -320.0
+	_camera_mode_label.offset_right = -24.0
+	_camera_mode_label.offset_top = 26.0
+	_camera_mode_label.offset_bottom = 50.0
+	_camera_mode_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_camera_mode_label.add_theme_font_size_override("font_size", 11)
+	_camera_mode_label.add_theme_color_override("font_color", Color("#f4f7f4"))
+	layer.add_child(_camera_mode_label)
+
+	var stamina_panel := PanelContainer.new()
+	stamina_panel.anchor_left = 0.0
+	stamina_panel.anchor_right = 0.0
+	stamina_panel.anchor_top = 1.0
+	stamina_panel.anchor_bottom = 1.0
+	stamina_panel.offset_left = 24.0
+	stamina_panel.offset_right = 264.0
+	stamina_panel.offset_top = -76.0
+	stamina_panel.offset_bottom = -38.0
+	stamina_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.025, 0.075, 0.09, 0.92), 8))
+	layer.add_child(stamina_panel)
 	_hud_stamina = ProgressBar.new()
-	_hud_stamina.position = Vector2(24.0,82.0)
-	_hud_stamina.custom_minimum_size = Vector2(220.0,14.0)
 	_hud_stamina.min_value = 0.0
 	_hud_stamina.max_value = 100.0
 	_hud_stamina.show_percentage = false
-	layer.add_child(_hud_stamina)
+	_hud_stamina.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_hud_stamina.custom_minimum_size.y = 12.0
+	stamina_panel.add_child(_hud_stamina)
+
+	_hud_stats = Label.new()
+	_hud_stats.anchor_left = 1.0
+	_hud_stats.anchor_right = 1.0
+	_hud_stats.anchor_top = 1.0
+	_hud_stats.anchor_bottom = 1.0
+	_hud_stats.offset_left = -520.0
+	_hud_stats.offset_right = -24.0
+	_hud_stats.offset_top = -83.0
+	_hud_stats.offset_bottom = -50.0
+	_hud_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_hud_stats.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_hud_stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hud_stats.add_theme_font_size_override("font_size", 10)
+	_hud_stats.add_theme_color_override("font_color", Color("#f4f7f4"))
+	layer.add_child(_hud_stats)
 
 	var controls := Label.new()
-	controls.text = GameLocalization.translate_text("WASD MOVE  SHIFT SPRINT  SPACE SHOT  E PASS  V THROUGH BALL  C CROSS  F TACKLE  1/2/3 FORMATION  TAB CAMERA")
-	controls.position = Vector2(24.0,104.0)
-	controls.add_theme_font_size_override("font_size",11)
-	controls.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	controls.size = Vector2(980.0, 34.0)
-	controls.add_theme_color_override("font_color",Color("#f4f7f4"))
+	controls.text = GameLocalization.translate_text("WASD MOVE   SHIFT SPRINT   SPACE SHOOT   E PASS   V THROUGH   C CROSS   F TACKLE   1/2/3 FORMATION   TAB CAMERA")
+	controls.anchor_left = 0.5
+	controls.anchor_right = 0.5
+	controls.anchor_top = 1.0
+	controls.anchor_bottom = 1.0
+	controls.offset_left = -500.0
+	controls.offset_right = 500.0
+	controls.offset_top = -34.0
+	controls.offset_bottom = -10.0
+	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	controls.add_theme_font_size_override("font_size", 9)
+	controls.add_theme_color_override("font_color", Color("#dce8e5"))
 	layer.add_child(controls)
 
 	_hud_message = Label.new()
-	_hud_message.position = Vector2(24.0,150.0)
-	_hud_message.add_theme_font_size_override("font_size",16)
-	_hud_message.add_theme_color_override("font_color",Color("#9be2bd"))
+	_hud_message.anchor_left = 0.5
+	_hud_message.anchor_right = 0.5
+	_hud_message.anchor_top = 0.36
+	_hud_message.anchor_bottom = 0.36
+	_hud_message.offset_left = -280.0
+	_hud_message.offset_right = 280.0
+	_hud_message.offset_top = -20.0
+	_hud_message.offset_bottom = 20.0
+	_hud_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hud_message.add_theme_font_size_override("font_size", 20)
+	_hud_message.add_theme_color_override("font_color", Color("#ffffff"))
 	layer.add_child(_hud_message)
 
-	_hud_stats = Label.new()
-	_hud_stats.position = Vector2(24,180)
-	_hud_stats.add_theme_font_size_override("font_size",16)
-	layer.add_child(_hud_stats)
 	var back := Button.new()
 	back.text = GameLocalization.translate_text("BACK TO MENU")
-	back.position = Vector2(24.0,660.0)
-	back.custom_minimum_size = Vector2(160.0,38.0)
+	back.position = Vector2(24.0, 58.0)
+	back.custom_minimum_size = Vector2(150.0, 36.0)
+	back.add_theme_font_size_override("font_size", 10)
 	back.pressed.connect(_leave_match)
+	back.add_theme_stylebox_override("normal", _panel_style(Color(0.025, 0.075, 0.09, 0.92), 8))
+	back.add_theme_color_override("font_color", Color("#f4f7f4"))
 	layer.add_child(back)
-	_camera_mode_label = Label.new()
-	_camera_mode_label.text = "BROADCAST  •  TAB TO CHANGE CAMERA"
-	_camera_mode_label.anchor_left = 1.0
-	_camera_mode_label.anchor_right = 1.0
-	_camera_mode_label.offset_left = -280.0
-	_camera_mode_label.offset_right = -24.0
-	_camera_mode_label.offset_top = 54.0
-	_camera_mode_label.offset_bottom = 78.0
-	_camera_mode_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_camera_mode_label.add_theme_font_size_override("font_size", 12)
-	_camera_mode_label.add_theme_color_override("font_color", Color("#f4f7f4"))
-	layer.add_child(_camera_mode_label)
+
 	if bool(GameSettings.get_setting("show_fps", true)):
 		_hud_fps = Label.new()
 		_hud_fps.text = "FPS: --"
 		_hud_fps.anchor_left = 1.0
 		_hud_fps.anchor_right = 1.0
-		_hud_fps.offset_left = -110.0
+		_hud_fps.offset_left = -100.0
 		_hud_fps.offset_right = -24.0
-		_hud_fps.offset_top = 20.0
-		_hud_fps.offset_bottom = 44.0
+		_hud_fps.offset_top = 58.0
+		_hud_fps.offset_bottom = 78.0
 		_hud_fps.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		_hud_fps.add_theme_font_size_override("font_size", 14)
+		_hud_fps.add_theme_font_size_override("font_size", 11)
 		_hud_fps.add_theme_color_override("font_color", Color("#9be2bd"))
 		layer.add_child(_hud_fps)
-
 
 func _add_box(node_name: String, position: Vector3, size: Vector3, color: Color, solid: bool) -> void:
 	if solid:
@@ -670,6 +736,9 @@ func _on_goal_entered(body: Node3D, player_scores: bool) -> void:
 
 func _reset_positions() -> void:
 	_player.velocity = Vector3.ZERO
+	if _player_keeper != null:
+		_player_keeper.velocity = Vector3.ZERO
+	_opponent_keeper.velocity = Vector3.ZERO
 	for agent in _home_ai + _away_ai:
 		agent.velocity = Vector3.ZERO
 		agent.global_position = agent.get("home_position")
@@ -698,7 +767,7 @@ func _update_hud() -> void:
 	var remaining := maxi(0,ceili(MATCH_DURATION-_elapsed))
 	_hud_clock.text = "%02d:%02d" % [remaining/60,remaining%60]
 	_hud_stamina.value = float(_player.get("stamina"))
-	_hud_formation.text = _formation_name
+	_hud_formation.text = "%s  •  11 V 11" % _formation_name
 	_hud_stats.text = GameLocalization.translate_text("G %d A %d | SH %d SOT %d | PASS %d/%d | TKL %d FOUL %d YC %d | %.1f") % [_personal_goals,_personal_assists,_player.get("shots"),_player.get("shots_on_target"),_player.get("completed_passes"),_player.get("passes"),_player.get("tackles"),_player.get("fouls"),_player.get("yellow_cards"),_performance_rating()]
 
 
