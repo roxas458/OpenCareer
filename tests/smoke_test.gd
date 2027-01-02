@@ -127,6 +127,14 @@ func _initialize() -> void:
 		push_error(str("A generated RPL squad must include 22 players."))
 		quit(1)
 		return
+	if Clubs.generate_player_name().split(" ", false).size() != 2:
+		push_error("The random player-name generator must return an English-style first and last name.")
+		quit(1)
+		return
+	if Clubs.get_manager("zenit").is_empty() or Clubs.get_stadium("zenit").is_empty():
+		push_error("The RPL club must have a manager and home ground assigned.")
+		quit(1)
+		return
 	if not (not Clubs.get_by_id("eastvale").is_empty()):
 		push_error(str("Legacy club mapping must remain available for old saves."))
 		quit(1)
@@ -427,5 +435,5 @@ func _initialize() -> void:
 		push_error(str("Smoke test assertion failed at line 189"))
 		quit(1)
 		return
-	print("OpenCareer 0.5.0 career, RPL catalog and gameplay regression tests passed.")
+	print("OpenCareer 0.6.0 career, RPL catalog and gameplay regression tests passed.")
 	quit(0)

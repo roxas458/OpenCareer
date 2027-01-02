@@ -29,7 +29,14 @@ static func create_profile(player_name: String, position: String, nationality: S
 		return {"ok":false,"error":"Choose a valid preferred foot."}
 	if shirt_number < 1 or shirt_number > 99:
 		return {"ok":false,"error":"Shirt number must be between 1 and 99."}
-	var attributes: Dictionary = custom_data.get("attributes", CareerRules.starting_attributes(position)).duplicate(true)
+	var attributes: Dictionary = CareerRules.starting_attributes(position)
+	if custom_data.has("attributes"):
+		var supplied_attributes: Variant = custom_data.get("attributes")
+		if typeof(supplied_attributes) != TYPE_DICTIONARY:
+			return {"ok":false,"error":"Player attributes must be a dictionary."}
+		for key in CareerRules.ATTRIBUTE_KEYS:
+			if supplied_attributes.has(key):
+				attributes[key] = int(supplied_attributes[key])
 	for key in CareerRules.ATTRIBUTE_KEYS:
 		var value := int(attributes.get(key, 1))
 		if value < 1 or value > CareerRules.MAX_ATTRIBUTE:
