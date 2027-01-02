@@ -765,181 +765,132 @@ func _show_dashboard() -> void:
 	if _active_profile.is_empty():
 		_show_home()
 		return
-	var player: Dictionary = _active_profile.get("player",{})
-	var career: Dictionary = _active_profile.get("career",{})
-	var contract: Dictionary = career.get("contract",{})
-	var attributes: Dictionary = player.get("attributes",{})
-	var club_name := str(player.get("club_name","Free agent"))
+	var player: Dictionary = _active_profile.get("player", {})
+	var career: Dictionary = _active_profile.get("career", {})
+	var contract: Dictionary = career.get("contract", {})
+	var club_name := str(player.get("club_name", "Free agent"))
 
 	var heading := HBoxContainer.new()
 	_content.add_child(heading)
 	var heading_left := VBoxContainer.new()
 	heading_left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	heading.add_child(heading_left)
-	heading_left.add_child(_label("PLAYER DASHBOARD  /  SEASON %02d" % int(career.get("season",1)),11,ACCENT))
-	heading_left.add_child(_label("Welcome back, %s" % str(player.get("name","Player")),28,TEXT))
-	_add_button_to(heading,"MAIN MENU",_show_home)
+	heading_left.add_child(_label("PLAYER CAREER  /  SEASON %02d  /  WEEK %02d" % [
+		int(career.get("season", 1)), int(career.get("week", 1))
+	], 10, ACCENT))
+	heading_left.add_child(_label("WELCOME BACK, %s" % str(player.get("name", "PLAYER")).to_upper(), 25, TEXT))
+	_add_button_to(heading, "MAIN MENU", _show_home, false, 38)
 
-	var hero := _make_card(Color("#173542"))
+	var hero := _make_card(Color("#15343b"))
+	hero.custom_minimum_size.y = 126
 	_content.add_child(hero)
 	var hero_row := HBoxContainer.new()
-	hero_row.add_theme_constant_override("separation",22)
+	hero_row.add_theme_constant_override("separation", 20)
 	hero.add_child(hero_row)
-	var player_identity := VBoxContainer.new()
-	player_identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	player_identity.add_theme_constant_override("separation",6)
-	hero_row.add_child(player_identity)
-	player_identity.add_child(_label("CURRENT CLUB  •  %s" % str(player.get("position","CM")),11,ACCENT))
-	player_identity.add_child(_label(club_name,25,TEXT))
-	player_identity.add_child(_label("%s  /  Age %s  /  %s" % [
-		str(player.get("nationality","Nationality not set")),
-		str(player.get("age",18)),
-		str(career.get("squad_role","Prospect"))
-	],13,MUTED))
-	player_identity.add_child(_label("#%02d  •  %d CM  •  %d KG  •  %s FOOT" % [
-		int(player.get("shirt_number", 10)), int(player.get("height_cm", 180)),
-		int(player.get("weight_kg", 75)), str(player.get("preferred_foot", "Right")).to_upper()
-	], 12, ACCENT))
-	var rating_column := VBoxContainer.new()
-	rating_column.custom_minimum_size.x = 150
-	rating_column.alignment = BoxContainer.ALIGNMENT_CENTER
-	rating_column.add_child(_label("OVERALL",11,MUTED))
-	rating_column.add_child(_label("%02d" % int(player.get("overall_rating",1)),42,ACCENT))
-	hero_row.add_child(rating_column)
+	var identity := VBoxContainer.new()
+	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	identity.alignment = BoxContainer.ALIGNMENT_CENTER
+	identity.add_theme_constant_override("separation", 5)
+	hero_row.add_child(identity)
+	identity.add_child(_label("CURRENT CLUB  •  %s" % str(player.get("position", "CM")), 10, ACCENT))
+	identity.add_child(_label(club_name, 24, TEXT))
+	identity.add_child(_label("%s  •  AGE %d  •  #%02d  •  %s FOOT" % [
+		str(player.get("nationality", "Unknown")),
+		int(player.get("age", 18)),
+		int(player.get("shirt_number", 10)),
+		str(player.get("preferred_foot", "Right")).to_upper()
+	], 11, MUTED))
+	var rating := PanelContainer.new()
+	rating.custom_minimum_size = Vector2(118, 94)
+	rating.add_theme_stylebox_override("panel", _panel_style(Color("#214a43"), 12))
+	hero_row.add_child(rating)
+	var rating_box := VBoxContainer.new()
+	rating_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	rating_box.add_theme_constant_override("separation", 0)
+	rating.add_child(rating_box)
+	rating_box.add_child(_label("OVERALL", 9, MUTED))
+	rating_box.add_child(_label("%02d" % int(player.get("overall_rating", 1)), 35, ACCENT))
 
 	var metrics := GridContainer.new()
-	metrics.columns = 2 if get_viewport_rect().size.x < 1050 else 4
-	metrics.add_theme_constant_override("h_separation",12)
-	metrics.add_theme_constant_override("v_separation",12)
+	metrics.columns = 4
+	metrics.add_theme_constant_override("h_separation", 9)
+	metrics.add_theme_constant_override("v_separation", 0)
 	_content.add_child(metrics)
-	_add_metric(metrics,"FITNESS","%d%%" % int(player.get("fitness",90)),ACCENT)
-	_add_metric(metrics,"MORALE","%d%%" % int(player.get("morale",65)),TEXT)
-	_add_metric(metrics,"FORM","%d%%" % int(player.get("form",50)),TEXT)
-	_add_metric(metrics,"TRAINING POINTS","%d" % int(career.get("training_points",0)),ACCENT)
+	_add_metric(metrics, "FITNESS", "%d%%" % int(player.get("fitness", 90)), ACCENT)
+	_add_metric(metrics, "MORALE", "%d%%" % int(player.get("morale", 65)), TEXT)
+	_add_metric(metrics, "FORM", "%d%%" % int(player.get("form", 50)), TEXT)
+	_add_metric(metrics, "TRAINING POINTS", "%d" % int(career.get("training_points", 0)), ACCENT)
 
-	var match_history: Array = career.get("match_history",[])
-	var match_card := _make_card(Color("#142d38"))
-	_content.add_child(match_card)
+	var lower := GridContainer.new()
+	lower.columns = 2
+	lower.add_theme_constant_override("h_separation", 10)
+	lower.add_theme_constant_override("v_separation", 0)
+	lower.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_content.add_child(lower)
+
+	var match_card := _make_card(Color("#132a35"))
+	match_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	lower.add_child(match_card)
 	var match_body := VBoxContainer.new()
-	match_body.add_theme_constant_override("separation",8)
+	match_body.add_theme_constant_override("separation", 7)
 	match_card.add_child(match_body)
-	match_body.add_child(_label("MATCH CENTRE",11,ACCENT))
+	match_body.add_child(_label("MATCH CENTRE", 10, ACCENT))
+	var match_history: Array = career.get("match_history", [])
 	if match_history.is_empty():
-		match_body.add_child(_label("Your first match is waiting.",19,TEXT))
-		match_body.add_child(_label("Advance the career week to play your first league fixture.",13,MUTED))
+		match_body.add_child(_label("YOUR FIRST MATCH AWAITS", 17, TEXT))
+		match_body.add_child(_label("Take your place in the starting XI and play your first fixture.", 10, MUTED))
 	else:
 		var latest: Dictionary = match_history.back()
-		var venue := "HOME" if bool(latest.get("home",false)) else "AWAY"
-		match_body.add_child(_label("LATEST RESULT  •  %s  •  WEEK %02d" % [venue,int(latest.get("week",1))],10,MUTED))
+		var result_color := ACCENT if str(latest.get("outcome", "")) == "Win" else (Color("#ffb3a7") if str(latest.get("outcome", "")) == "Loss" else MUTED)
+		match_body.add_child(_label("LATEST RESULT  •  WEEK %02d" % int(latest.get("week", 1)), 9, MUTED))
 		match_body.add_child(_label("%s  %d — %d  %s" % [
-			club_name,
-			int(latest.get("team_goals",0)),
-			int(latest.get("opponent_goals",0)),
-			str(latest.get("opponent_name","Opponent"))
-		],19,TEXT))
-		var outcome_color := ACCENT if str(latest.get("outcome","Draw")) == "Win" else (Color("#ffb3a7") if str(latest.get("outcome","")) == "Loss" else MUTED)
-		match_body.add_child(_label("%s  •  %s" % [
-			str(latest.get("outcome","Draw")).to_upper(),
-			("Played" if bool(latest.get("appeared",false)) else "Unused substitute")
-		],12,outcome_color))
-		if bool(latest.get("appeared",false)):
-			match_body.add_child(_label("Your rating  %.1f  •  Goals %d  •  Assists %d" % [
-				float(latest.get("player_rating",0.0)),
-				int(latest.get("player_goals",0)),
-				int(latest.get("player_assists",0))
-			],13,TEXT))
-		if match_history.size() > 1:
-			match_body.add_child(_label("Recent form",10,MUTED))
-			var recent_line := ""
-			for match_index in range(maxi(0,match_history.size()-5),match_history.size()):
-				var history_item: Dictionary = match_history[match_index]
-				var result_letter := "W" if str(history_item.get("outcome","")) == "Win" else ("L" if str(history_item.get("outcome","")) == "Loss" else "D")
-				recent_line += result_letter + ("  " if match_index < match_history.size()-1 else "")
-			match_body.add_child(_label(recent_line,14,ACCENT))
+			club_name, int(latest.get("team_goals", 0)), int(latest.get("opponent_goals", 0)),
+			str(latest.get("opponent_name", "Opponent"))
+		], 17, TEXT))
+		match_body.add_child(_label("%s  •  PLAYER RATING %.1f  •  %d GOALS  •  %d ASSISTS" % [
+			str(latest.get("outcome", "Draw")).to_upper(),
+			float(latest.get("player_rating", 0.0)),
+			int(latest.get("player_goals", 0)),
+			int(latest.get("player_assists", 0))
+		], 9, result_color))
+	var match_actions := HBoxContainer.new()
+	match_actions.add_theme_constant_override("separation", 7)
+	match_body.add_child(match_actions)
+	_add_button_to(match_actions, "PLAY NEXT MATCH", _start_match, true, 38)
+	_add_button_to(match_actions, "CAREER HUB", _show_career_management, false, 38)
 
-	var section_header := HBoxContainer.new()
-	_content.add_child(section_header)
-	var attr_title := _label("PLAYER ATTRIBUTES",15,TEXT)
-	attr_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	section_header.add_child(attr_title)
-	section_header.add_child(_label("TRAIN TO IMPROVE  •  MAX 99",10,MUTED))
-
-	var attributes_grid := GridContainer.new()
-	attributes_grid.columns = 1 if get_viewport_rect().size.x < 760 else 2
-	attributes_grid.add_theme_constant_override("h_separation",12)
-	attributes_grid.add_theme_constant_override("v_separation",10)
-	_content.add_child(attributes_grid)
-	for attribute in CareerRules.ATTRIBUTE_KEYS:
-		var value := int(attributes.get(attribute,1))
-		var card := _make_card()
-		attributes_grid.add_child(card)
-		var body := VBoxContainer.new()
-		body.add_theme_constant_override("separation",6)
-		card.add_child(body)
-		var top := HBoxContainer.new()
-		body.add_child(top)
-		var attr_label := _label(attribute.capitalize(),13,TEXT)
-		attr_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		top.add_child(attr_label)
-		top.add_child(_label("%02d / 99" % value,12,ACCENT))
-		var bar := ProgressBar.new()
-		bar.min_value = 1
-		bar.max_value = 99
-		bar.value = value
-		bar.show_percentage = false
-		bar.custom_minimum_size.y = 8
-		body.add_child(bar)
-		if int(career.get("training_points",0)) > 0 and value < 99:
-			var gain := CareerRules.expected_training_gain(int(player.get("age",18)),value)
-			_add_button_to(body,"TRAIN  +%d" % gain,_train_attribute.bind(attribute),false,34)
-
-	var lower_grid := GridContainer.new()
-	lower_grid.columns = 1 if get_viewport_rect().size.x < 760 else 2
-	lower_grid.add_theme_constant_override("h_separation",12)
-	lower_grid.add_theme_constant_override("v_separation",12)
-	_content.add_child(lower_grid)
-	var contract_card := _make_card()
-	lower_grid.add_child(contract_card)
-	var contract_body := VBoxContainer.new()
-	contract_body.add_theme_constant_override("separation",8)
-	contract_card.add_child(contract_body)
-	contract_body.add_child(_label("CONTRACT",11,ACCENT))
-	contract_body.add_child(_label("%s  •  %s years left" % [
-		str(contract.get("status","Unknown")),str(contract.get("years_remaining",0))
-	],16,TEXT))
-	contract_body.add_child(_label("Weekly wage  %s credits" % str(contract.get("weekly_wage",0)),13,MUTED))
-	var progress_card := _make_card()
-	lower_grid.add_child(progress_card)
-	var progress_body := VBoxContainer.new()
-	progress_body.add_theme_constant_override("separation",8)
-	progress_card.add_child(progress_body)
-	progress_body.add_child(_label("SEASON PROGRESS",11,ACCENT))
-	progress_body.add_child(_label("WEEK %02d  /  38" % int(career.get("week",1)),19,TEXT))
+	var season_card := _make_card(Color("#132a35"))
+	season_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	lower.add_child(season_card)
+	var season_body := VBoxContainer.new()
+	season_body.add_theme_constant_override("separation", 7)
+	season_card.add_child(season_body)
+	season_body.add_child(_label("SEASON OVERVIEW", 10, ACCENT))
+	season_body.add_child(_label("WEEK %02d  /  38" % int(career.get("week", 1)), 18, TEXT))
 	var week_bar := ProgressBar.new()
 	week_bar.min_value = 0
 	week_bar.max_value = 38
-	week_bar.value = int(career.get("week",1))
+	week_bar.value = int(career.get("week", 1))
 	week_bar.show_percentage = false
-	week_bar.custom_minimum_size.y = 8
-	progress_body.add_child(week_bar)
-	progress_body.add_child(_label("Appearances %d   •   Goals %d   •   Assists %d" % [
-		int(career.get("appearances",0)),int(career.get("goals",0)),int(career.get("assists",0))
-	],12,MUTED))
+	week_bar.custom_minimum_size.y = 9
+	season_body.add_child(week_bar)
+	season_body.add_child(_label("APPEARANCES  %d    GOALS  %d    ASSISTS  %d" % [
+		int(career.get("appearances", 0)), int(career.get("goals", 0)), int(career.get("assists", 0))
+	], 10, TEXT))
+	season_body.add_child(_label("CONTRACT  •  %s  •  %d YEARS LEFT" % [
+		str(contract.get("status", "Unknown")).to_upper(), int(contract.get("years_remaining", 0))
+	], 9, MUTED))
+	if not str(player.get("injury", "")).is_empty():
+		season_body.add_child(_label("INJURY  •  %s (%d WEEKS)" % [
+			str(player.get("injury", "")), int(player.get("injury_weeks", 0))
+		], 10, Color("#ffb3a7")))
 
-	var action_row := HBoxContainer.new()
-	action_row.add_theme_constant_override("separation",10)
-	_content.add_child(action_row)
-	_add_button_to(action_row,"PLAY MATCH",_start_match,true)
-	_add_button_to(action_row,"CAREER MANAGEMENT",_show_career_management,true)
-	_add_button_to(action_row,"ADVANCE WEEK",_advance_week)
-	_add_button_to(action_row,"SAVE CAREER",_save_current_profile)
-
-	var injury := str(player.get("injury",""))
-	if not injury.is_empty():
-		_content.add_child(_label("INJURY ALERT  •  %s — %d weeks remaining" % [
-			injury,int(player.get("injury_weeks",0))
-		],12,Color("#ffb3a7")))
-
+	var footer := HBoxContainer.new()
+	footer.add_theme_constant_override("separation", 8)
+	_content.add_child(footer)
+	_add_button_to(footer, "CAREER MANAGEMENT", _show_career_management, true, 42)
+	_add_button_to(footer, "ADVANCE WEEK", _advance_week, false, 42)
+	_add_button_to(footer, "SAVE CAREER", _save_current_profile, false, 42)
 
 func _train_attribute(attribute: String) -> void:
 	var result := CareerService.train(_active_profile, attribute)
@@ -973,13 +924,31 @@ func _show_career_management() -> void:
 	var career: Dictionary = _active_profile.get("career", {})
 	var contract: Dictionary = career.get("contract", {})
 	var club_id := str(player.get("club_id", ""))
-	_content.add_child(_label("CAREER MANAGEMENT", 13, ACCENT))
-	_content.add_child(_label("Season %s • Week %s / 38" % [
-		str(career.get("season", 1)), str(career.get("week", 1))
-	], 21, TEXT))
 
-	_add_section("TRAINING PLAN")
+	var heading := HBoxContainer.new()
+	_content.add_child(heading)
+	var title_box := VBoxContainer.new()
+	title_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heading.add_child(title_box)
+	title_box.add_child(_label("CAREER OPERATIONS", 10, ACCENT))
+	title_box.add_child(_label("MANAGE YOUR FOOTBALL LIFE", 23, TEXT))
+	_add_button_to(heading, "BACK TO DASHBOARD", _show_dashboard, false, 38)
+
+	var tabs := TabContainer.new()
+	tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_content.add_child(tabs)
+
+	var development := VBoxContainer.new()
+	development.add_theme_constant_override("separation", 9)
+	tabs.add_child(development)
+	tabs.set_tab_title(0, "DEVELOPMENT")
+	development.add_child(_label("TRAINING PLAN", 10, ACCENT))
+	var plan_row := HBoxContainer.new()
+	plan_row.add_theme_constant_override("separation", 10)
+	development.add_child(plan_row)
 	var plan_select := OptionButton.new()
+	plan_select.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for plan_id in CareerRules.training_plan_ids():
 		var plan_data := CareerRules.plan(plan_id)
 		plan_select.add_item(GameLocalization.translate_text(str(plan_data.get("name", plan_id))))
@@ -988,69 +957,136 @@ func _show_career_management() -> void:
 	for i in range(plan_select.item_count):
 		if str(plan_select.get_item_metadata(i)) == selected_plan:
 			plan_select.select(i)
-	_content.add_child(plan_select)
-	_add_button("SAVE TRAINING PLAN", func():
+	plan_row.add_child(plan_select)
+	_add_button_to(plan_row, "SAVE PLAN", func():
 		var result := CareerService.set_training_plan(_active_profile, str(plan_select.get_item_metadata(plan_select.selected)))
 		if result.get("ok", false):
 			_active_profile = result["profile"]
 		_show_career_management()
-	)
+	, true, 38)
+	var condition := _make_card(Color("#132a35"))
+	development.add_child(condition)
+	var condition_row := HBoxContainer.new()
+	condition_row.add_theme_constant_override("separation", 18)
+	condition.add_child(condition_row)
+	_add_metric(condition_row, "FITNESS", "%d / 100" % int(player.get("fitness", 90)), ACCENT)
+	_add_metric(condition_row, "MORALE", "%d / 100" % int(player.get("morale", 65)), TEXT)
+	_add_metric(condition_row, "FORM", "%d / 100" % int(player.get("form", 50)), TEXT)
+	var attr_heading := HBoxContainer.new()
+	development.add_child(attr_heading)
+	attr_heading.add_child(_label("PLAYER ATTRIBUTES", 13, TEXT))
+	var attributes: Dictionary = player.get("attributes", {})
+	var attributes_grid := GridContainer.new()
+	attributes_grid.columns = 2
+	attributes_grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	attributes_grid.add_theme_constant_override("h_separation", 9)
+	attributes_grid.add_theme_constant_override("v_separation", 7)
+	development.add_child(attributes_grid)
+	for attribute in CareerRules.ATTRIBUTE_KEYS:
+		var value := int(attributes.get(attribute, 1))
+		var card := _make_card(Color("#122833"))
+		attributes_grid.add_child(card)
+		var body := VBoxContainer.new()
+		body.add_theme_constant_override("separation", 3)
+		card.add_child(body)
+		var top := HBoxContainer.new()
+		body.add_child(top)
+		var attr_label := _label(attribute.capitalize(), 11, TEXT)
+		attr_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		top.add_child(attr_label)
+		top.add_child(_label("%02d / 99" % value, 10, ACCENT))
+		var bar := ProgressBar.new()
+		bar.min_value = 1
+		bar.max_value = 99
+		bar.value = value
+		bar.show_percentage = false
+		bar.custom_minimum_size.y = 6
+		body.add_child(bar)
+		if int(career.get("training_points", 0)) > 0 and value < 99:
+			var gain := CareerRules.expected_training_gain(int(player.get("age", 18)), value)
+			_add_button_to(body, "TRAIN  +%d" % gain, _train_attribute.bind(attribute), false, 28)
 
-	_add_section("PLAYER CONDITION")
-	_content.add_child(_label("Fitness: %s / 100" % str(player.get("fitness", 90)), 13, TEXT))
-	_content.add_child(_label("Morale: %s / 100" % str(player.get("morale", 65)), 13, TEXT))
-	_content.add_child(_label("Form: %s / 100" % str(player.get("form", 50)), 13, TEXT))
-	var injury_text := "No active injury"
-	if str(player.get("injury", "")) != "":
-		injury_text = "%s • %s weeks remaining" % [str(player["injury"]), str(player.get("injury_weeks", 0))]
-	_content.add_child(_label("Injury: %s" % injury_text, 13, MUTED))
-
-	_add_section("CLUB SQUAD")
-	_content.add_child(_label("HEAD COACH  •  %s" % ClubCatalog.get_manager(club_id), 13, ACCENT))
-	_content.add_child(_label("HOME GROUND  •  %s" % ClubCatalog.get_stadium(club_id), 12, MUTED))
+	var squad_page := VBoxContainer.new()
+	squad_page.add_theme_constant_override("separation", 7)
+	tabs.add_child(squad_page)
+	tabs.set_tab_title(1, "FIRST TEAM")
+	var squad_heading := HBoxContainer.new()
+	squad_page.add_child(squad_heading)
+	var squad_title := _label("FIRST TEAM  •  22 REGISTERED PLAYERS", 12, ACCENT)
+	squad_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	squad_heading.add_child(squad_title)
+	squad_heading.add_child(_label("MANAGER  •  %s" % ClubCatalog.get_manager(club_id), 9, MUTED))
+	squad_heading.add_child(_label("GROUND  •  %s" % ClubCatalog.get_stadium(club_id), 9, MUTED))
+	var squad_grid := GridContainer.new()
+	squad_grid.columns = 2
+	squad_grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	squad_grid.add_theme_constant_override("h_separation", 9)
+	squad_grid.add_theme_constant_override("v_separation", 4)
+	squad_page.add_child(squad_grid)
 	var squad := ClubCatalog.get_squad(club_id)
-	if squad.is_empty():
-		_content.add_child(_label("Squad data unavailable.", 12, MUTED))
-	else:
-		for member in squad:
-			_content.add_child(_label("%s • %s • OVR %s • %s" % [
-				"#%02d  %s" % [int(member.get("shirt_number", 0)), str(member.get("name", "Player"))],
-				str(member.get("position", "")),
-				str(member.get("overall", "?")),
-				str(member.get("role", "Squad"))
-			], 12, TEXT))
-	_content.add_child(_label("Your role: %s" % str(career.get("squad_role", "Prospect")), 13, ACCENT))
+	for member in squad:
+		var row := PanelContainer.new()
+		row.add_theme_stylebox_override("panel", _panel_style(Color("#132a35"), 7))
+		squad_grid.add_child(row)
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 7)
+		row.add_child(line)
+		line.add_child(_label("#%02d" % int(member.get("shirt_number", 0)), 10, ACCENT))
+		var name_box := VBoxContainer.new()
+		name_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_box.add_theme_constant_override("separation", 0)
+		line.add_child(name_box)
+		name_box.add_child(_label(str(member.get("name", "Player")), 10, TEXT))
+		name_box.add_child(_label("%s  •  %s" % [
+			str(member.get("position", "")), str(member.get("role", "Squad"))
+		], 8, MUTED))
+		line.add_child(_label("%02d" % int(member.get("overall", 1)), 12, ACCENT))
 
-	_add_section("CONTRACT")
-	_content.add_child(_label("%s • %s years remaining" % [
-		str(contract.get("status", "Unknown")), str(contract.get("years_remaining", 0))
-	], 13, TEXT))
-	_content.add_child(_label("Current weekly wage: %s credits" % str(contract.get("weekly_wage", 0)), 12, MUTED))
+	var transfer_page := VBoxContainer.new()
+	transfer_page.add_theme_constant_override("separation", 9)
+	tabs.add_child(transfer_page)
+	tabs.set_tab_title(2, "CONTRACTS & TRANSFERS")
+	var contract_card := _make_card(Color("#132a35"))
+	transfer_page.add_child(contract_card)
+	var contract_box := VBoxContainer.new()
+	contract_box.add_theme_constant_override("separation", 6)
+	contract_card.add_child(contract_box)
+	contract_box.add_child(_label("CURRENT CONTRACT  •  %s  •  %d YEARS LEFT  •  %s CREDITS / WEEK" % [
+		str(contract.get("status", "Unknown")).to_upper(),
+		int(contract.get("years_remaining", 0)),
+		str(contract.get("weekly_wage", 0))
+	], 10, ACCENT))
+	var inputs := HBoxContainer.new()
+	inputs.add_theme_constant_override("separation", 8)
+	contract_box.add_child(inputs)
 	var years_input := SpinBox.new()
 	years_input.min_value = 1
 	years_input.max_value = 5
 	years_input.step = 1
 	years_input.value = 2
-	_content.add_child(_label("Proposed contract length (years)", 12, MUTED))
-	_content.add_child(years_input)
+	years_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	inputs.add_child(years_input)
 	var wage_input := SpinBox.new()
 	wage_input.min_value = 1
 	wage_input.max_value = 1000000
 	wage_input.step = 10
-	wage_input.value = maxi(int(contract.get("weekly_wage",0)), int(player.get("overall_rating",1)) * 8)
-	_content.add_child(_label("Proposed weekly wage (credits)", 12, MUTED))
-	_content.add_child(wage_input)
-	_add_button("SUBMIT CONTRACT OFFER", func():
+	wage_input.value = maxi(int(contract.get("weekly_wage", 0)), int(player.get("overall_rating", 1)) * 8)
+	wage_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	inputs.add_child(wage_input)
+	_add_button_to(contract_box, "SUBMIT CONTRACT OFFER", func():
 		_renew_contract(int(years_input.value), int(wage_input.value))
-	)
-
-	_add_section("TRANSFER OFFERS")
+	, true, 36)
+	transfer_page.add_child(_label("TRANSFER MARKET  •  SELECT A CLUB TO REVIEW ITS OFFER", 10, ACCENT))
+	var transfer_grid := GridContainer.new()
+	transfer_grid.columns = 4
+	transfer_grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	transfer_grid.add_theme_constant_override("h_separation", 7)
+	transfer_grid.add_theme_constant_override("v_separation", 7)
+	transfer_page.add_child(transfer_grid)
 	for club in ClubCatalog.all():
-		if str(club["id"]) != club_id:
-			_add_button("VIEW OFFER: %s" % str(club["name"]).to_upper(), _confirm_transfer.bind(str(club["id"])))
-
-	_add_button("BACK TO CAREER", _show_dashboard)
-
+		if str(club["id"]) == club_id:
+			continue
+		_add_button_to(transfer_grid, str(club["name"]).to_upper(), _confirm_transfer.bind(str(club["id"])), false, 34)
 
 func _advance_week() -> void:
 	var result := CareerService.advance_week(_active_profile)
