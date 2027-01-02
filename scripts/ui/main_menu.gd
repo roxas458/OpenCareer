@@ -323,13 +323,13 @@ func _show_clubs() -> void:
 func _show_settings() -> void:
 	_select_main_tab(4)
 	_clear_content()
-	_content.add_child(_label("SETTINGS", 12, ACCENT))
-	_content.add_child(_label("Graphics, display and language", 28, TEXT))
-	_content.add_child(_label("Settings are saved automatically; some match graphics take effect when the next match loads.", 12, MUTED))
+	_content.add_child(_label("SETTINGS  /  GRAPHICS, DISPLAY & LANGUAGE", 10, ACCENT))
+	_content.add_child(_label("MAKE THE GAME YOURS", 25, TEXT))
 
 	var tabs := TabContainer.new()
 	tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tabs.custom_minimum_size.y = 500
+	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tabs.custom_minimum_size.y = 0
 	_content.add_child(tabs)
 
 	var graphics_scroll := VBoxContainer.new()
@@ -470,12 +470,12 @@ func _show_career_form() -> void:
 	_select_main_tab(1)
 	_clear_content()
 	_creator_attribute_sliders.clear()
-	_content.add_child(_label("NEW CAREER", 13, ACCENT))
-	_content.add_child(_label("Build your footballer", 28, TEXT))
-	_content.add_child(_label("Identity, physical profile, playing style and first club — all in one editor.", 13, MUTED))
+	_content.add_child(_label("PLAYER CREATION  /  NEW CAREER", 10, ACCENT))
+	_content.add_child(_label("CREATE YOUR FOOTBALLER", 25, TEXT))
 
 	var tabs := TabContainer.new()
 	tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tabs.custom_minimum_size.y = 0
 	_content.add_child(tabs)
 
