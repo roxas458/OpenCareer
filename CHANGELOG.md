@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.7.0] — 11v11 Match Gameplay & Broadcast Camera
+
+### Added
+- Expanded the playable pitch from 68 × 100 to 76 × 112 metres and resized field markings, corner flags, advertising boards, and technical areas to match.
+- Added an explicit 11-player-per-side line-up check: ten outfield players plus a goalkeeper, including the user-controlled goalkeeper career.
+- Reworked team AI around possession states: teammates make support runs, keep wide lanes, stagger their positions, and avoid crowding the ball carrier.
+- Added defensive shape, goal-side marking assignments, coordinated pressing, loose-ball contests, and more decisive ball recovery.
+- Improved AI possession decisions with pressure-aware passing, forward support selection, safer dribbling angles, and shots from realistic range.
+- Improved goalkeeper anticipation of the ball trajectory and clearance response.
+- Replaced the default behind-the-player camera with a wide orthographic sideline broadcast camera that tracks play along the pitch; retained Tele, Tactical, and Player Cam presets.
+- Extended the playable match clock to four minutes and added regression checks for all three 11v11 formations.
+
+### Compatibility
+- Existing career saves remain compatible; no career save schema change is required.
+- The Windows export workflow remains manual-only.
+
 ## [0.6.0] — Player Creator, English Squad Data & Match Presentation
 
 ### Added
