@@ -100,7 +100,7 @@ func _physics_process(delta: float) -> void:
 			# the camera gently follows the ball's horizontal field position.
 			var follow_z := clampf(target.z * 0.15, -7.0, 7.0)
 			_camera_rig.global_position = _camera_rig.global_position.lerp(Vector3(0.0, 0.0, follow_z), 1.0 - exp(-1.7 * delta))
-			_camera.size = lerpf(_camera.size, 80.0 + absf(target.x) * 0.035, 1.0 - exp(-1.2 * delta))
+			_camera.size = lerpf(_camera.size, _broadcast_camera_size() + minf(absf(target.x) * 0.025, 2.0), 1.0 - exp(-1.2 * delta))
 		else:
 			_camera_rig.global_position = _camera_rig.global_position.lerp(Vector3(target.x, 0.0, target.z), 1.0 - exp(-5.0 * delta))
 	if Input.is_action_just_pressed("restart_match") and _match_finished:
@@ -487,7 +487,7 @@ func _set_camera_mode(mode: int) -> void:
 	_camera.position = offsets[_camera_mode]
 	if _camera_mode == 0:
 		_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-		_camera.size = 80.0
+		_camera.size = _broadcast_camera_size()
 	elif _camera_mode == 2:
 		_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 		_camera.size = 90.0
@@ -505,6 +505,13 @@ func _set_camera_mode(mode: int) -> void:
 			"TACTICAL  •  FULL PITCH",
 			"PLAYER  •  BEHIND THE BALL"
 		][_camera_mode]
+
+func _broadcast_camera_size() -> float:
+	var viewport_size := get_viewport().get_visible_rect().size
+	var aspect := viewport_size.x / maxf(viewport_size.y, 1.0)
+	# Keep the entire length visible even on 4:3 or ultrawide displays.
+	return maxf(76.0, FIELD_LENGTH / maxf(aspect * 0.90, 0.5))
+
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
