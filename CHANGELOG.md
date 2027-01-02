@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.9.0] — World Football & Career Season Overhaul
+
+### Added
+- Expanded the real-world club database from 16 to 148 teams across eight 2026/27 top-flight leagues: Russia, England, Spain, Germany, Italy, France, the Netherlands, and Portugal.
+- Added league selectors to the club directory and career creator; club lists and transfer destinations are filtered by competition.
+- Added deterministic double round-robin calendars with correct matchweek counts for 16-, 18-, and 20-team competitions.
+- Replaced cross-league opponent selection with a competition-local fixture generator.
+- Added full matchday simulation for the other clubs in the selected league and a persistent standings table with points, wins, draws, losses, goals, and goal difference.
+- Added a League Table career-management tab and the latest player matchday result.
+- Added manager trust; strong performances and team results improve confidence, poor performances reduce it, and trust influences selection probability and squad role.
+- Added competition-aware season rollover, league table resets, and international transfers that move a career onto the destination league's calendar.
+- Added a multi-league schedule regression suite and expanded career save schema to v6 with automatic migration from earlier saves.
+
+### Data and compatibility
+- Club identities/participant lists are sourced from published 2026/27 competition information. Ratings, wages, staff, and player squads remain game-balance placeholders.
+- Existing saves remain loadable. The five fictional clubs from early prototypes are retained only for old-save compatibility.
+- The Windows export and validation workflows remain manual-only.
+
 ## [0.8.0] — Fullscreen Interface & Matchday Rebuild
 
 ### Added

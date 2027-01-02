@@ -4,42 +4,36 @@
 
 OpenCareer is an independent football project focused on the journey of an individual footballer: developing a player, earning a place in a team, progressing through a career, and eventually playing together with friends in a cooperative career.
 
-> Early pre-alpha. Version 0.8.0 rebuilds the game shell for fullscreen play, removes nested scrolling from the core pages, and adds a runtime-verified 11v11 match with a full-pitch live-TV camera. Match simulation depth, animations, and career systems remain in active development.
+> Early pre-alpha. Version 0.9.0 rebuilds the game shell for fullscreen play, removes nested scrolling from the core pages, and adds a runtime-verified 11v11 match with a full-pitch live-TV camera. Match simulation depth, animations, and career systems remain in active development.
 
 ## Current development
 
-**Milestone:** 0.8.0 — Fullscreen UI & Matchday Overhaul  
+**Milestone:** 0.9.0 — World Football & Career Season Overhaul  
 **Engine:** Godot 4.4.1 · **Language:** GDScript · **Initial target:** Windows x64  
 **Build policy:** GitHub Actions is manual-only.
 
 The application now opens fullscreen by default, with a fixed left navigation rail and separate page workspaces. The overview, club directory, saved-career archive, creator, and settings are designed around fixed layouts instead of stacked scroll pages. The player creator has separate Identity, Physical, Attributes, and Starting Club tabs, plus a random English-name generator. The interface defaults to Russian; English can be selected in Settings. Club names and generated squad/staff names are displayed in English.
 
-### Russian Premier League clubs
+### World football database — 2026/27
 
-The club catalog contains the 16 clubs listed for the 2026/27 Russian Premier League season:
+The club directory now contains eight top-flight competitions and 148 real club identities:
 
-1. Akron Tolyatti — Tolyatti
-2. Akhmat Grozny — Grozny
-3. Baltika — Kaliningrad
-4. Dynamo Makhachkala — Makhachkala
-5. Dynamo Moscow — Moscow
-6. Zenit — Saint Petersburg
-7. Krasnodar — Krasnodar
-8. Krylia Sovetov — Samara
-9. Lokomotiv Moscow — Moscow
-10. Orenburg — Orenburg
-11. CSKA Moscow — Moscow
-12. Rodina Moscow — Moscow
-13. Rostov — Rostov-on-Don
-14. Rubin Kazan — Kazan
-15. Spartak Moscow — Moscow
-16. Fakel Voronezh — Voronezh
+| Competition | Country | Clubs |
+|---|---:|---:|
+| Russian Premier League | Russia | 16 |
+| Premier League | England | 20 |
+| La Liga | Spain | 20 |
+| Bundesliga | Germany | 18 |
+| Serie A | Italy | 20 |
+| Ligue 1 | France | 18 |
+| Eredivisie | Netherlands | 18 |
+| Liga Portugal Betclic | Portugal | 18 |
 
-The participant list follows the Russian Football Union's 2026/27 competition document: [РФС — регламент и участники сезона](https://www.rfs.ru/subject/1/documents/preview?documentId=2226).
+Participants are based on published 2026/27 club lists and current season pages. Sources: [Premier League](https://www.premierleague.com/en/news/4365156), [LALIGA](https://www.laliga.com/en-NL/laliga-easports/clubs), [Bundesliga](https://www.bundesliga.com/en/bundesliga/clubs), [FIGC / Serie A licences](https://www.figc-cru.com/comunicati_files/f146967c46ec00eb3ea474258b2444aa.pdf), [Ligue 1](https://ligue1.com/en/competitions/ligue1mcdonalds/standings?season=2026), [Eredivisie](https://eredivisie.nl/competitie/clubs/), [Liga Portugal](https://www.ligaportugal.pt/competicao/854/liga-portugal-betclic/20262027), and [Russian Football Union](https://www.rfs.ru/subject/1/documents/preview?documentId=1870).
 
-**Data and licensing note:** club names are used to identify the real participating teams. The project does not bundle official club crests or player likenesses. The colored initials shown in the UI are original placeholders, not official badges. Squad members are generated placeholder players; their names, ratings, wages, and reputation values are not real-world roster or performance data. Real squad data and properly licensed imagery will be a separate content stage.
+**Data and licensing note:** authentic club names and competition participants identify the clubs only. OpenCareer does not bundle official badges, player likenesses, or licensed squad data. Player names, manager names, squad ratings, reputation, and wage values are generated gameplay placeholders/estimates and are not represented as official real-world data. Club-colour initials are visual placeholders, not official crests.
 
-The five fictional clubs from 0.4.0 remain in the legacy catalog only so existing career saves can still load. New careers and transfer destinations use the RPL club catalog.
+The five fictional clubs from 0.4.0 remain available only for backward-compatible save migration. They are not shown as selectable real-world leagues for new careers.
 
 ### Career system
 
@@ -49,7 +43,11 @@ The five fictional clubs from 0.4.0 remain in the legacy catalog only so existin
 - Six training plans and age-dependent development.
 - Fitness, morale, form, injury recovery, and a 38-week season calendar.
 - Contract renewal, wage negotiation, transfers, and transfer history.
-- Deterministic weekly fixtures and match-stat progression.
+- Deterministic home-and-away round-robin schedules for each selected league (38, 34, or 30 matchweeks depending on club count).
+- A full league table with played, won, drawn, lost, goals, goal difference, and points; other fixtures in each matchday are simulated consistently.
+- Manager trust affects selection probability and can improve or reduce the player's squad role.
+- League filters in the club directory and player creator, plus league-filtered international transfer destinations.
+- Transfers between countries switch the career to the new competition calendar and reset its table without deleting the player's personal career history.
 - Versioned local JSON saves (schema v5; v4 saves migrate automatically), validation, interrupted-write backup recovery, and backward-compatible migration.
 
 ### Match prototype
@@ -130,7 +128,7 @@ OpenCareer/
 
 ## Validation status
 
-The career regression suite, formation data checks, live match scene 11v11 runtime checks, and Godot headless script checks are defined in the manual Windows export workflow. The updated project still needs a windowed Windows playtest to assess camera framing, visual clarity, and how the match feels at runtime.
+The career regression suite, multi-league schedule checks, formation data checks, live match scene 11v11 runtime checks, and Godot headless script checks are defined in the manual Windows export workflow. The updated project still needs a windowed Windows playtest to assess camera framing, visual clarity, and how the match feels at runtime.
 
 ## Build policy
 

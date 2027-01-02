@@ -59,7 +59,7 @@ func _initialize() -> void:
 		"OpenCareer Smoke %s" % str(Time.get_ticks_usec()),
 		"ST",
 		"Testland",
-		"eastvale",
+		"zenit",
 		{
 			"height_cm": 188,
 			"weight_kg": 82,
@@ -110,15 +110,31 @@ func _initialize() -> void:
 		push_error("Custom player foot or shirt number was not saved.")
 		quit(1)
 		return
-	if not (Clubs.get_squad("eastvale").size() >= 4):
+	if not (Clubs.get_squad("zenit").size() == 22):
 		push_error(str("Smoke test assertion failed at line 58"))
 		quit(1)
 		return
 
-	if not (Clubs.all().size() == 16):
-		push_error(str("RPL 2026/27 must contain exactly 16 clubs."))
+	if not (Clubs.all().size() == 148):
+		push_error(str("The 2026/27 database must contain exactly 148 clubs."))
 		quit(1)
 		return
+	var expected_league_sizes := {"rpl":16,"premier_league":20,"laliga":20,"bundesliga":18,"serie_a":20,"ligue_1":18,"eredivisie":18,"primeira_liga":18}
+	if Clubs.all_leagues().size() != expected_league_sizes.size():
+		push_error("The competition catalog must contain eight top-flight leagues.")
+		quit(1)
+		return
+	for league_id in expected_league_sizes:
+		var league_clubs := Clubs.get_league_clubs(str(league_id))
+		if league_clubs.size() != int(expected_league_sizes[league_id]):
+			push_error("Incorrect participant count for %s." % str(league_id))
+			quit(1)
+			return
+		var first_round := Clubs.get_round_fixtures(str(league_id), 1)
+		if first_round.size() != int(expected_league_sizes[league_id]) / 2:
+			push_error("Round one fixture count is incorrect for %s." % str(league_id))
+			quit(1)
+			return
 	if not (not Clubs.get_by_id("rodina").is_empty() and not Clubs.get_by_id("fakel").is_empty()):
 		push_error(str("RPL club catalog is missing expected clubs."))
 		quit(1)
@@ -176,7 +192,7 @@ func _initialize() -> void:
 		push_error(str("Smoke test assertion failed at line 74"))
 		quit(1)
 		return
-	if not (not Service.accept_transfer(profile, "eastvale").get("ok", false)):
+	if not (not Service.accept_transfer(profile, "zenit").get("ok", false)):
 		push_error(str("Smoke test assertion failed at line 75"))
 		quit(1)
 		return
@@ -232,6 +248,19 @@ func _initialize() -> void:
 		push_error(str("Smoke test assertion failed at line 94"))
 		quit(1)
 		return
+	if profile["career"]["league_table"].size() != 16:
+		push_error("The RPL standings table should contain every club.")
+		quit(1)
+		return
+	for table_row in profile["career"]["league_table"]:
+		if int(table_row.get("played", 0)) != 1:
+			push_error("Every RPL club should have one result after the first matchday.")
+			quit(1)
+			return
+	if str(profile["player"].get("league_id", "")) != "rpl":
+		push_error("The player's league identifier was not saved.")
+		quit(1)
+		return
 
 	_test_stage = "contracts and transfers"
 	print("SMOKE: weekly match simulation passed")
@@ -250,7 +279,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 
-	var offer_result: Dictionary = Service.transfer_offer(profile,"stoneford")
+	var offer_result: Dictionary = Service.transfer_offer(profile,"arsenal")
 	if not (offer_result.get("ok",false)):
 		push_error(str("Transfer offer calculation failed."))
 		quit(1)
@@ -263,22 +292,30 @@ func _initialize() -> void:
 		push_error(str("Smoke test assertion failed at line 107"))
 		quit(1)
 		return
-	if not (not Service.accept_transfer(profile,"stoneford",1).get("ok",false)):
+	if not (not Service.accept_transfer(profile,"arsenal",1).get("ok",false)):
 		push_error(str("Below-minimum transfer wage was accepted."))
 		quit(1)
 		return
-	var transfer_result: Dictionary = Service.accept_transfer(profile, "stoneford")
+	var transfer_result: Dictionary = Service.accept_transfer(profile, "arsenal")
 	if not (transfer_result.get("ok", false)):
 		push_error(str("Transfer failed: %s" % str(transfer_result)))
 		quit(1)
 		return
 	profile = transfer_result["profile"]
-	if not (str(profile["player"]["club_id"]) == "stoneford"):
+	if not (str(profile["player"]["club_id"]) == "arsenal"):
 		push_error(str("Smoke test assertion failed at line 112"))
 		quit(1)
 		return
 	if not (profile["career"]["transfer_history"].size() == 1):
 		push_error(str("Smoke test assertion failed at line 113"))
+		quit(1)
+		return
+	if str(profile["player"].get("league_id", "")) != "premier_league":
+		push_error("A cross-border transfer did not switch the player's league.")
+		quit(1)
+		return
+	if int(profile["career"].get("week", 0)) != 1 or profile["career"]["league_table"].size() != 20:
+		push_error("A cross-border transfer did not reset the new competition calendar.")
 		quit(1)
 		return
 
@@ -287,11 +324,11 @@ func _initialize() -> void:
 		push_error(str("Profile reload failed: %s" % str(loaded)))
 		quit(1)
 		return
-	if not (int(loaded["profile"]["schema_version"]) == 5):
+	if not (int(loaded["profile"]["schema_version"]) == 6):
 		push_error(str("Smoke test assertion failed at line 117"))
 		quit(1)
 		return
-	if not (str(loaded["profile"]["player"]["club_id"]) == "stoneford"):
+	if not (str(loaded["profile"]["player"]["club_id"]) == "arsenal"):
 		push_error(str("Smoke test assertion failed at line 118"))
 		quit(1)
 		return
@@ -305,7 +342,7 @@ func _initialize() -> void:
 	for key in ["week","training_plan","squad_role"]:
 		legacy_v2["career"].erase(key)
 	var migrated: Dictionary = Store._migrate_profile(legacy_v2)
-	if not (int(migrated["schema_version"]) == 5):
+	if not (int(migrated["schema_version"]) == 6):
 		push_error(str("Smoke test assertion failed at line 129"))
 		quit(1)
 		return
@@ -326,7 +363,7 @@ func _initialize() -> void:
 	legacy_v1["career"].erase("training_plan")
 	legacy_v1["career"].erase("squad_role")
 	var migrated_v1: Dictionary = Store._migrate_profile(legacy_v1)
-	if not (int(migrated_v1["schema_version"]) == 5):
+	if not (int(migrated_v1["schema_version"]) == 6):
 		push_error(str("Smoke test assertion failed at line 141"))
 		quit(1)
 		return
@@ -367,7 +404,7 @@ func _initialize() -> void:
 			quit(1)
 			return
 
-	for i in range(37):
+	for i in range(38):
 		var next_week: Dictionary = Service.advance_week(profile)
 		if not (next_week.get("ok", false)):
 			push_error(str("Season progression failed at iteration %d." % i))
@@ -435,5 +472,5 @@ func _initialize() -> void:
 		push_error(str("Smoke test assertion failed at line 189"))
 		quit(1)
 		return
-	print("OpenCareer 0.6.0 career, RPL catalog and gameplay regression tests passed.")
+	print("OpenCareer 0.9.0 career, multi-league catalog, standings and gameplay regression tests passed.")
 	quit(0)

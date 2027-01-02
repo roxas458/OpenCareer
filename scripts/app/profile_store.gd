@@ -2,7 +2,8 @@ class_name ProfileStore
 extends RefCounted
 
 const SAVE_DIRECTORY := "user://profiles"
-const PROFILE_SCHEMA_VERSION := 5
+const PROFILE_SCHEMA_VERSION := 6
+const LeagueSimulator = preload("res://scripts/app/league_simulator.gd")
 
 
 static func create_profile(player_name: String, position: String, nationality: String, club_id: String, custom_data: Dictionary = {}) -> Dictionary:
@@ -44,6 +45,7 @@ static func create_profile(player_name: String, position: String, nationality: S
 	if CareerRules.attribute_points_used(attributes) > CareerRules.ATTRIBUTE_BUDGET:
 		return {"ok":false,"error":"The player exceeds the available attribute point budget."}
 	var profile_id := _make_profile_id(clean_name)
+	var league_id := ClubCatalog.get_league_id_for_club(club_id)
 	var profile := {
 		"schema_version":PROFILE_SCHEMA_VERSION,
 		"profile_id":profile_id,
@@ -53,13 +55,15 @@ static func create_profile(player_name: String, position: String, nationality: S
 			"preferred_foot":preferred_foot,"shirt_number":shirt_number,
 			"attributes":attributes,
 			"overall_rating":CareerRules.calculate_overall(position,attributes),
-			"club_id":club_id,"club_name":club["name"],
+			"club_id":club_id,"club_name":club["name"],"league_id":league_id,
 			"fitness":90,"morale":65,"form":50,"injury":"","injury_weeks":0,
 			"created_at_unix":int(Time.get_unix_time_from_system())
 		},
 		"career":{
 			"season":1,"week":1,"appearances":0,"goals":0,"assists":0,"training_points":3,
-			"training_plan":"balanced","squad_role":"Prospect","match_history":[],"shots":0,"shots_on_target":0,"passes":0,"completed_passes":0,"tackles":0,"interceptions":0,"fouls":0,"yellow_cards":0,"offsides":0,
+			"training_plan":"balanced","squad_role":"Prospect","manager_trust":50,
+			"league_table":LeagueSimulator.create_table(league_id),"league_results":[],"last_round":{},
+			"match_history":[],"shots":0,"shots_on_target":0,"passes":0,"completed_passes":0,"tackles":0,"interceptions":0,"fouls":0,"yellow_cards":0,"offsides":0,
 			"contract":{"club_id":club_id,"club_name":club["name"],"years_remaining":2,
 				"weekly_wage":int(club["weekly_wage"]),"status":"Active"}
 		}
@@ -237,7 +241,22 @@ static func _migrate_profile(profile: Dictionary) -> Dictionary:
 		version = 5
 	var normalized_club := ClubCatalog.get_by_id(str(player.get("club_id","")))
 	if not normalized_club.is_empty():
+		var league_id := ClubCatalog.get_league_id_for_club(str(normalized_club["id"]))
 		player["club_name"] = str(normalized_club["name"])
+		player["league_id"] = league_id
+		if version < 6:
+			career["manager_trust"] = int(career.get("manager_trust", 50))
+			career["league_table"] = LeagueSimulator.create_table(league_id)
+			career["league_results"] = []
+			career["last_round"] = {}
+			version = 6
+		elif typeof(career.get("league_table", null)) != TYPE_ARRAY or career.get("league_table", []).is_empty():
+			career["league_table"] = LeagueSimulator.create_table(league_id)
+		if typeof(career.get("league_results", null)) != TYPE_ARRAY:
+			career["league_results"] = []
+		if typeof(career.get("last_round", null)) != TYPE_DICTIONARY:
+			career["last_round"] = {}
+		career["manager_trust"] = clampi(int(career.get("manager_trust", 50)), 0, 100)
 		var existing_contract: Dictionary = {}
 		if typeof(career.get("contract",null)) == TYPE_DICTIONARY:
 			existing_contract = career["contract"].duplicate(true)
@@ -309,8 +328,16 @@ static func _validate_profile(profile: Dictionary) -> bool:
 		return false
 	if int(career.get("season",0)) < 1:
 		return false
-	var week := int(career.get("week",0))
-	if week < 1 or week > 38:
+	var week := int(career.get("week", 0))
+	var league_id := ClubCatalog.get_league_id_for_club(str(player.get("club_id", "")))
+	if str(player.get("league_id", "")) != league_id:
+		return false
+	if week < 1 or week > ClubCatalog.get_season_weeks(league_id):
+		return false
+	var manager_trust := int(career.get("manager_trust", -1))
+	if manager_trust < 0 or manager_trust > 100:
+		return false
+	if typeof(career.get("league_table", null)) != TYPE_ARRAY or typeof(career.get("league_results", null)) != TYPE_ARRAY:
 		return false
 	if int(career.get("training_points",-1)) < 0:
 		return false

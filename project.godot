@@ -3,8 +3,8 @@ config_version=5
 
 [application]
 config/name="OpenCareer"
-config/version="0.8.0"
-config/description="Open-source football career simulator with a playable 3D match prototype"
+config/version="0.9.0"
+config/description="Open-source football career simulator with eight leagues, 148 clubs and playable 11v11 matches"
 run/main_scene="res://scenes/main.tscn"
 
 [autoload]

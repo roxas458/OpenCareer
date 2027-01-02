@@ -15,5 +15,7 @@ jobs:
         run: godot --headless --editor --path . --quit
       - name: Run career-system regression tests
         run: godot --headless --path . --script res://tests/smoke_test.gd
+      - name: Run multi-league schedule checks
+        run: godot --headless --path . --script res://tests/league_test.gd
       - name: Run project headlessly
         run: godot --headless --path . --quit-after 3

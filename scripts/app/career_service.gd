@@ -4,6 +4,7 @@ extends RefCounted
 const MAX_MORALE := 100
 const MAX_FITNESS := 100
 const MatchSimulator = preload("res://scripts/app/match_simulator.gd")
+const LeagueSimulator = preload("res://scripts/app/league_simulator.gd")
 
 
 static func train(profile: Dictionary, attribute: String) -> Dictionary:
@@ -42,8 +43,12 @@ static func advance_week(profile: Dictionary, played: Dictionary = {}) -> Dictio
 	if not match_result.get("ok",false):
 		return match_result
 	updated = match_result["profile"]
-	player = updated.get("player",{})
-	career = updated.get("career",{})
+	var league_round := LeagueSimulator.apply_round(updated, match_result["match"])
+	if not league_round.get("ok", false):
+		return league_round
+	updated = league_round["profile"]
+	player = updated.get("player", {})
+	career = updated.get("career", {})
 	var plan_id := str(career.get("training_plan","balanced"))
 	var plan := CareerRules.plan(plan_id)
 	var attributes: Dictionary = player.get("attributes",{}).duplicate(true)
@@ -78,12 +83,19 @@ static func advance_week(profile: Dictionary, played: Dictionary = {}) -> Dictio
 	var form := clampi(int(player.get("form",50)) + (2 if fitness >= 80 else -1),0,100)
 	player["form"] = form
 
-	var week := int(career.get("week",1)) + 1
-	var season := int(career.get("season",1))
-	if week > 38:
+	var league_id := ClubCatalog.get_league_id_for_club(str(player.get("club_id", "")))
+	var season_weeks := ClubCatalog.get_season_weeks(league_id)
+	var week := int(career.get("week", 1)) + 1
+	var season := int(career.get("season", 1))
+	if week > season_weeks:
+		career["last_season_winner"] = LeagueSimulator.season_summary(career)
+		career["last_season_table"] = career.get("league_table", []).duplicate(true)
 		week = 1
 		season += 1
 		career["training_points"] = 3
+		career["league_table"] = LeagueSimulator.create_table(league_id)
+		career["league_results"] = []
+		career["last_round"] = {}
 		_advance_contract(career)
 		player["age"] = int(player.get("age",18)) + 1
 	career["week"] = week
@@ -160,6 +172,9 @@ static func accept_transfer(profile: Dictionary, target_club_id: String, agreed_
 	var player: Dictionary = profile.get("player",{}).duplicate(true)
 	var career: Dictionary = profile.get("career",{}).duplicate(true)
 	var contract: Dictionary = career.get("contract",{}).duplicate(true)
+	var previous_club_id := str(player.get("club_id", ""))
+	var previous_league_id := ClubCatalog.get_league_id_for_club(previous_club_id)
+	var target_league_id := ClubCatalog.get_league_id_for_club(target_club_id)
 	var offered_wage := int(offer["weekly_wage"]) if agreed_weekly_wage < 0 else agreed_weekly_wage
 	var minimum_wage := maxi(100,int(player.get("overall_rating",1)) * 8)
 	if offered_wage < minimum_wage:
@@ -170,7 +185,14 @@ static func accept_transfer(profile: Dictionary, target_club_id: String, agreed_
 
 	player["club_id"] = str(offer["club_id"])
 	player["club_name"] = str(offer["club_name"])
+	player["league_id"] = target_league_id
 	player["morale"] = clampi(int(player.get("morale",60)) + 8,0,100)
+	if previous_league_id != target_league_id:
+		career["week"] = 1
+		career["league_table"] = LeagueSimulator.create_table(target_league_id)
+		career["league_results"] = []
+		career["last_round"] = {}
+		career["manager_trust"] = 45
 	contract["club_id"] = str(offer["club_id"])
 	contract["club_name"] = str(offer["club_name"])
 	contract["years_remaining"] = int(offer["years"])
@@ -181,8 +203,10 @@ static func accept_transfer(profile: Dictionary, target_club_id: String, agreed_
 	career["squad_role"] = str(offer["role"])
 	var transfer_history: Array = career.get("transfer_history",[])
 	transfer_history.append({
+		"from_club_id":previous_club_id,
 		"club_id":str(offer["club_id"]),
 		"club_name":str(offer["club_name"]),
+		"league_id":target_league_id,
 		"season":int(career.get("season",1)),
 		"week":int(career.get("week",1)),
 		"weekly_wage":offered_wage,

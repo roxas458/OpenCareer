@@ -13,6 +13,7 @@ var _name_input: LineEdit
 var _nationality_input: LineEdit
 var _position_select: OptionButton
 var _club_select: OptionButton
+var _creator_league_select: OptionButton
 var _creator_age: SpinBox
 var _creator_height: SpinBox
 var _creator_weight: SpinBox
@@ -71,7 +72,7 @@ func _build_interface() -> void:
 	side_body.add_child(brand)
 	brand.add_child(_label("OPENCAREER", 23, TEXT))
 	brand.add_child(_label("FOOTBALL CAREER SIMULATOR", 9, ACCENT))
-	var season_tag := _label("RPL  •  2026 / 27", 10, MUTED)
+	var season_tag := _label("WORLD FOOTBALL  •  2026 / 27", 10, MUTED)
 	brand.add_child(season_tag)
 	var nav_divider := HSeparator.new()
 	side_body.add_child(nav_divider)
@@ -229,16 +230,16 @@ func _show_home() -> void:
 	league_card.add_child(league_body)
 	var league_heading := HBoxContainer.new()
 	league_body.add_child(league_heading)
-	var league_title := _label("RUSSIAN PREMIER LEAGUE", 15, TEXT)
+	var league_title := _label("FEATURED LEAGUE  •  RUSSIAN PREMIER LEAGUE", 15, TEXT)
 	league_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	league_heading.add_child(league_title)
-	league_heading.add_child(_label("2026 / 27  •  16 CLUBS", 10, ACCENT))
+	league_heading.add_child(_label("8 LEAGUES  •  148 CLUBS IN THE DATABASE", 10, ACCENT))
 	var clubs_grid := GridContainer.new()
 	clubs_grid.columns = 4
 	clubs_grid.add_theme_constant_override("h_separation", 8)
 	clubs_grid.add_theme_constant_override("v_separation", 7)
 	league_body.add_child(clubs_grid)
-	for club in ClubCatalog.all():
+	for club in ClubCatalog.get_league_clubs("rpl"):
 		var tile := _make_card(Color("#172e37"))
 		tile.custom_minimum_size = Vector2(0, 52)
 		clubs_grid.add_child(tile)
@@ -267,7 +268,7 @@ func _show_home() -> void:
 	_content.add_child(quick_row)
 	_add_feature_card(quick_row, "CAREER MODE", "Train, develop and earn contracts.")
 	_add_feature_card(quick_row, "MATCHDAY", "Play a full 11 v 11 match.")
-	_add_feature_card(quick_row, "CLUBS", "Explore all 16 league clubs.")
+	_add_feature_card(quick_row, "WORLD FOOTBALL", "Explore 8 leagues and 148 real clubs.")
 
 func _continue_latest() -> void:
 	var profiles := ProfileStore.list_profiles()
@@ -277,36 +278,57 @@ func _continue_latest() -> void:
 	_load_profile(str(profiles[0].get("profile_id", "")))
 
 
-func _show_clubs() -> void:
+func _show_clubs(league_id: String = "rpl") -> void:
 	_select_main_tab(2)
 	_clear_content()
+	var selected_league := ClubCatalog.get_league_by_id(league_id)
+	if selected_league.is_empty():
+		selected_league = ClubCatalog.get_league_by_id("rpl")
+		league_id = "rpl"
 	var heading := HBoxContainer.new()
 	_content.add_child(heading)
 	var title_box := VBoxContainer.new()
 	title_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	heading.add_child(title_box)
-	title_box.add_child(_label("CLUB DIRECTORY  /  RPL 2026–27", 10, ACCENT))
-	title_box.add_child(_label("CHOOSE YOUR DESTINATION", 26, TEXT))
-	heading.add_child(_label("16 CLUBS", 11, MUTED))
-
+	title_box.add_child(_label("WORLD FOOTBALL DATABASE  /  2026–27", 10, ACCENT))
+	title_box.add_child(_label("CLUB DIRECTORY", 26, TEXT))
+	var filter_row := HBoxContainer.new()
+	filter_row.add_theme_constant_override("separation", 10)
+	_content.add_child(filter_row)
+	filter_row.add_child(_label("LEAGUE", 11, MUTED))
+	var league_select := OptionButton.new()
+	league_select.custom_minimum_size = Vector2(280, 38)
+	for league in ClubCatalog.all_leagues():
+		league_select.add_item("%s  •  %s" % [league.get("name", ""), league.get("country", "")])
+		league_select.set_item_metadata(league_select.item_count - 1, str(league.get("id", "")))
+		if str(league.get("id", "")) == league_id:
+			league_select.select(league_select.item_count - 1)
+	filter_row.add_child(league_select)
+	filter_row.add_child(_label("%d CLUBS  •  %s" % [
+		int(selected_league.get("team_count", 0)),
+		str(selected_league.get("country", "")).to_upper()
+	], 10, ACCENT))
+	league_select.item_selected.connect(func(index: int) -> void:
+		_show_clubs(str(league_select.get_item_metadata(index)))
+	)
 	var grid := GridContainer.new()
 	grid.columns = 4
 	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 10)
+	grid.add_theme_constant_override("v_separation", 8)
 	_content.add_child(grid)
-	for club in ClubCatalog.all():
+	for club in ClubCatalog.get_league_clubs(league_id):
 		var tile := _make_card(Color("#132a35"))
-		tile.custom_minimum_size = Vector2(0, 92)
+		tile.custom_minimum_size = Vector2(0, 84)
 		grid.add_child(tile)
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
 		tile.add_child(row)
 		var crest := PanelContainer.new()
-		crest.custom_minimum_size = Vector2(54, 54)
+		crest.custom_minimum_size = Vector2(50, 50)
 		crest.add_theme_stylebox_override("panel", _panel_style(Color(str(club.get("primary_color", "#176d58"))), 10))
 		row.add_child(crest)
-		var short_label := _label(str(club.get("short", "FC")), 12, Color("#ffffff"))
+		var short_label := _label(str(club.get("short", "FC")), 11, Color("#ffffff"))
 		short_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		crest.add_child(short_label)
 		var details := VBoxContainer.new()
@@ -314,11 +336,10 @@ func _show_clubs() -> void:
 		details.alignment = BoxContainer.ALIGNMENT_CENTER
 		details.add_theme_constant_override("separation", 2)
 		row.add_child(details)
-		details.add_child(_label(str(club.get("name", "")), 12, TEXT))
+		details.add_child(_label(str(club.get("name", "")), 11, TEXT))
 		details.add_child(_label(str(club.get("city", "")), 9, MUTED))
-		details.add_child(_label("MANAGER  •  %s" % ClubCatalog.get_manager(str(club.get("id", ""))), 8, ACCENT))
-		details.add_child(_label("GROUND  •  %s" % ClubCatalog.get_stadium(str(club.get("id", ""))), 8, MUTED))
-	_content.add_child(_label("Club data is fictionalized for gameplay. Official crests and likenesses are not included.", 9, MUTED))
+		details.add_child(_label("REP  •  %02d" % int(club.get("reputation", 50)), 8, ACCENT))
+	_content.add_child(_label("Real club names and competition participants; generated player squads, staff, ratings and wages are gameplay placeholders. Official crests and likenesses are not bundled.", 9, MUTED))
 
 func _show_settings() -> void:
 	_select_main_tab(4)
@@ -582,18 +603,24 @@ func _show_career_form() -> void:
 	club_scroll.add_child(club_box)
 	club_box.add_child(_label("CHOOSE YOUR FIRST CONTRACT", 16, ACCENT))
 	club_box.add_child(_label("Club and generated squad names are shown in English.", 12, MUTED))
+	_creator_league_select = OptionButton.new()
+	_creator_league_select.custom_minimum_size.y = 42
+	for league in ClubCatalog.all_leagues():
+		_creator_league_select.add_item("%s  •  %s" % [league.get("name", ""), league.get("country", "")])
+		_creator_league_select.set_item_metadata(_creator_league_select.item_count - 1, str(league.get("id", "")))
+	_add_creator_row(club_box, "CHOOSE LEAGUE", _creator_league_select)
+	_creator_league_select.item_selected.connect(_on_creator_league_changed)
 	_club_select = OptionButton.new()
 	_club_select.custom_minimum_size.y = 42
-	for club in ClubCatalog.all():
-		_club_select.add_item("%s  —  %s" % [club["name"], club["city"]])
-		_club_select.set_item_metadata(_club_select.item_count - 1, club["id"])
-	club_box.add_child(_club_select)
+	_add_creator_row(club_box, "STARTING CLUB", _club_select)
 	_creator_club_info = _label("", 13, TEXT)
 	var club_card := _make_card(Color("#102b2e"))
 	club_card.add_child(_creator_club_info)
 	club_box.add_child(club_card)
 	_club_select.item_selected.connect(_on_creator_club_changed)
-	_on_creator_club_changed(0)
+	if _creator_league_select.item_count > 0:
+		_creator_league_select.select(0)
+		_on_creator_league_changed(0)
 
 	var action_row := HBoxContainer.new()
 	_content.add_child(action_row)
@@ -651,13 +678,28 @@ func _update_creator_points() -> void:
 	_creator_points_label.add_theme_color_override("font_color", ACCENT if remaining >= 0 else Color("#ff817e"))
 
 
+func _on_creator_league_changed(index: int) -> void:
+	if _creator_league_select == null or _club_select == null:
+		return
+	var league_id := str(_creator_league_select.get_item_metadata(index))
+	_club_select.clear()
+	for club in ClubCatalog.get_league_clubs(league_id):
+		_club_select.add_item("%s  —  %s" % [club.get("name", ""), club.get("city", "")])
+		_club_select.set_item_metadata(_club_select.item_count - 1, str(club.get("id", "")))
+	if _club_select.item_count > 0:
+		_club_select.select(0)
+		_on_creator_club_changed(0)
+
+
 func _on_creator_club_changed(index: int) -> void:
 	if _club_select == null or _club_select.item_count == 0:
 		return
 	var club_id := str(_club_select.get_item_metadata(index))
 	var club := ClubCatalog.get_by_id(club_id)
-	_creator_club_info.text = "MANAGER  •  %s\nHOME GROUND  •  %s\nREPUTATION  •  %d" % [
-		ClubCatalog.get_manager(club_id), ClubCatalog.get_stadium(club_id), int(club.get("reputation", 65))
+	var league := ClubCatalog.get_league_by_id(str(club.get("league_id", "")))
+	_creator_club_info.text = "%s  •  %s\nMANAGER DATA  •  GAMEPLAY PLACEHOLDER\nHOME GROUND  •  %s\nREPUTATION ESTIMATE  •  %d" % [
+		str(league.get("name", "League")), str(league.get("country", "")),
+		ClubCatalog.get_stadium(club_id), int(club.get("reputation", 65))
 	]
 
 
@@ -769,6 +811,9 @@ func _show_dashboard() -> void:
 	var career: Dictionary = _active_profile.get("career", {})
 	var contract: Dictionary = career.get("contract", {})
 	var club_name := str(player.get("club_name", "Free agent"))
+	var league_id := str(player.get("league_id", ClubCatalog.get_league_id_for_club(str(player.get("club_id", "")))))
+	var league_data := ClubCatalog.get_league_by_id(league_id)
+	var season_weeks := ClubCatalog.get_season_weeks(league_id)
 
 	var heading := HBoxContainer.new()
 	_content.add_child(heading)
@@ -792,7 +837,7 @@ func _show_dashboard() -> void:
 	identity.alignment = BoxContainer.ALIGNMENT_CENTER
 	identity.add_theme_constant_override("separation", 5)
 	hero_row.add_child(identity)
-	identity.add_child(_label("CURRENT CLUB  •  %s" % str(player.get("position", "CM")), 10, ACCENT))
+	identity.add_child(_label("CURRENT CLUB  •  %s  •  %s" % [str(player.get("position", "CM")), str(league_data.get("name", "League"))], 10, ACCENT))
 	identity.add_child(_label(club_name, 24, TEXT))
 	identity.add_child(_label("%s  •  AGE %d  •  #%02d  •  %s FOOT" % [
 		str(player.get("nationality", "Unknown")),
@@ -812,7 +857,7 @@ func _show_dashboard() -> void:
 	rating_box.add_child(_label("%02d" % int(player.get("overall_rating", 1)), 35, ACCENT))
 
 	var metrics := GridContainer.new()
-	metrics.columns = 4
+	metrics.columns = 5
 	metrics.add_theme_constant_override("h_separation", 9)
 	metrics.add_theme_constant_override("v_separation", 0)
 	_content.add_child(metrics)
@@ -820,6 +865,7 @@ func _show_dashboard() -> void:
 	_add_metric(metrics, "MORALE", "%d%%" % int(player.get("morale", 65)), TEXT)
 	_add_metric(metrics, "FORM", "%d%%" % int(player.get("form", 50)), TEXT)
 	_add_metric(metrics, "TRAINING POINTS", "%d" % int(career.get("training_points", 0)), ACCENT)
+	_add_metric(metrics, "MANAGER TRUST", "%d%%" % int(career.get("manager_trust", 50)), TEXT)
 
 	var lower := GridContainer.new()
 	lower.columns = 2
@@ -866,10 +912,13 @@ func _show_dashboard() -> void:
 	season_body.add_theme_constant_override("separation", 7)
 	season_card.add_child(season_body)
 	season_body.add_child(_label("SEASON OVERVIEW", 10, ACCENT))
-	season_body.add_child(_label("WEEK %02d  /  38" % int(career.get("week", 1)), 18, TEXT))
+	season_body.add_child(_label("%s  •  WEEK %02d / %02d" % [
+		str(league_data.get("name", "LEAGUE")).to_upper(),
+		int(career.get("week", 1)), season_weeks
+	], 14, TEXT))
 	var week_bar := ProgressBar.new()
 	week_bar.min_value = 0
-	week_bar.max_value = 38
+	week_bar.max_value = season_weeks
 	week_bar.value = int(career.get("week", 1))
 	week_bar.show_percentage = false
 	week_bar.custom_minimum_size.y = 9
@@ -1077,16 +1126,78 @@ func _show_career_management() -> void:
 		_renew_contract(int(years_input.value), int(wage_input.value))
 	, true, 36)
 	transfer_page.add_child(_label("TRANSFER MARKET  •  SELECT A CLUB TO REVIEW ITS OFFER", 10, ACCENT))
+	var transfer_league_select := OptionButton.new()
+	for league in ClubCatalog.all_leagues():
+		transfer_league_select.add_item("%s  •  %s" % [league.get("name", ""), league.get("country", "")])
+		transfer_league_select.set_item_metadata(transfer_league_select.item_count - 1, str(league.get("id", "")))
+	transfer_page.add_child(transfer_league_select)
 	var transfer_grid := GridContainer.new()
 	transfer_grid.columns = 4
 	transfer_grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	transfer_grid.add_theme_constant_override("h_separation", 7)
 	transfer_grid.add_theme_constant_override("v_separation", 7)
 	transfer_page.add_child(transfer_grid)
-	for club in ClubCatalog.all():
-		if str(club["id"]) == club_id:
-			continue
-		_add_button_to(transfer_grid, str(club["name"]).to_upper(), _confirm_transfer.bind(str(club["id"])), false, 34)
+	var populate_transfer_grid := func(target_league_id: String) -> void:
+		for child in transfer_grid.get_children():
+			transfer_grid.remove_child(child)
+			child.queue_free()
+		for target_club in ClubCatalog.get_league_clubs(target_league_id):
+			var target_id := str(target_club.get("id", ""))
+			if target_id == club_id:
+				continue
+			_add_button_to(transfer_grid, str(target_club.get("name", "")).to_upper(), _confirm_transfer.bind(target_id), false, 34)
+	transfer_league_select.item_selected.connect(func(index: int) -> void:
+		populate_transfer_grid.call(str(transfer_league_select.get_item_metadata(index)))
+	)
+	if transfer_league_select.item_count > 0:
+		transfer_league_select.select(0)
+		populate_transfer_grid.call(str(transfer_league_select.get_item_metadata(0)))
+
+	var league_page := VBoxContainer.new()
+	league_page.add_theme_constant_override("separation", 6)
+	tabs.add_child(league_page)
+	tabs.set_tab_title(3, "LEAGUE TABLE")
+	var league_id := ClubCatalog.get_league_id_for_club(club_id)
+	var league_data := ClubCatalog.get_league_by_id(league_id)
+	league_page.add_child(_label("%s  •  %s  •  %d CLUBS" % [
+		str(league_data.get("name", "League")).to_upper(),
+		str(league_data.get("country", "")).to_upper(),
+		ClubCatalog.get_league_clubs(league_id).size()
+	], 11, ACCENT))
+	var table_grid := GridContainer.new()
+	table_grid.columns = 8
+	table_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	table_grid.add_theme_constant_override("h_separation", 6)
+	table_grid.add_theme_constant_override("v_separation", 3)
+	league_page.add_child(table_grid)
+	for header in ["POS", "CLUB", "MP", "W", "D", "L", "GD", "PTS"]:
+		table_grid.add_child(_label(header, 9, ACCENT))
+	var league_table: Array = career.get("league_table", [])
+	if league_table.is_empty():
+		league_table = LeagueSimulator.create_table(league_id)
+	for table_index in range(league_table.size()):
+		var row: Dictionary = league_table[table_index]
+		var club_label := _label(str(row.get("club_name", "")), 9, ACCENT if str(row.get("club_id", "")) == club_id else TEXT)
+		table_grid.add_child(_label("%02d" % (table_index + 1), 9, MUTED))
+		table_grid.add_child(club_label)
+		table_grid.add_child(_label(str(row.get("played", 0)), 9, TEXT))
+		table_grid.add_child(_label(str(row.get("won", 0)), 9, TEXT))
+		table_grid.add_child(_label(str(row.get("drawn", 0)), 9, TEXT))
+		table_grid.add_child(_label(str(row.get("lost", 0)), 9, TEXT))
+		table_grid.add_child(_label("%+d" % int(row.get("goal_difference", 0)), 9, TEXT))
+		table_grid.add_child(_label(str(row.get("points", 0)), 9, ACCENT))
+	var last_round: Dictionary = career.get("last_round", {})
+	if not last_round.is_empty():
+		league_page.add_child(_label("LATEST MATCHDAY  •  WEEK %02d" % int(last_round.get("week", 0)), 10, ACCENT))
+		for result in last_round.get("fixtures", []):
+			if bool(result.get("is_player_match", false)):
+				league_page.add_child(_label("%s  %d — %d  %s" % [
+					str(result.get("home_name", "")),
+					int(result.get("home_goals", 0)),
+					int(result.get("away_goals", 0)),
+					str(result.get("away_name", ""))
+				], 9, ACCENT))
+				break
 
 func _advance_week() -> void:
 	var result := CareerService.advance_week(_active_profile)
