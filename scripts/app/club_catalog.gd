@@ -114,6 +114,10 @@ static func get_stadium(club_id: String) -> String:
 	return str(STADIUMS.get(club_id, "City Stadium"))
 
 
+static func generate_player_name() -> String:
+	return "%s %s" % [FIRST_NAMES[randi_range(0, FIRST_NAMES.size() - 1)], LAST_NAMES[randi_range(0, LAST_NAMES.size() - 1)]]
+
+
 static func get_squad(club_id: String) -> Array[Dictionary]:
 	var club := get_by_id(club_id)
 	var squad: Array[Dictionary] = []

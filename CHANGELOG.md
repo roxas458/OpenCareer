@@ -4,6 +4,7 @@
 
 ### Added
 - Replaced the basic player form with a four-tab creator: identity, physical profile, attributes, and starting club.
+- Added a random English-name generator for the created footballer.
 - Added age, height, weight, preferred foot, shirt number, editable core attributes, and a 430-point starting-attribute budget.
 - Upgraded local career saves to schema v5 with automatic migration from existing v4 careers.
 - Changed RPL club display names, cities, initials, generated squad members, and generated coaching staff to English.

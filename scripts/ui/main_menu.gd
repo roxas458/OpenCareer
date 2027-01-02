@@ -439,9 +439,14 @@ func _show_career_form() -> void:
 	identity.add_child(_label("PLAYER NAME", 11, MUTED))
 	_name_input = LineEdit.new()
 	_name_input.placeholder_text = "e.g. Alex Carter"
+	_name_input.text = ClubCatalog.generate_player_name()
 	_name_input.max_length = 32
 	_name_input.custom_minimum_size.y = 40
-	identity.add_child(_name_input)
+	var name_row := HBoxContainer.new()
+	name_row.add_theme_constant_override("separation", 10)
+	name_row.add_child(_name_input)
+	_add_button_to(name_row, GameLocalization.translate_text("GENERATE NAME"), _generate_player_name, false, 40)
+	identity.add_child(name_row)
 	identity.add_child(_label("NATIONALITY", 11, MUTED))
 	_nationality_input = LineEdit.new()
 	_nationality_input.text = "England"
@@ -607,6 +612,11 @@ func _on_creator_club_changed(index: int) -> void:
 	_creator_club_info.text = "MANAGER  •  %s\nHOME GROUND  •  %s\nREPUTATION  •  %d" % [
 		ClubCatalog.get_manager(club_id), ClubCatalog.get_stadium(club_id), int(club.get("reputation", 65))
 	]
+
+
+func _generate_player_name() -> void:
+	if _name_input != null:
+		_name_input.text = ClubCatalog.generate_player_name()
 
 
 func _create_player() -> void:

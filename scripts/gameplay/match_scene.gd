@@ -693,7 +693,7 @@ func _set_formation(index: int) -> void:
 	var player_is_goalkeeper := str(_career.get("player", {}).get("position", "ST")) == "GK"
 	var player_spot_index := -1 if player_is_goalkeeper else _select_player_spot_index(spots)
 	if _player != null:
-		var player_spot := Vector3(0.0, 0.0, FIELD_LENGTH / 2.0 - 2.0) if player_is_goalkeeper else spots[player_spot_index]
+		var player_spot: Vector3 = Vector3(0.0, 0.0, FIELD_LENGTH / 2.0 - 2.0) if player_is_goalkeeper else spots[player_spot_index]
 		_player.position = player_spot
 		_player.set_meta("home_position",player_spot)
 	if _ball != null:
