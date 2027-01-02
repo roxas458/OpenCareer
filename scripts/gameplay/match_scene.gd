@@ -8,9 +8,10 @@ const TACTICS = preload("res://scripts/gameplay/team_tactics.gd")
 const MatchRules = preload("res://scripts/gameplay/match_rules.gd")
 const CLUB_CATALOG = preload("res://scripts/app/club_catalog.gd")
 
-const FIELD_WIDTH := 68.0
-const FIELD_LENGTH := 100.0
-const MATCH_DURATION := 180.0
+const FIELD_WIDTH := 76.0
+const FIELD_LENGTH := 112.0
+const TEAM_PLAYER_COUNT := 11
+const MATCH_DURATION := 240.0
 
 var _player: CharacterBody3D
 var _home_ai: Array[CharacterBody3D] = []
@@ -92,9 +93,14 @@ func _physics_process(delta: float) -> void:
 		_out_restart_cooldown = maxf(0.0,_out_restart_cooldown-delta)
 		if _out_restart_cooldown <= 0.0 and (absf(_ball.global_position.x) > FIELD_WIDTH/2.0 or absf(_ball.global_position.z) > FIELD_LENGTH/2.0 or _ball.global_position.y < -2.0):
 			_handle_ball_out()
-	if _camera_rig != null and _player != null:
-		var target := _player.global_position.lerp(_ball.global_position,0.25)
-		_camera_rig.global_position = _camera_rig.global_position.lerp(Vector3(target.x,0.0,target.z),1.0-exp(-5.0*delta))
+	if _camera_rig != null and _player != null and _ball != null:
+		var target := _player.global_position.lerp(_ball.global_position, 0.62)
+		if _camera_mode == 0:
+			# Broadcast camera stays on the sideline and pans only along the length of the pitch.
+			var follow_z := clampf(target.z * 0.24, -16.0, 16.0)
+			_camera_rig.global_position = _camera_rig.global_position.lerp(Vector3(0.0, 0.0, follow_z), 1.0 - exp(-2.2 * delta))
+		else:
+			_camera_rig.global_position = _camera_rig.global_position.lerp(Vector3(target.x, 0.0, target.z), 1.0 - exp(-5.0 * delta))
 	if Input.is_action_just_pressed("restart_match") and _match_finished:
 		_restart_match()
 	if not _match_finished:
@@ -164,26 +170,29 @@ func _build_pitch() -> void:
 	_add_box("Pitch",Vector3(0.0,-0.5,0.0),Vector3(FIELD_WIDTH,1.0,FIELD_LENGTH),Color("#397d55"),true)
 	_add_box("LeftBoundary",Vector3(-FIELD_WIDTH/2.0,0.3,0.0),Vector3(0.5,1.0,FIELD_LENGTH),Color("#244c38"),true)
 	_add_box("RightBoundary",Vector3(FIELD_WIDTH/2.0,0.3,0.0),Vector3(0.5,1.0,FIELD_LENGTH),Color("#244c38"),true)
-	for side_x in [-18.8,18.8]:
+	var boundary_half_width := FIELD_WIDTH * 0.5 - 15.15
+	for side_x in [-boundary_half_width, boundary_half_width]:
 		_add_box("FarBoundary",Vector3(side_x,0.3,-FIELD_LENGTH/2.0),Vector3(30.3,1.0,0.5),Color("#244c38"),true)
 		_add_box("NearBoundary",Vector3(side_x,0.3,FIELD_LENGTH/2.0),Vector3(30.3,1.0,0.5),Color("#244c38"),true)
 
 	_add_line(Vector3(0.0,0.015,0.0),Vector3(FIELD_WIDTH,0.025,0.08),Color("#e7f0e9"))
-	_add_line(Vector3(0.0,0.015,-FIELD_LENGTH/2.0+16.5),Vector3(40.3,0.025,0.07),Color("#e7f0e9"))
-	_add_line(Vector3(0.0,0.015,FIELD_LENGTH/2.0-16.5),Vector3(40.3,0.025,0.07),Color("#e7f0e9"))
+	var penalty_half_width := FIELD_WIDTH * 0.2963
+	var goal_area_half_width := FIELD_WIDTH * 0.1346
+	_add_line(Vector3(0.0,0.015,-FIELD_LENGTH/2.0+16.5),Vector3(penalty_half_width*2.0,0.025,0.07),Color("#e7f0e9"))
+	_add_line(Vector3(0.0,0.015,FIELD_LENGTH/2.0-16.5),Vector3(penalty_half_width*2.0,0.025,0.07),Color("#e7f0e9"))
 	var pitch_detail := int(GameSettings.get_setting("pitch_detail", 2))
 	var stripe_count := 8 if pitch_detail <= 0 else (14 if pitch_detail == 1 else 20)
-	var stripe_width := 95.0 / float(stripe_count)
+	var stripe_width := (FIELD_LENGTH - 6.0) / float(stripe_count)
 	for stripe in range(stripe_count):
-		var stripe_z := -47.5 + (float(stripe) + 0.5) * stripe_width
-		_add_box("GrassStripe",Vector3(0.0,0.004,stripe_z),Vector3(67.4,0.008,stripe_width-0.05),Color("#43875b") if stripe%2 == 0 else Color("#397d55"),false)
+		var stripe_z := -(FIELD_LENGTH - 6.0) * 0.5 + (float(stripe) + 0.5) * stripe_width
+		_add_box("GrassStripe",Vector3(0.0,0.004,stripe_z),Vector3(FIELD_WIDTH-0.6,0.008,stripe_width-0.05),Color("#43875b") if stripe%2 == 0 else Color("#397d55"),false)
 	_add_circle(Vector3(0.0,0.025,0.0),9.15,Color("#e7f0e9"))
 	for end_sign in [-1.0,1.0]:
-		for edge_x in [-20.15,20.15]:
+		for edge_x in [-penalty_half_width,penalty_half_width]:
 			_add_line(Vector3(edge_x,0.025,end_sign*(FIELD_LENGTH/2.0-8.25)),Vector3(0.07,0.025,16.5),Color("#e7f0e9"))
-		for edge_x in [-9.15,9.15]:
+		for edge_x in [-goal_area_half_width,goal_area_half_width]:
 			_add_line(Vector3(edge_x,0.025,end_sign*(FIELD_LENGTH/2.0-2.75)),Vector3(0.07,0.025,5.5),Color("#e7f0e9"))
-		_add_line(Vector3(0.0,0.025,end_sign*(FIELD_LENGTH/2.0-5.5)),Vector3(18.3,0.025,0.07),Color("#e7f0e9"))
+		_add_line(Vector3(0.0,0.025,end_sign*(FIELD_LENGTH/2.0-5.5)),Vector3(goal_area_half_width*2.0,0.025,0.07),Color("#e7f0e9"))
 	_add_goal(-FIELD_LENGTH/2.0+0.6)
 	_add_goal(FIELD_LENGTH/2.0-0.6)
 	_add_goal_sensor(-FIELD_LENGTH/2.0+0.5,true)
@@ -220,13 +229,13 @@ func _build_stadium_details() -> void:
 	_add_box("NorthRoof", Vector3(0.0, 11.6, -FIELD_LENGTH / 2.0 - 6.1), Vector3(FIELD_WIDTH + 12.0, 0.75, 9.0), Color("#263b48"), false)
 	_add_box("SouthRoof", Vector3(0.0, 11.6, FIELD_LENGTH / 2.0 + 6.1), Vector3(FIELD_WIDTH + 12.0, 0.75, 9.0), Color("#263b48"), false)
 	for side in [-1.0, 1.0]:
-		for z in [-42.0, -21.0, 0.0, 21.0, 42.0]:
-			_add_box("RoofSupport", Vector3(side * 40.2, 7.0, z), Vector3(0.5, 7.0, 0.5), Color("#71828a"), false)
-		_add_box("LEDAdvertisingBoard", Vector3(side * 34.7, 0.72, 0.0), Vector3(0.28, 0.9, FIELD_LENGTH - 8.0), Color("#1b8f82"), false)
+		for z in [-FIELD_LENGTH*0.42, -FIELD_LENGTH*0.21, 0.0, FIELD_LENGTH*0.21, FIELD_LENGTH*0.42]:
+			_add_box("RoofSupport", Vector3(side * (FIELD_WIDTH/2.0 + 6.2), 7.0, z), Vector3(0.5, 7.0, 0.5), Color("#71828a"), false)
+		_add_box("LEDAdvertisingBoard", Vector3(side * (FIELD_WIDTH/2.0 + 0.7), 0.72, 0.0), Vector3(0.28, 0.9, FIELD_LENGTH - 8.0), Color("#1b8f82"), false)
 	for end in [-1.0, 1.0]:
-		_add_box("EndAdvertisingBoard", Vector3(0.0, 0.72, end * 50.7), Vector3(FIELD_WIDTH - 8.0, 0.9, 0.28), Color("#1b8f82"), false)
-	for flag_x in [-32.2, 32.2]:
-		for flag_z in [-48.0, 48.0]:
+		_add_box("EndAdvertisingBoard", Vector3(0.0, 0.72, end * (FIELD_LENGTH/2.0 + 0.7)), Vector3(FIELD_WIDTH - 8.0, 0.9, 0.28), Color("#1b8f82"), false)
+	for flag_x in [-FIELD_WIDTH/2.0+0.8, FIELD_WIDTH/2.0-0.8]:
+		for flag_z in [-FIELD_LENGTH/2.0+0.8, FIELD_LENGTH/2.0-0.8]:
 			var pole := MeshInstance3D.new()
 			var pole_mesh := CylinderMesh.new()
 			pole_mesh.top_radius = 0.025
@@ -238,14 +247,16 @@ func _build_stadium_details() -> void:
 			add_child(pole)
 			_add_box("CornerFlag", Vector3(flag_x + 0.22, 1.25, flag_z), Vector3(0.42, 0.28, 0.06), Color("#e25c4c"), false)
 	for side in [-1.0, 1.0]:
-		_add_box("DugoutFloor", Vector3(side * 36.3, 0.35, 0.0), Vector3(3.0, 0.3, 12.0), Color("#253b45"), false)
-		_add_box("DugoutRoof", Vector3(side * 36.3, 2.2, 0.0), Vector3(3.4, 0.25, 12.4), Color("#182b35"), false)
+		var technical_x := side * (FIELD_WIDTH/2.0 + 2.3)
+		_add_box("DugoutFloor", Vector3(technical_x, 0.35, 0.0), Vector3(3.0, 0.3, 12.0), Color("#253b45"), false)
+		_add_box("DugoutRoof", Vector3(technical_x, 2.2, 0.0), Vector3(3.4, 0.25, 12.4), Color("#182b35"), false)
 		for seat in range(5):
-			_add_box("DugoutSeat", Vector3(side * 36.3, 1.0, -4.5 + float(seat) * 2.25), Vector3(2.2, 0.7, 1.5), Color("#315765"), false)
-	_add_staff_figure(Vector3(-35.5, 0.0, 7.5), Color("#172a38"), CLUB_CATALOG.get_manager(_home_club_id))
-	_add_staff_figure(Vector3(35.5, 0.0, -7.5), Color("#252934"), CLUB_CATALOG.get_manager(_away_club_id))
-	_add_box("ScoreboardFrame", Vector3(0.0, 15.0, -58.0), Vector3(16.0, 5.2, 1.0), Color("#142a36"), false)
-	_add_box("ScoreboardScreen", Vector3(0.0, 15.0, -57.42), Vector3(14.2, 3.5, 0.12), Color("#193e48"), false)
+			_add_box("DugoutSeat", Vector3(technical_x, 1.0, -4.5 + float(seat) * 2.25), Vector3(2.2, 0.7, 1.5), Color("#315765"), false)
+	_add_staff_figure(Vector3(-FIELD_WIDTH/2.0-1.6, 0.0, 7.5), Color("#172a38"), CLUB_CATALOG.get_manager(_home_club_id))
+	_add_staff_figure(Vector3(FIELD_WIDTH/2.0+1.6, 0.0, -7.5), Color("#252934"), CLUB_CATALOG.get_manager(_away_club_id))
+	var scoreboard_z := -FIELD_LENGTH/2.0 - 8.0
+	_add_box("ScoreboardFrame", Vector3(0.0, 15.0, scoreboard_z), Vector3(16.0, 5.2, 1.0), Color("#142a36"), false)
+	_add_box("ScoreboardScreen", Vector3(0.0, 15.0, scoreboard_z + 0.58), Vector3(14.2, 3.5, 0.12), Color("#193e48"), false)
 
 
 func _make_material(color: Color) -> StandardMaterial3D:
@@ -377,7 +388,7 @@ func _build_ball() -> void:
 
 func _build_camera() -> void:
 	_camera_rig = Node3D.new()
-	_camera_rig.position = Vector3(0.0,0.0,9.0)
+	_camera_rig.position = Vector3.ZERO
 	add_child(_camera_rig)
 	_camera = Camera3D.new()
 	_camera.current = true
@@ -390,23 +401,28 @@ func _set_camera_mode(mode: int) -> void:
 	if _camera == null:
 		return
 	var offsets := [
-		Vector3(0.0, 24.0, 29.0),
-		Vector3(0.0, 15.0, 21.0),
-		Vector3(0.0, 43.0, 7.0),
-		Vector3(0.0, 8.0, 13.0)
+		Vector3(-88.0, 52.0, 0.0),
+		Vector3(0.0, 25.0, 33.0),
+		Vector3(0.0, 67.0, 2.0),
+		Vector3(0.0, 10.0, 16.0)
 	]
 	var targets := [
-		Vector3(0.0, 0.0, -6.0),
-		Vector3(0.0, 0.0, -7.0),
-		Vector3(0.0, 0.0, -4.0),
-		Vector3(0.0, 1.2, -5.0)
+		Vector3.ZERO,
+		Vector3(0.0, 0.0, -5.0),
+		Vector3.ZERO,
+		Vector3(0.0, 1.2, -3.0)
 	]
-	var fovs := [68.0, 54.0, 72.0, 82.0]
+	var fovs := [68.0, 58.0, 72.0, 82.0]
 	_camera.position = offsets[_camera_mode]
-	_camera.fov = fovs[_camera_mode]
+	if _camera_mode == 0:
+		_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+		_camera.size = 82.0
+	else:
+		_camera.projection = Camera3D.PROJECTION_PERSPECTIVE
+		_camera.fov = fovs[_camera_mode]
 	_camera.look_at(_camera_rig.to_global(targets[_camera_mode]), Vector3.UP)
 	if _camera_mode_label != null:
-		_camera_mode_label.text = ["BROADCAST", "TELE", "TACTICAL", "PLAYER CAM"][_camera_mode]
+		_camera_mode_label.text = ["BROADCAST • SIDELINE", "TELE", "TACTICAL", "PLAYER CAM"][_camera_mode]
 
 
 func _build_hud() -> void:
@@ -709,6 +725,10 @@ func _set_formation(index: int) -> void:
 	for spot in spots:
 		var mirrored := Vector3(-spot.x,0.0,-spot.z)
 		_spawn_ai(mirrored,false)
+	var home_total := _home_ai.size() + 1 + (0 if player_is_goalkeeper else 1)
+	var away_total := _away_ai.size() + 1
+	if home_total != TEAM_PLAYER_COUNT or away_total != TEAM_PLAYER_COUNT:
+		push_error("Invalid match line-up: expected 11 players on each team, got %d v %d." % [home_total, away_total])
 	var home_roster: Array[CharacterBody3D] = [_player]
 	home_roster.append_array(_home_ai)
 	for agent in _home_ai:
@@ -771,7 +791,9 @@ func _spawn_ai(spot: Vector3, home: bool) -> void:
 		agent.set("shirt_number", member_index + 20)
 	agent.position = spot
 	agent.set("home_position",spot)
-	agent.set("goal_position",Vector3(0,0,-48 if home else 48))
+	var attacking_goal_z := -FIELD_LENGTH/2.0 + 2.0 if home else FIELD_LENGTH/2.0 - 2.0
+	agent.set("goal_position",Vector3(0.0,0.0,attacking_goal_z))
+	agent.set("attack_direction",Vector3(0.0,0.0,-1.0) if home else Vector3(0.0,0.0,1.0))
 	agent.set("team_color",_home_team_color if home else _away_team_color)
 	agent.set("team_id","home" if home else "away")
 	agent.set("pressing",false)
@@ -785,22 +807,49 @@ func _spawn_ai(spot: Vector3, home: bool) -> void:
 
 
 func _assign_press(team: Array[CharacterBody3D], home: bool) -> void:
-	var owner = _ball.get("ball_owner")
-	if (home and owner == _player) or team.has(owner):
-		for agent in team:
-			agent.set("pressing",false)
-		return
-	var nearest: CharacterBody3D = null
-	var distance := INF
+	var owner: Variant = _ball.get("ball_owner")
+	var team_id := "home" if home else "away"
+	var owner_team := str(owner.get("team_id")) if owner != null and is_instance_valid(owner) else ""
+	var should_press := owner == null or owner_team != team_id
+	var nearest: CharacterBody3D
+	var nearest_distance := INF
 	for agent in team:
 		var candidate := agent.global_position.distance_squared_to(_ball.global_position)
-		if candidate < distance:
-			distance = candidate
+		if candidate < nearest_distance:
+			nearest_distance = candidate
 			nearest = agent
-	if home and _player.global_position.distance_squared_to(_ball.global_position) < distance:
+	# When the user controls an outfield player, that player is the first defender.
+	var player_is_goalkeeper := str(_career.get("player", {}).get("position", "ST")) == "GK"
+	if home and not player_is_goalkeeper and _player.global_position.distance_squared_to(_ball.global_position) < nearest_distance:
 		nearest = null
+
+	var rivals: Array[CharacterBody3D] = []
+	if home:
+		rivals.assign(_away_ai)
+	else:
+		rivals.assign(_home_ai)
+		rivals.append(_player)
+	var assigned_rivals: Dictionary = {}
 	for agent in team:
-		agent.set("pressing",agent == nearest)
+		agent.set("pressing", should_press and agent == nearest)
+		var best_marker: CharacterBody3D
+		var best_distance := INF
+		if should_press and agent == nearest:
+			agent.set("mark_target", null)
+			continue
+		for rival in rivals:
+			if not is_instance_valid(rival) or rival == owner:
+				continue
+			var rival_id := rival.get_instance_id()
+			if assigned_rivals.has(rival_id):
+				continue
+			var candidate := agent.global_position.distance_squared_to(rival.global_position)
+			if candidate < best_distance:
+				best_distance = candidate
+				best_marker = rival
+		agent.set("mark_target", best_marker)
+		if best_marker != null:
+			assigned_rivals[best_marker.get_instance_id()] = true
 
 
 
