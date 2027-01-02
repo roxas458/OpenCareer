@@ -249,6 +249,12 @@ static func _migrate_profile(profile: Dictionary) -> Dictionary:
 			career["league_table"] = LeagueSimulator.create_table(league_id)
 			career["league_results"] = []
 			career["last_round"] = {}
+			var migrated_week := int(career.get("week", 1))
+			var new_season_length := ClubCatalog.get_season_weeks(league_id)
+			if migrated_week > new_season_length:
+				career["season"] = int(career.get("season", 1)) + 1
+				career["week"] = 1
+				career["training_points"] = maxi(3, int(career.get("training_points", 0)))
 			version = 6
 		elif typeof(career.get("league_table", null)) != TYPE_ARRAY or career.get("league_table", []).is_empty():
 			career["league_table"] = LeagueSimulator.create_table(league_id)

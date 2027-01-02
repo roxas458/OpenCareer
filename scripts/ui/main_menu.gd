@@ -1150,8 +1150,14 @@ func _show_career_management() -> void:
 		populate_transfer_grid.call(str(transfer_league_select.get_item_metadata(index)))
 	)
 	if transfer_league_select.item_count > 0:
-		transfer_league_select.select(0)
-		populate_transfer_grid.call(str(transfer_league_select.get_item_metadata(0)))
+		var current_league_index := 0
+		var current_league_id := ClubCatalog.get_league_id_for_club(club_id)
+		for option_index in range(transfer_league_select.item_count):
+			if str(transfer_league_select.get_item_metadata(option_index)) == current_league_id:
+				current_league_index = option_index
+				break
+		transfer_league_select.select(current_league_index)
+		populate_transfer_grid.call(str(transfer_league_select.get_item_metadata(current_league_index)))
 
 	var league_page := VBoxContainer.new()
 	league_page.add_theme_constant_override("separation", 6)
