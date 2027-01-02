@@ -247,7 +247,7 @@ func _build_stadium_details() -> void:
 			add_child(pole)
 			_add_box("CornerFlag", Vector3(flag_x + 0.22, 1.25, flag_z), Vector3(0.42, 0.28, 0.06), Color("#e25c4c"), false)
 	for side in [-1.0, 1.0]:
-		var technical_x := side * (FIELD_WIDTH/2.0 + 2.3)
+		var technical_x: float = side * (FIELD_WIDTH/2.0 + 2.3)
 		_add_box("DugoutFloor", Vector3(technical_x, 0.35, 0.0), Vector3(3.0, 0.3, 12.0), Color("#253b45"), false)
 		_add_box("DugoutRoof", Vector3(technical_x, 2.2, 0.0), Vector3(3.4, 0.25, 12.4), Color("#182b35"), false)
 		for seat in range(5):
