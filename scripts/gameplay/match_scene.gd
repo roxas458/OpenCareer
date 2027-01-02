@@ -58,6 +58,7 @@ func _ready() -> void:
 	_setup_input()
 	_build_pitch()
 	_build_players()
+	_build_stadium_details()
 	_apply_career_attributes()
 	_build_ball()
 	_build_camera()
@@ -200,7 +201,6 @@ func _build_pitch() -> void:
 			lamp.omni_range = 38.0
 			lamp.shadow_enabled = false
 			add_child(lamp)
-	_build_stadium_details()
 
 
 func _build_stadium_details() -> void:
@@ -684,7 +684,8 @@ func _set_formation(index: int) -> void:
 	_formation_name = TACTICS.names()[_formation_index]
 	var spots: Array = TACTICS.positions(_formation_name)
 	if _player != null:
-		var player_spot: Vector3 = spots[spots.size()-1]
+		var player_spot_index := _select_player_spot_index(spots)
+		var player_spot: Vector3 = spots[player_spot_index]
 		_player.position = player_spot
 		_player.set_meta("home_position",player_spot)
 	if _ball != null:
@@ -693,8 +694,9 @@ func _set_formation(index: int) -> void:
 		agent.queue_free()
 	_home_ai.clear()
 	_away_ai.clear()
-	for index_spot in range(spots.size()-1):
-		_spawn_ai(spots[index_spot],true)
+	for index_spot in range(spots.size()):
+		if index_spot != player_spot_index:
+			_spawn_ai(spots[index_spot],true)
 	for spot in spots:
 		var mirrored := Vector3(-spot.x,0.0,-spot.z)
 		_spawn_ai(mirrored,false)
@@ -713,6 +715,39 @@ func _set_formation(index: int) -> void:
 			for agent in _home_ai + _away_ai:
 				agent.set("ball",_ball)
 	_show_message("FORMATION  " + _formation_name)
+
+
+func _select_player_spot_index(spots: Array) -> int:
+	var position := str(_career.get("player", {}).get("position", "ST"))
+	var target := Vector3(0.0, 0.0, -24.0)
+	match position:
+		"ST":
+			target = Vector3(0.0, 0.0, -24.0)
+		"LW":
+			target = Vector3(-15.0, 0.0, -23.0)
+		"RW":
+			target = Vector3(15.0, 0.0, -23.0)
+		"CAM":
+			target = Vector3(0.0, 0.0, -11.0)
+		"CM":
+			target = Vector3(0.0, 0.0, 0.0)
+		"CDM":
+			target = Vector3(0.0, 0.0, 7.0)
+		"LB":
+			target = Vector3(-18.0, 0.0, 17.0)
+		"RB":
+			target = Vector3(18.0, 0.0, 17.0)
+		"CB", "GK":
+			target = Vector3(0.0, 0.0, 19.0)
+	var best_index := 0
+	var best_distance := INF
+	for index in range(spots.size()):
+		var spot: Vector3 = spots[index]
+		var distance := Vector2(spot.x - target.x, spot.z - target.z).length_squared()
+		if distance < best_distance:
+			best_distance = distance
+			best_index = index
+	return best_index
 
 
 func _spawn_ai(spot: Vector3, home: bool) -> void:
