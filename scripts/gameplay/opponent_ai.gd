@@ -8,6 +8,8 @@ var goal_position := Vector3(0.0,0.0,22.0)
 var move_speed := 4.7
 var home_position := Vector3.ZERO
 var team_color := Color("#e66b62")
+var shirt_number := 0
+var player_name := ""
 var pressing := false
 var team_id := "away"
 var teammates: Array[CharacterBody3D] = []
@@ -32,7 +34,7 @@ func _ready() -> void:
 	collision.position.y = 0.9
 	add_child(collision)
 	_animation_quality = int(GameSettings.get_setting("animation_quality", 2))
-	var model: Dictionary = MODEL_FACTORY.create(team_color)
+	var model: Dictionary = MODEL_FACTORY.create(team_color, false, shirt_number, player_name)
 	add_child(model["root"])
 	_visual = model["torso"]
 	_left_leg = model["left_leg"]

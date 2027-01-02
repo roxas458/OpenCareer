@@ -23,6 +23,12 @@ var _opponent_keeper: CharacterBody3D
 var _ball: RigidBody3D
 var _camera_rig: Node3D
 var _camera: Camera3D
+var _camera_mode := 0
+var _camera_mode_label: Label
+var _home_club_id := "zenit"
+var _away_club_id := "krasnodar"
+var _home_team_short := "HOME"
+var _away_team_short := "AWAY"
 var _hud_score: Label
 var _hud_clock: Label
 var _hud_stamina: ProgressBar
@@ -91,6 +97,8 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("restart_match") and _match_finished:
 		_restart_match()
 	if not _match_finished:
+		if Input.is_action_just_pressed("camera_cycle"):
+			_set_camera_mode((_camera_mode + 1) % 4)
 		if Input.is_action_just_pressed("formation_442"):
 			_set_formation(0)
 		elif Input.is_action_just_pressed("formation_433"):
@@ -115,6 +123,7 @@ func _setup_input() -> void:
 	_add_key_action("formation_433",KEY_2)
 	_add_key_action("formation_4231",KEY_3)
 	_add_key_action("tackle",KEY_F)
+	_add_key_action("camera_cycle",KEY_TAB)
 
 
 func _add_key_action(action: String, keycode: Key) -> void:
@@ -191,6 +200,89 @@ func _build_pitch() -> void:
 			lamp.omni_range = 38.0
 			lamp.shadow_enabled = false
 			add_child(lamp)
+	_build_stadium_details()
+
+
+func _build_stadium_details() -> void:
+	var detail := int(GameSettings.get_setting("pitch_detail", 2))
+	var seat_rows := 2 if detail <= 0 else (4 if detail == 1 else 6)
+	var seat_colors := [Color("#315765"), Color("#3d6670"), Color("#274a58"), Color("#456b72")]
+	for row in range(seat_rows):
+		var y := 4.25 + float(row) * 0.62
+		var inset := float(row) * 0.52
+		for side in [-1.0, 1.0]:
+			_add_box("SideStandTier", Vector3(side * (FIELD_WIDTH / 2.0 + 1.5 + inset), y, 0.0),
+				Vector3(1.15, 0.42, FIELD_LENGTH - 6.0), seat_colors[row % seat_colors.size()], false)
+			_add_box("EndStandTier", Vector3(0.0, y, side * (FIELD_LENGTH / 2.0 + 1.5 + inset)),
+				Vector3(FIELD_WIDTH - 4.0, 0.42, 1.15), seat_colors[(row + 1) % seat_colors.size()], false)
+	_add_box("WestRoof", Vector3(-FIELD_WIDTH / 2.0 - 6.1, 11.6, 0.0), Vector3(9.0, 0.75, FIELD_LENGTH + 12.0), Color("#263b48"), false)
+	_add_box("EastRoof", Vector3(FIELD_WIDTH / 2.0 + 6.1, 11.6, 0.0), Vector3(9.0, 0.75, FIELD_LENGTH + 12.0), Color("#263b48"), false)
+	_add_box("NorthRoof", Vector3(0.0, 11.6, -FIELD_LENGTH / 2.0 - 6.1), Vector3(FIELD_WIDTH + 12.0, 0.75, 9.0), Color("#263b48"), false)
+	_add_box("SouthRoof", Vector3(0.0, 11.6, FIELD_LENGTH / 2.0 + 6.1), Vector3(FIELD_WIDTH + 12.0, 0.75, 9.0), Color("#263b48"), false)
+	for side in [-1.0, 1.0]:
+		for z in [-42.0, -21.0, 0.0, 21.0, 42.0]:
+			_add_box("RoofSupport", Vector3(side * 40.2, 7.0, z), Vector3(0.5, 7.0, 0.5), Color("#71828a"), false)
+		_add_box("LEDAdvertisingBoard", Vector3(side * 34.7, 0.72, 0.0), Vector3(0.28, 0.9, FIELD_LENGTH - 8.0), Color("#1b8f82"), false)
+	for end in [-1.0, 1.0]:
+		_add_box("EndAdvertisingBoard", Vector3(0.0, 0.72, end * 50.7), Vector3(FIELD_WIDTH - 8.0, 0.9, 0.28), Color("#1b8f82"), false)
+	for flag_x in [-32.2, 32.2]:
+		for flag_z in [-48.0, 48.0]:
+			var pole := MeshInstance3D.new()
+			var pole_mesh := CylinderMesh.new()
+			pole_mesh.top_radius = 0.025
+			pole_mesh.bottom_radius = 0.035
+			pole_mesh.height = 1.5
+			pole.mesh = pole_mesh
+			pole.position = Vector3(flag_x, 0.75, flag_z)
+			pole.material_override = _make_material(Color("#e8ece8"))
+			add_child(pole)
+			_add_box("CornerFlag", Vector3(flag_x + 0.22, 1.25, flag_z), Vector3(0.42, 0.28, 0.06), Color("#e25c4c"), false)
+	for side in [-1.0, 1.0]:
+		_add_box("DugoutFloor", Vector3(side * 36.3, 0.35, 0.0), Vector3(3.0, 0.3, 12.0), Color("#253b45"), false)
+		_add_box("DugoutRoof", Vector3(side * 36.3, 2.2, 0.0), Vector3(3.4, 0.25, 12.4), Color("#182b35"), false)
+		for seat in range(5):
+			_add_box("DugoutSeat", Vector3(side * 36.3, 1.0, -4.5 + float(seat) * 2.25), Vector3(2.2, 0.7, 1.5), Color("#315765"), false)
+	_add_staff_figure(Vector3(-35.5, 0.0, 7.5), Color("#172a38"), "HOME MANAGER")
+	_add_staff_figure(Vector3(35.5, 0.0, -7.5), Color("#252934"), "AWAY MANAGER")
+	_add_box("ScoreboardFrame", Vector3(0.0, 15.0, -58.0), Vector3(16.0, 5.2, 1.0), Color("#142a36"), false)
+	_add_box("ScoreboardScreen", Vector3(0.0, 15.0, -57.42), Vector3(14.2, 3.5, 0.12), Color("#193e48"), false)
+
+
+func _make_material(color: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.8
+	return material
+
+
+func _add_staff_figure(at: Vector3, suit_color: Color, role: String) -> void:
+	var staff := Node3D.new()
+	staff.position = at
+	add_child(staff)
+	var body := MeshInstance3D.new()
+	var body_mesh := CapsuleMesh.new()
+	body_mesh.radius = 0.22
+	body_mesh.height = 0.92
+	body.mesh = body_mesh
+	body.position.y = 0.92
+	body.material_override = _make_material(suit_color)
+	staff.add_child(body)
+	var head := MeshInstance3D.new()
+	var head_mesh := SphereMesh.new()
+	head_mesh.radius = 0.16
+	head.mesh = head_mesh
+	head.position.y = 1.52
+	head.material_override = _make_material(Color("#d8ad8b"))
+	staff.add_child(head)
+	var tag := Label3D.new()
+	tag.text = role
+	tag.position = Vector3(0.0, 2.0, 0.0)
+	tag.font_size = 18
+	tag.pixel_size = 0.008
+	tag.modulate = Color("#ffffff")
+	tag.outline_size = 5
+	tag.outline_modulate = Color("#101820")
+	staff.add_child(tag)
 
 
 func _build_players() -> void:
@@ -198,13 +290,30 @@ func _build_players() -> void:
 	_player.name = "PlayerFootballer"
 	_player.set_script(PLAYER_SCRIPT)
 	var player_data: Dictionary = _career.get("player", {})
-	var club_data: Dictionary = CLUB_CATALOG.get_by_id(str(player_data.get("club_id", "zenit")))
+	_home_club_id = str(player_data.get("club_id", "zenit"))
+	var club_data: Dictionary = CLUB_CATALOG.get_by_id(_home_club_id)
+	var clubs: Array[Dictionary] = CLUB_CATALOG.all()
+	var current_index := 0
+	for index in range(clubs.size()):
+		if str(clubs[index].get("id", "")) == _home_club_id:
+			current_index = index
+			break
+	var career_week := int(_career.get("career", {}).get("week", 1))
+	_away_club_id = str(clubs[(current_index + career_week) % clubs.size()].get("id", "krasnodar"))
+	var away_club_data: Dictionary = CLUB_CATALOG.get_by_id(_away_club_id)
+	_home_team_short = str(club_data.get("short", "HOME"))
+	_away_team_short = str(away_club_data.get("short", "AWAY"))
 	if not club_data.is_empty():
 		_home_team_color = Color(str(club_data.get("primary_color", "#d9e8ef")))
-		_away_team_color = Color(str(club_data.get("secondary_color", "#e66b62")))
-		if _home_team_color.is_equal_approx(_away_team_color):
-			_away_team_color = Color("#e66b62")
+	if not away_club_data.is_empty():
+		_away_team_color = Color(str(away_club_data.get("primary_color", "#e66b62")))
+	if _home_team_color.is_equal_approx(_away_team_color):
+		_away_team_color = Color(str(away_club_data.get("secondary_color", "#e66b62")))
 	_player.set("team_color", _home_team_color)
+	_player.set("shirt_number", int(player_data.get("shirt_number", 10)))
+	_player.set("player_name", str(player_data.get("name", "PLAYER")))
+	_player.set("height_cm", int(player_data.get("height_cm", 180)))
+	_player.set("weight_kg", int(player_data.get("weight_kg", 75)))
 	add_child(_player)
 	_set_formation(0)
 	_player.set("teammates",_home_ai)
@@ -217,6 +326,8 @@ func _build_players() -> void:
 	_opponent_keeper.set("clear_direction",Vector3(0.0,0.0,1.0))
 	_opponent_keeper.set("team_color",_away_team_color.lightened(0.18))
 	_opponent_keeper.set("team_id","away")
+	_opponent_keeper.set("shirt_number", 1)
+	_opponent_keeper.set("player_name", "GOALKEEPER")
 	add_child(_opponent_keeper)
 	_player.set("opponents",_away_ai + [_opponent_keeper])
 
@@ -228,6 +339,8 @@ func _build_players() -> void:
 	_player_keeper.set("clear_direction",Vector3(0.0,0.0,-1.0))
 	_player_keeper.set("team_color",Color("#f2c230"))
 	_player_keeper.set("team_id","home")
+	_player_keeper.set("shirt_number", 1)
+	_player_keeper.set("player_name", "KEEPER")
 	add_child(_player_keeper)
 
 
@@ -260,11 +373,33 @@ func _build_camera() -> void:
 	_camera_rig.position = Vector3(0.0,0.0,9.0)
 	add_child(_camera_rig)
 	_camera = Camera3D.new()
-	_camera.position = Vector3(0.0,24.0,29.0)
 	_camera.current = true
-	_camera.fov = 68.0
 	_camera_rig.add_child(_camera)
-	_camera.look_at(_camera_rig.global_position + Vector3(0.0,0.0,-6.0),Vector3.UP)
+	_set_camera_mode(0)
+
+
+func _set_camera_mode(mode: int) -> void:
+	_camera_mode = posmod(mode, 4)
+	if _camera == null:
+		return
+	var offsets := [
+		Vector3(0.0, 24.0, 29.0),
+		Vector3(0.0, 15.0, 21.0),
+		Vector3(0.0, 43.0, 7.0),
+		Vector3(0.0, 8.0, 13.0)
+	]
+	var targets := [
+		Vector3(0.0, 0.0, -6.0),
+		Vector3(0.0, 0.0, -7.0),
+		Vector3(0.0, 0.0, -4.0),
+		Vector3(0.0, 1.2, -5.0)
+	]
+	var fovs := [68.0, 54.0, 72.0, 82.0]
+	_camera.position = offsets[_camera_mode]
+	_camera.fov = fovs[_camera_mode]
+	_camera.look_at(_camera_rig.to_global(targets[_camera_mode]), Vector3.UP)
+	if _camera_mode_label != null:
+		_camera_mode_label.text = ["BROADCAST", "TELE", "TACTICAL", "PLAYER CAM"][_camera_mode]
 
 
 func _build_hud() -> void:
@@ -330,6 +465,18 @@ func _build_hud() -> void:
 	back.custom_minimum_size = Vector2(160.0,38.0)
 	back.pressed.connect(_leave_match)
 	layer.add_child(back)
+	_camera_mode_label = Label.new()
+	_camera_mode_label.text = "BROADCAST  •  TAB TO CHANGE CAMERA"
+	_camera_mode_label.anchor_left = 1.0
+	_camera_mode_label.anchor_right = 1.0
+	_camera_mode_label.offset_left = -280.0
+	_camera_mode_label.offset_right = -24.0
+	_camera_mode_label.offset_top = 54.0
+	_camera_mode_label.offset_bottom = 78.0
+	_camera_mode_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_camera_mode_label.add_theme_font_size_override("font_size", 12)
+	_camera_mode_label.add_theme_color_override("font_color", Color("#f4f7f4"))
+	layer.add_child(_camera_mode_label)
 	if bool(GameSettings.get_setting("show_fps", true)):
 		_hud_fps = Label.new()
 		_hud_fps.text = "FPS: --"
@@ -454,7 +601,7 @@ func _reset_ball() -> void:
 func _update_hud() -> void:
 	if _hud_score == null:
 		return
-	_hud_score.text = GameLocalization.translate_text("HOME %d — %d AWAY") % [_player_score,_opponent_score]
+	_hud_score.text = "%s  %d — %d  %s" % [_home_team_short, _player_score, _opponent_score, _away_team_short]
 	var remaining := maxi(0,ceili(MATCH_DURATION-_elapsed))
 	_hud_clock.text = "%02d:%02d" % [remaining/60,remaining%60]
 	_hud_stamina.value = float(_player.get("stamina"))
@@ -569,6 +716,13 @@ func _set_formation(index: int) -> void:
 func _spawn_ai(spot: Vector3, home: bool) -> void:
 	var agent := CharacterBody3D.new()
 	agent.set_script(OPPONENT_SCRIPT)
+	var team_squad: Array[Dictionary] = CLUB_CATALOG.get_squad(_home_club_id if home else _away_club_id)
+	var member_index := _home_ai.size() if home else _away_ai.size()
+	var member: Dictionary = team_squad[member_index] if member_index < team_squad.size() else {}
+	agent.set("shirt_number", int(member.get("shirt_number", member_index + 2)))
+	agent.set("player_name", str(member.get("name", "PLAYER %02d" % (member_index + 2))))
+	if home and int(agent.get("shirt_number")) == int(_career.get("player", {}).get("shirt_number", 10)):
+		agent.set("shirt_number", member_index + 20)
 	agent.position = spot
 	agent.set("home_position",spot)
 	agent.set("goal_position",Vector3(0,0,-48 if home else 48))

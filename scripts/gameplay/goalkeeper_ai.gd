@@ -9,6 +9,8 @@ var clear_direction := Vector3.FORWARD
 var team_id := "away"
 var _cooldown := 0.0
 var team_color := Color("#e6c46a")
+var shirt_number := 1
+var player_name := "GOALKEEPER"
 
 
 func _ready() -> void:
@@ -20,7 +22,7 @@ func _ready() -> void:
 	collision.shape = capsule
 	collision.position.y = 0.95
 	add_child(collision)
-	var model: Dictionary = MODEL_FACTORY.create(team_color, true)
+	var model: Dictionary = MODEL_FACTORY.create(team_color, true, shirt_number, player_name)
 	add_child(model["root"])
 
 

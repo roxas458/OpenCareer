@@ -2,7 +2,7 @@ class_name PlayerModelFactory
 extends RefCounted
 
 
-static func create(team_color: Color, keeper: bool = false) -> Dictionary:
+static func create(team_color: Color, keeper: bool = false, shirt_number: int = 0, player_name: String = "") -> Dictionary:
 	var root := Node3D.new()
 	root.name = "ProceduralFootballerModel"
 	var skin_material := _material(Color("#d8ad8b"))
@@ -46,6 +46,30 @@ static func create(team_color: Color, keeper: bool = false) -> Dictionary:
 	if detail_level >= 1:
 		_create_arm(root, Vector3(-0.34, 1.39, 0.0), skin_material, jersey_material, -0.12)
 		_create_arm(root, Vector3(0.34, 1.39, 0.0), skin_material, jersey_material, 0.12)
+
+	if shirt_number > 0:
+		var front_number := Label3D.new()
+		front_number.name = "ShirtNumberFront"
+		front_number.text = str(shirt_number)
+		front_number.position = Vector3(0.0, 1.18, -0.307)
+		front_number.rotation.y = PI
+		front_number.font_size = 56
+		front_number.pixel_size = 0.0025
+		front_number.modulate = Color("#ffffff")
+		front_number.outline_size = 6
+		front_number.outline_modulate = Color("#101820")
+		root.add_child(front_number)
+	if not player_name.strip_edges().is_empty():
+		var back_name := Label3D.new()
+		back_name.name = "ShirtName"
+		back_name.text = player_name.to_upper().substr(0, 12)
+		back_name.position = Vector3(0.0, 1.40, 0.292)
+		back_name.font_size = 18
+		back_name.pixel_size = 0.0025
+		back_name.modulate = Color("#ffffff")
+		back_name.outline_size = 4
+		back_name.outline_modulate = Color("#101820")
+		root.add_child(back_name)
 
 	if detail_level >= 2:
 		for stripe_x in [-0.12, 0.12]:

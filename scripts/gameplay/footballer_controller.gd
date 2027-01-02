@@ -15,6 +15,10 @@ const MODEL_FACTORY = preload("res://scripts/gameplay/player_model_factory.gd")
 var ball: RigidBody3D
 var team_id := "home"
 var team_color := Color("#d9e8ef")
+var shirt_number := 10
+var player_name := "PLAYER"
+var height_cm := 180
+var weight_kg := 75
 var shots := 0
 var passes := 0
 var tackles := 0
@@ -52,7 +56,10 @@ func _ready() -> void:
 	add_child(collision)
 
 	_animation_quality = int(GameSettings.get_setting("animation_quality", 2))
-	var model: Dictionary = MODEL_FACTORY.create(team_color)
+	var model: Dictionary = MODEL_FACTORY.create(team_color, false, shirt_number, player_name)
+	var height_scale := clampf(float(height_cm) / 180.0, 0.90, 1.10)
+	var weight_scale := clampf(float(weight_kg) / 75.0, 0.88, 1.18)
+	model["root"].scale = Vector3(weight_scale, height_scale, weight_scale)
 	add_child(model["root"])
 	_visual = model["torso"]
 	_left_leg = model["left_leg"]
