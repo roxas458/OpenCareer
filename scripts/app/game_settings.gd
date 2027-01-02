@@ -5,7 +5,7 @@ const SETTINGS_PATH := "user://settings.cfg"
 var _values: Dictionary = {
 	"language": "ru",
 	"resolution": "1280x720",
-	"display_mode": 0,
+	"display_mode": 1,
 	"vsync": true,
 	"fps_limit": 120,
 	"render_scale": 0.85,
@@ -14,7 +14,8 @@ var _values: Dictionary = {
 	"pitch_detail": 2,
 	"model_detail": 2,
 	"animation_quality": 2,
-	"show_fps": true
+	"show_fps": true,
+	"fullscreen_default_applied": false
 }
 
 
@@ -25,10 +26,16 @@ func _ready() -> void:
 
 func load_settings() -> void:
 	var config := ConfigFile.new()
-	if config.load(SETTINGS_PATH) != OK:
-		return
-	for key in _values.keys():
-		_values[key] = config.get_value("settings", key, _values[key])
+	var load_error := config.load(SETTINGS_PATH)
+	if load_error == OK:
+		for key in _values.keys():
+			_values[key] = config.get_value("settings", key, _values[key])
+	# Existing 0.7.x installs defaulted to windowed mode. Migrate once so the
+	# redesigned game opens fullscreen without overriding later user choices.
+	if not bool(_values.get("fullscreen_default_applied", false)):
+		_values["display_mode"] = 1
+		_values["fullscreen_default_applied"] = true
+		save_settings()
 
 
 func save_settings() -> void:
