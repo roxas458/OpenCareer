@@ -21,7 +21,7 @@ func _run() -> void:
 	for formation_index in range(3):
 		standard_match.call("_set_formation", formation_index)
 		await process_frame
-		var formation_name := ["4-4-2", "4-3-3", "4-2-3-1"][formation_index]
+		var formation_name: String = ["4-4-2", "4-3-3", "4-2-3-1"][formation_index]
 		if not _assert_lineups(formation_name):
 			standard_match.queue_free()
 			quit(1)
