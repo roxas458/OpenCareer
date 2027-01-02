@@ -683,8 +683,8 @@ func _set_formation(index: int) -> void:
 	_formation_index = clampi(index,0,2)
 	_formation_name = TACTICS.names()[_formation_index]
 	var spots: Array = TACTICS.positions(_formation_name)
+	var player_spot_index := _select_player_spot_index(spots)
 	if _player != null:
-		var player_spot_index := _select_player_spot_index(spots)
 		var player_spot: Vector3 = spots[player_spot_index]
 		_player.position = player_spot
 		_player.set_meta("home_position",player_spot)

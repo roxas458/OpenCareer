@@ -73,11 +73,11 @@ func _build_interface() -> void:
 	_main_tabs.custom_minimum_size.y = 44
 	_main_tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_main_tabs.tab_alignment = TabBar.ALIGNMENT_LEFT
-	_main_tabs.add_tab("OVERVIEW")
-	_main_tabs.add_tab("NEW CAREER")
-	_main_tabs.add_tab("CLUBS")
-	_main_tabs.add_tab("SAVED CAREERS")
-	_main_tabs.add_tab("SETTINGS")
+	_main_tabs.add_tab(GameLocalization.translate_text("OVERVIEW"))
+	_main_tabs.add_tab(GameLocalization.translate_text("NEW CAREER"))
+	_main_tabs.add_tab(GameLocalization.translate_text("CLUBS"))
+	_main_tabs.add_tab(GameLocalization.translate_text("SAVED CAREERS"))
+	_main_tabs.add_tab(GameLocalization.translate_text("SETTINGS"))
 	_main_tabs.add_theme_font_size_override("font_size", 12)
 	_main_tabs.tab_changed.connect(_on_main_tab_changed)
 	main_column.add_child(_main_tabs)
@@ -424,7 +424,7 @@ func _show_career_form() -> void:
 	var identity_scroll := ScrollContainer.new()
 	identity_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	tabs.add_child(identity_scroll)
-	tabs.set_tab_title(0, "IDENTITY")
+	tabs.set_tab_title(0, GameLocalization.translate_text("IDENTITY"))
 	var identity := VBoxContainer.new()
 	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	identity.add_theme_constant_override("separation", 10)
@@ -454,7 +454,7 @@ func _show_career_form() -> void:
 	var physical_scroll := ScrollContainer.new()
 	physical_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	tabs.add_child(physical_scroll)
-	tabs.set_tab_title(1, "PHYSICAL")
+	tabs.set_tab_title(1, GameLocalization.translate_text("PHYSICAL"))
 	var physical := VBoxContainer.new()
 	physical.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	physical.add_theme_constant_override("separation", 12)
@@ -487,7 +487,7 @@ func _show_career_form() -> void:
 	var attributes_scroll := ScrollContainer.new()
 	attributes_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	tabs.add_child(attributes_scroll)
-	tabs.set_tab_title(2, "ATTRIBUTES")
+	tabs.set_tab_title(2, GameLocalization.translate_text("ATTRIBUTES"))
 	var attributes_box := VBoxContainer.new()
 	attributes_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	attributes_box.add_theme_constant_override("separation", 8)
@@ -516,7 +516,7 @@ func _show_career_form() -> void:
 	var club_scroll := ScrollContainer.new()
 	club_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	tabs.add_child(club_scroll)
-	tabs.set_tab_title(3, "STARTING CLUB")
+	tabs.set_tab_title(3, GameLocalization.translate_text("STARTING CLUB"))
 	var club_box := VBoxContainer.new()
 	club_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	club_box.add_theme_constant_override("separation", 10)

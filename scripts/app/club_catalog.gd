@@ -138,11 +138,14 @@ static func get_squad(club_id: String) -> Array[Dictionary]:
 		var last_index := posmod(index * 11 + club_offset * 5, LAST_NAMES.size())
 		var position := str(positions[index])
 		var overall := clampi(reputation + 5 - (index % 7) * 2 + (3 if index < 11 else -3), 45, 88)
+		var shirt_number := index + 2
+		if position == "GK":
+			shirt_number = 1 if index == 10 else 13
 		squad.append({
 			"id": "%s_generated_%02d" % [club_id, index + 1],
 			"name": "%s %s" % [FIRST_NAMES[first_index], LAST_NAMES[last_index]],
 			"position": position,
-			"shirt_number": index + 1,
+			"shirt_number": shirt_number,
 			"age": 18 + posmod(index * 3 + club_offset, 15),
 			"height_cm": 170 + posmod(index * 5 + club_offset, 23),
 			"weight_kg": 65 + posmod(index * 3 + club_offset, 24),
