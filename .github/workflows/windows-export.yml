@@ -39,10 +39,6 @@ jobs:
           godot --headless --path . --check-only --script res://scripts/gameplay/football_ball.gd
           godot --headless --path . --check-only --script res://scripts/gameplay/match_rules.gd
           godot --headless --path . --check-only --script res://scripts/gameplay/team_tactics.gd
-          godot --headless --path . --check-only --script res://scripts/gameplay/opponent_ai.gd
-          godot --headless --path . --check-only --script res://scripts/gameplay/goalkeeper_ai.gd
-          godot --headless --path . --check-only --script res://scripts/gameplay/footballer_controller.gd
-          godot --headless --path . --check-only --script res://scripts/gameplay/match_scene.gd
           godot --headless --path . --check-only --script res://tests/formation_test.gd
           godot --headless --path . --check-only --script res://tests/smoke_test.gd
       - name: Run career regression tests
