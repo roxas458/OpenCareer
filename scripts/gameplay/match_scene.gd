@@ -320,43 +320,112 @@ func _build_players() -> void:
 		_away_team_color = Color(str(away_club_data.get("primary_color", "#e66b62")))
 	if _home_team_color.is_equal_approx(_away_team_color):
 		_away_team_color = Color(str(away_club_data.get("secondary_color", "#e66b62")))
+
 	var player_is_goalkeeper := str(player_data.get("position", "ST")) == "GK"
 	_player.set("team_color", Color("#f2c230") if player_is_goalkeeper else _home_team_color)
 	_player.set("goalkeeper_mode", player_is_goalkeeper)
+	_player.set("team_id", "home")
 	_player.set("shirt_number", int(player_data.get("shirt_number", 10)))
 	_player.set("player_name", str(player_data.get("name", "PLAYER")))
 	_player.set("height_cm", int(player_data.get("height_cm", 180)))
 	_player.set("weight_kg", int(player_data.get("weight_kg", 75)))
+	_player.add_to_group("match_players")
+	_player.add_to_group("match_home_team")
 	add_child(_player)
-	_set_formation(0)
-	_player.set("teammates",_home_ai)
 
+	# Spawn both goalkeepers before the outfield formation so every roster and
+	# opponent reference is built from a complete team.
 	_opponent_keeper = CharacterBody3D.new()
-	_opponent_keeper.name = "OpponentGoalkeeper"
+	_opponent_keeper.name = "AwayGoalkeeper"
 	_opponent_keeper.set_script(GOALKEEPER_SCRIPT)
-	_opponent_keeper.position = Vector3(0.0,0.0,-FIELD_LENGTH/2.0+2.0)
-	_opponent_keeper.set("defended_goal_z",-FIELD_LENGTH/2.0+1.0)
-	_opponent_keeper.set("clear_direction",Vector3(0.0,0.0,1.0))
-	_opponent_keeper.set("team_color",_away_team_color.lightened(0.18))
-	_opponent_keeper.set("team_id","away")
+	_opponent_keeper.position = Vector3(0.0, 0.0, -FIELD_LENGTH / 2.0 + 2.0)
+	_opponent_keeper.set("defended_goal_z", -FIELD_LENGTH / 2.0 + 1.0)
+	_opponent_keeper.set("clear_direction", Vector3(0.0, 0.0, 1.0))
+	_opponent_keeper.set("team_color", _away_team_color.lightened(0.18))
+	_opponent_keeper.set("team_id", "away")
 	_opponent_keeper.set("shirt_number", 1)
 	_opponent_keeper.set("player_name", "GOALKEEPER")
+	_opponent_keeper.add_to_group("match_players")
+	_opponent_keeper.add_to_group("match_away_team")
+	_opponent_keeper.add_to_group("match_goalkeepers")
 	add_child(_opponent_keeper)
-	_player.set("opponents",_away_ai + [_opponent_keeper])
 
 	if not player_is_goalkeeper:
 		_player_keeper = CharacterBody3D.new()
-		_player_keeper.name = "PlayerGoalkeeper"
+		_player_keeper.name = "HomeGoalkeeper"
 		_player_keeper.set_script(GOALKEEPER_SCRIPT)
-		_player_keeper.position = Vector3(0.0,0.0,FIELD_LENGTH/2.0-2.0)
-		_player_keeper.set("defended_goal_z",FIELD_LENGTH/2.0-1.0)
-		_player_keeper.set("clear_direction",Vector3(0.0,0.0,-1.0))
-		_player_keeper.set("team_color",Color("#f2c230"))
-		_player_keeper.set("team_id","home")
+		_player_keeper.position = Vector3(0.0, 0.0, FIELD_LENGTH / 2.0 - 2.0)
+		_player_keeper.set("defended_goal_z", FIELD_LENGTH / 2.0 - 1.0)
+		_player_keeper.set("clear_direction", Vector3(0.0, 0.0, -1.0))
+		_player_keeper.set("team_color", Color("#f2c230"))
+		_player_keeper.set("team_id", "home")
 		_player_keeper.set("shirt_number", 1)
 		_player_keeper.set("player_name", "KEEPER")
+		_player_keeper.add_to_group("match_players")
+		_player_keeper.add_to_group("match_home_team")
+		_player_keeper.add_to_group("match_goalkeepers")
 		add_child(_player_keeper)
 
+	_set_formation(0)
+	_sync_team_links()
+	_validate_lineups()
+
+
+func _home_roster() -> Array[CharacterBody3D]:
+	var roster: Array[CharacterBody3D] = [_player]
+	roster.append_array(_home_ai)
+	if _player_keeper != null:
+		roster.append(_player_keeper)
+	return roster
+
+
+func _away_roster() -> Array[CharacterBody3D]:
+	var roster: Array[CharacterBody3D] = []
+	roster.append_array(_away_ai)
+	roster.append(_opponent_keeper)
+	return roster
+
+
+func _sync_team_links() -> void:
+	var home_outfield: Array[CharacterBody3D] = [_player]
+	home_outfield.append_array(_home_ai)
+	var away_outfield: Array[CharacterBody3D] = _away_ai.duplicate()
+	var all_home := _home_roster()
+	var all_away := _away_roster()
+	for agent in _home_ai:
+		agent.set("teammates", home_outfield)
+		agent.set("opponents", all_away)
+		agent.set("ball", _ball)
+	for agent in _away_ai:
+		agent.set("teammates", away_outfield)
+		agent.set("opponents", all_home)
+		agent.set("ball", _ball)
+	_player.set("teammates", _home_ai)
+	_player.set("opponents", all_away)
+	if _player_keeper != null:
+		_player_keeper.set("ball", _ball)
+	_opponent_keeper.set("ball", _ball)
+
+
+func _validate_lineups() -> bool:
+	var home_count := _home_roster().size()
+	var away_count := _away_roster().size()
+	var home_group_count := get_tree().get_nodes_in_group("match_home_team").size()
+	var away_group_count := get_tree().get_nodes_in_group("match_away_team").size()
+	var valid := (
+		home_count == TEAM_PLAYER_COUNT
+		and away_count == TEAM_PLAYER_COUNT
+		and home_group_count == TEAM_PLAYER_COUNT
+		and away_group_count == TEAM_PLAYER_COUNT
+	)
+	if not valid:
+		push_error("MATCH LINE-UP ERROR: home %d/%d (group %d), away %d/%d (group %d)." % [
+			home_count, TEAM_PLAYER_COUNT, home_group_count,
+			away_count, TEAM_PLAYER_COUNT, away_group_count
+		])
+	else:
+		print("MATCH LINE-UP OK: HOME 11 / AWAY 11 — 22 players spawned.")
+	return valid
 
 func _apply_career_attributes() -> void:
 	if _career.is_empty():
@@ -704,7 +773,7 @@ func _leave_match() -> void:
 
 
 func _set_formation(index: int) -> void:
-	_formation_index = clampi(index,0,2)
+	_formation_index = clampi(index, 0, 2)
 	_formation_name = TACTICS.names()[_formation_index]
 	var spots: Array = TACTICS.positions(_formation_name)
 	var player_is_goalkeeper := str(_career.get("player", {}).get("position", "ST")) == "GK"
@@ -712,39 +781,29 @@ func _set_formation(index: int) -> void:
 	if _player != null:
 		var player_spot: Vector3 = Vector3(0.0, 0.0, FIELD_LENGTH / 2.0 - 2.0) if player_is_goalkeeper else spots[player_spot_index]
 		_player.position = player_spot
-		_player.set_meta("home_position",player_spot)
+		_player.set_meta("home_position", player_spot)
 	if _ball != null:
 		_ball.call("release")
+
 	for agent in _home_ai + _away_ai:
+		agent.remove_from_group("match_players")
+		agent.remove_from_group("match_home_team")
+		agent.remove_from_group("match_away_team")
 		agent.queue_free()
 	_home_ai.clear()
 	_away_ai.clear()
+
 	for index_spot in range(spots.size()):
 		if player_is_goalkeeper or index_spot != player_spot_index:
-			_spawn_ai(spots[index_spot],true)
+			_spawn_ai(spots[index_spot], true)
 	for spot in spots:
-		var mirrored := Vector3(-spot.x,0.0,-spot.z)
-		_spawn_ai(mirrored,false)
-	var home_total := _home_ai.size() + 1 + (0 if player_is_goalkeeper else 1)
-	var away_total := _away_ai.size() + 1
-	if home_total != TEAM_PLAYER_COUNT or away_total != TEAM_PLAYER_COUNT:
-		push_error("Invalid match line-up: expected 11 players on each team, got %d v %d." % [home_total, away_total])
-	var home_roster: Array[CharacterBody3D] = [_player]
-	home_roster.append_array(_home_ai)
-	for agent in _home_ai:
-		agent.set("teammates",home_roster)
-		agent.set("opponents",_away_ai)
-	for agent in _away_ai:
-		agent.set("teammates",_away_ai)
-		agent.set("opponents",home_roster)
-	if _player != null:
-		_player.set("teammates",_home_ai)
-		_player.set("opponents",_away_ai + [_opponent_keeper])
-		if _ball != null:
-			for agent in _home_ai + _away_ai:
-				agent.set("ball",_ball)
-	_show_message("FORMATION  " + _formation_name)
+		var mirrored := Vector3(spot.x, 0.0, -spot.z)
+		_spawn_ai(mirrored, false)
 
+	_sync_team_links()
+	if _home_roster().size() != TEAM_PLAYER_COUNT or _away_roster().size() != TEAM_PLAYER_COUNT:
+		push_error("Formation %s did not generate 11 players per team." % _formation_name)
+	_show_message("FORMATION  " + _formation_name)
 
 func _select_player_spot_index(spots: Array) -> int:
 	var position := str(_career.get("player", {}).get("position", "ST"))
@@ -790,21 +849,22 @@ func _spawn_ai(spot: Vector3, home: bool) -> void:
 	if home and int(agent.get("shirt_number")) == int(_career.get("player", {}).get("shirt_number", 10)):
 		agent.set("shirt_number", member_index + 20)
 	agent.position = spot
-	agent.set("home_position",spot)
-	var attacking_goal_z := -FIELD_LENGTH/2.0 + 2.0 if home else FIELD_LENGTH/2.0 - 2.0
-	agent.set("goal_position",Vector3(0.0,0.0,attacking_goal_z))
-	agent.set("attack_direction",Vector3(0.0,0.0,-1.0) if home else Vector3(0.0,0.0,1.0))
-	agent.set("team_color",_home_team_color if home else _away_team_color)
-	agent.set("team_id","home" if home else "away")
-	agent.set("pressing",false)
+	agent.set("home_position", spot)
+	var attacking_goal_z := -FIELD_LENGTH / 2.0 + 2.0 if home else FIELD_LENGTH / 2.0 - 2.0
+	agent.set("goal_position", Vector3(0.0, 0.0, attacking_goal_z))
+	agent.set("attack_direction", Vector3(0.0, 0.0, -1.0) if home else Vector3(0.0, 0.0, 1.0))
+	agent.set("team_color", _home_team_color if home else _away_team_color)
+	agent.set("team_id", "home" if home else "away")
+	agent.set("pressing", false)
+	agent.add_to_group("match_players")
+	agent.add_to_group("match_home_team" if home else "match_away_team")
 	add_child(agent)
 	if _ball != null:
-		agent.set("ball",_ball)
+		agent.set("ball", _ball)
 	if home:
 		_home_ai.append(agent)
 	else:
 		_away_ai.append(agent)
-
 
 func _assign_press(team: Array[CharacterBody3D], home: bool) -> void:
 	var owner: Variant = _ball.get("ball_owner")
