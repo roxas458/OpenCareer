@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.8.0] — Fullscreen Interface & Matchday Rebuild
+
+### Added
+- Rebuilt the application shell as a fullscreen-first experience with fixed left navigation and dedicated page workspaces.
+- Reworked the home screen, club directory, saved-career archive, player dashboard, and career management into compact card-based layouts.
+- Removed nested scroll containers from the player creator and settings workspaces; creator and settings sections now use fixed tabs.
+- Added a one-time display-settings migration so existing 0.7.x installs open fullscreen by default while preserving later user-selected display preferences.
+- Rebuilt the match HUD as a broadcast score bug with live status, 11v11 indicator, stamina, player statistics, camera mode, and controls.
+- Reworked lineup construction so both goalkeepers exist before formation and teammate/opponent links are built.
+- Added explicit home/away player groups and runtime checks that require 11 players per team and 22 total players.
+- Added a dedicated live-match regression scene that instantiates 11v11 matches for all formations and for both outfield-player and goalkeeper careers.
+- Reworked the default camera into a full-pitch live-TV sideline view with aspect-ratio-aware framing and gentle action tracking; retained Telephoto, Tactical, and Player cameras.
+- Increased player model scale slightly to improve visibility from the broadcast camera.
+
+### Compatibility
+- Existing career saves remain compatible; no career save schema change is required.
+- Existing display settings are migrated once to fullscreen, and subsequent manual windowed/fullscreen choices are preserved.
+- The Windows export workflow remains manual-only.
+
 ## [0.7.0] — 11v11 Match Gameplay & Broadcast Camera
 
 ### Added
