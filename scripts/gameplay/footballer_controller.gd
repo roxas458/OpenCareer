@@ -3,6 +3,8 @@ extends CharacterBody3D
 
 const RULES = preload("res://scripts/gameplay/match_rules.gd")
 const MODEL_FACTORY = preload("res://scripts/gameplay/player_model_factory.gd")
+const MATCH_FIELD_LENGTH := 112.0
+const MATCH_FIELD_WIDTH := 76.0
 
 @export var move_speed := 6.2
 @export var sprint_speed := 8.8
@@ -153,8 +155,8 @@ func _physics_process(delta: float) -> void:
 func _clamp_goalkeeper_position() -> void:
 	if not goalkeeper_mode:
 		return
-	global_position.x = clampf(global_position.x, -8.0, 8.0)
-	global_position.z = clampf(global_position.z, 41.5, 49.0)
+	global_position.x = clampf(global_position.x, -8.5, 8.5)
+	global_position.z = clampf(global_position.z, MATCH_FIELD_LENGTH * 0.5 - 8.5, MATCH_FIELD_LENGTH * 0.5 - 1.0)
 
 
 func _try_goalkeeper_save() -> void:
