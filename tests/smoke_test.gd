@@ -287,7 +287,7 @@ func _initialize() -> void:
 		push_error(str("Profile reload failed: %s" % str(loaded)))
 		quit(1)
 		return
-	if not (int(loaded["profile"]["schema_version"]) == 4):
+	if not (int(loaded["profile"]["schema_version"]) == 5):
 		push_error(str("Smoke test assertion failed at line 117"))
 		quit(1)
 		return
@@ -305,7 +305,7 @@ func _initialize() -> void:
 	for key in ["week","training_plan","squad_role"]:
 		legacy_v2["career"].erase(key)
 	var migrated: Dictionary = Store._migrate_profile(legacy_v2)
-	if not (int(migrated["schema_version"]) == 4):
+	if not (int(migrated["schema_version"]) == 5):
 		push_error(str("Smoke test assertion failed at line 129"))
 		quit(1)
 		return
@@ -326,7 +326,7 @@ func _initialize() -> void:
 	legacy_v1["career"].erase("training_plan")
 	legacy_v1["career"].erase("squad_role")
 	var migrated_v1: Dictionary = Store._migrate_profile(legacy_v1)
-	if not (int(migrated_v1["schema_version"]) == 4):
+	if not (int(migrated_v1["schema_version"]) == 5):
 		push_error(str("Smoke test assertion failed at line 141"))
 		quit(1)
 		return
