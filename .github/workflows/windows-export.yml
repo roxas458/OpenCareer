@@ -2,13 +2,9 @@ name: OpenCareer Windows export
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - ".github/workflows/windows-export.yml"
 
 jobs:
   export-windows:
-    if: github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Trigger one-off OpenCareer 0.8.0 scene test'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
