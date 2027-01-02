@@ -4,15 +4,15 @@
 
 OpenCareer is an independent football project focused on the journey of an individual footballer: developing a player, earning a place in a team, progressing through a career, and eventually playing together with friends in a cooperative career.
 
-> Early pre-alpha. Version 0.7.0 focuses on a more convincing playable match: 11v11 line-ups, improved team shape and off-ball AI, a larger pitch, and a broadcast-style sideline camera. Match simulation depth, animations, and career systems remain in active development.
+> Early pre-alpha. Version 0.8.0 rebuilds the game shell for fullscreen play, removes nested scrolling from the core pages, and adds a runtime-verified 11v11 match with a full-pitch live-TV camera. Match simulation depth, animations, and career systems remain in active development.
 
 ## Current development
 
-**Milestone:** 0.7.0 — 11v11 Match Gameplay & Broadcast Camera  
+**Milestone:** 0.8.0 — Fullscreen UI & Matchday Overhaul  
 **Engine:** Godot 4.4.1 · **Language:** GDScript · **Initial target:** Windows x64  
 **Build policy:** GitHub Actions is manual-only.
 
-The main menu now uses a horizontal tabbed application shell with Overview, New Career, Clubs, Saved Careers, and Settings sections. The player creator has separate Identity, Physical, Attributes, and Starting Club tabs, plus a random English-name generator. The interface defaults to Russian; English can be selected in Settings. Club names and generated squad/staff names are displayed in English.
+The application now opens fullscreen by default, with a fixed left navigation rail and separate page workspaces. The overview, club directory, saved-career archive, creator, and settings are designed around fixed layouts instead of stacked scroll pages. The player creator has separate Identity, Physical, Attributes, and Starting Club tabs, plus a random English-name generator. The interface defaults to Russian; English can be selected in Settings. Club names and generated squad/staff names are displayed in English.
 
 ### Russian Premier League clubs
 
@@ -54,7 +54,7 @@ The five fictional clubs from 0.4.0 remain in the legacy catalog only so existin
 
 ### Match prototype
 
-The playable 3D match now uses an enlarged 76 × 112 metre pitch and explicit 11v11 line-ups: ten outfield players plus one goalkeeper on each side. The three formations (4-4-2, 4-3-3, and 4-2-3-1) keep their shape around the ball. AI teammates make support runs, hold width, stay goal-side while defending, mark different opponents, press the ball carrier, collect loose balls, and choose between forward passes, dribbling, and shots. Goalkeepers anticipate the ball's path and clear dangerous shots. The primary camera is a wide sideline broadcast view that pans along the pitch; Tele, Tactical, and Player Cam remain available with Tab. Match length is now four minutes.
+The playable 3D match uses an enlarged 76 × 112 metre pitch and explicit runtime-checked 11v11 line-ups: ten outfield players plus one goalkeeper on each side. Both keepers are instantiated before team links are built, and group membership is verified at runtime. A new scene-level test instantiates matches for outfield-player and goalkeeper careers and checks all three formations. AI teammates make support runs, hold width, stay goal-side while defending, mark different opponents, press the ball carrier, collect loose balls, and choose between forward passes, dribbling, and shots. Goalkeepers anticipate the ball's path and clear dangerous shots. The primary camera is a wide sideline live-TV view that frames the complete pitch on common aspect ratios and gently follows play. Telephoto, full-pitch Tactical, and Player Camera remain available with Tab. Match length is now four minutes.
 
 The new procedural player model is assembled from a jersey, shorts, neck, head, arms, legs, socks, and boots. Team shirt colours follow the selected club palette. These models are still original procedural placeholders: they do not yet use professional skeletal rigs, motion-capture animation, or official player likenesses.
 
@@ -130,7 +130,7 @@ OpenCareer/
 
 ## Validation status
 
-The career regression suite, 11v11 formation checks, and Godot headless script checks are defined in the manual Windows export workflow. The updated project still needs a windowed Windows playtest to assess camera framing, visual clarity, and how the match feels at runtime.
+The career regression suite, formation data checks, live match scene 11v11 runtime checks, and Godot headless script checks are defined in the manual Windows export workflow. The updated project still needs a windowed Windows playtest to assess camera framing, visual clarity, and how the match feels at runtime.
 
 ## Build policy
 
