@@ -4,11 +4,11 @@
 
 OpenCareer is an independent football project focused on the journey of an individual footballer: developing a player, earning a place in a team, progressing through a career, and eventually playing together with friends in a cooperative career.
 
-> Early pre-alpha. Version 0.6.0 introduces a redesigned tabbed interface, a more complete player creator, English-language generated club data, and a larger matchday scene. Match simulation depth, animations, and career systems remain in active development.
+> Early pre-alpha. Version 0.7.0 focuses on a more convincing playable match: 11v11 line-ups, improved team shape and off-ball AI, a larger pitch, and a broadcast-style sideline camera. Match simulation depth, animations, and career systems remain in active development.
 
 ## Current development
 
-**Milestone:** 0.6.0 — Presentation, Russian Localization & RPL Foundation  
+**Milestone:** 0.7.0 — 11v11 Match Gameplay & Broadcast Camera  
 **Engine:** Godot 4.4.1 · **Language:** GDScript · **Initial target:** Windows x64  
 **Build policy:** GitHub Actions is manual-only.
 
@@ -54,7 +54,7 @@ The five fictional clubs from 0.4.0 remain in the legacy catalog only so existin
 
 ### Match prototype
 
-The playable 3D match creates two 11-player sides with shirt numbers and name decals, and includes a controllable goalkeeper role with attribute-scaled close-range claims when selected, with selectable 4-4-2, 4-3-3, and 4-2-3-1 formations. It includes a possession-based ball carrier, dribbling, tackles, charged shots, passing, through balls, crosses, stamina, basic attacking and pressing AI, throw-in/corner/goal-kick placement, a full-size pitch, tiered stands, roof structures, LED boards, technical areas, coaches, and floodlights. Four camera presets can be cycled with Tab.
+The playable 3D match now uses an enlarged 76 × 112 metre pitch and explicit 11v11 line-ups: ten outfield players plus one goalkeeper on each side. The three formations (4-4-2, 4-3-3, and 4-2-3-1) keep their shape around the ball. AI teammates make support runs, hold width, stay goal-side while defending, mark different opponents, press the ball carrier, collect loose balls, and choose between forward passes, dribbling, and shots. Goalkeepers anticipate the ball's path and clear dangerous shots. The primary camera is a wide sideline broadcast view that pans along the pitch; Tele, Tactical, and Player Cam remain available with Tab. Match length is now four minutes.
 
 The new procedural player model is assembled from a jersey, shorts, neck, head, arms, legs, socks, and boots. Team shirt colours follow the selected club palette. These models are still original procedural placeholders: they do not yet use professional skeletal rigs, motion-capture animation, or official player likenesses.
 
@@ -130,7 +130,7 @@ OpenCareer/
 
 ## Validation status
 
-The career regression suite and Godot headless script checks are defined in the manual Windows export workflow. The 0.6.0 workflow has not yet been run, so runtime rendering, visual layout, and gameplay still require a Windows playtest.
+The career regression suite, 11v11 formation checks, and Godot headless script checks are defined in the manual Windows export workflow. The updated project still needs a windowed Windows playtest to assess camera framing, visual clarity, and how the match feels at runtime.
 
 ## Build policy
 
