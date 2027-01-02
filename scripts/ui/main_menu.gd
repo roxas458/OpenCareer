@@ -23,6 +23,7 @@ var _creator_points_label: Label
 var _creator_club_info: Label
 var _main_tabs: TabBar
 var _syncing_tabs := false
+var _navigation_buttons: Array[Button] = []
 var _active_profile: Dictionary = {}
 
 
@@ -45,78 +46,135 @@ func _build_interface() -> void:
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	margin.add_theme_constant_override("margin_left", 24)
 	margin.add_theme_constant_override("margin_right", 24)
-	margin.add_theme_constant_override("margin_top", 18)
-	margin.add_theme_constant_override("margin_bottom", 18)
+	margin.add_theme_constant_override("margin_top", 20)
+	margin.add_theme_constant_override("margin_bottom", 20)
 	add_child(margin)
+
+	var shell := HBoxContainer.new()
+	shell.add_theme_constant_override("separation", 18)
+	shell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	shell.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	margin.add_child(shell)
+
+	var sidebar := PanelContainer.new()
+	sidebar.custom_minimum_size = Vector2(218, 0)
+	sidebar.add_theme_stylebox_override("panel", _panel_style(Color("#0d202a"), 18))
+	shell.add_child(sidebar)
+	var side_body := VBoxContainer.new()
+	side_body.add_theme_constant_override("separation", 12)
+	sidebar.add_child(side_body)
+
+	var brand := VBoxContainer.new()
+	brand.add_theme_constant_override("separation", 3)
+	brand.add_theme_constant_override("margin_left", 8)
+	brand.add_theme_constant_override("margin_top", 8)
+	side_body.add_child(brand)
+	brand.add_child(_label("OPENCAREER", 23, TEXT))
+	brand.add_child(_label("FOOTBALL CAREER SIMULATOR", 9, ACCENT))
+	var season_tag := _label("RPL  •  2026 / 27", 10, MUTED)
+	brand.add_child(season_tag)
+	var nav_divider := HSeparator.new()
+	side_body.add_child(nav_divider)
+
+	_main_tabs = null
+	_navigation_buttons.clear()
+	var nav_labels := [
+		"OVERVIEW",
+		"NEW CAREER",
+		"CLUB DIRECTORY",
+		"SAVED CAREERS",
+		"SETTINGS"
+	]
+	var nav_icons := ["⌂", "+", "▦", "▤", "⚙"]
+	for i in range(nav_labels.size()):
+		var button := Button.new()
+		button.text = "%s     %s" % [nav_icons[i], GameLocalization.translate_text(nav_labels[i])]
+		button.custom_minimum_size = Vector2(0, 52)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.add_theme_font_size_override("font_size", 13)
+		button.add_theme_color_override("font_color", TEXT)
+		button.add_theme_color_override("font_hover_color", ACCENT)
+		button.add_theme_stylebox_override("normal", _panel_style(Color("#132a35"), 10))
+		button.add_theme_stylebox_override("hover", _panel_style(Color("#1b3c43"), 10))
+		button.add_theme_stylebox_override("pressed", _panel_style(Color("#9be2bd"), 10))
+		button.focus_mode = Control.FOCUS_NONE
+		button.pressed.connect(_on_main_tab_changed.bind(i))
+		side_body.add_child(button)
+		_navigation_buttons.append(button)
+
+	var side_spacer := Control.new()
+	side_spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	side_body.add_child(side_spacer)
+	var side_status := PanelContainer.new()
+	side_status.add_theme_stylebox_override("panel", _panel_style(Color("#132a35"), 10))
+	side_body.add_child(side_status)
+	var side_status_box := VBoxContainer.new()
+	side_status_box.add_theme_constant_override("separation", 4)
+	side_status.add_child(side_status_box)
+	side_status_box.add_child(_label("OFFLINE CAREER", 10, ACCENT))
+	side_status_box.add_child(_label("VERSION 0.8.0  •  PRE-ALPHA", 9, MUTED))
 
 	var main_column := VBoxContainer.new()
 	main_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	main_column.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	main_column.add_theme_constant_override("separation", 12)
-	margin.add_child(main_column)
+	shell.add_child(main_column)
 
-	var header := _make_card(Color("#102630"))
-	header.custom_minimum_size.y = 76
-	main_column.add_child(header)
-	var brand_row := HBoxContainer.new()
-	brand_row.add_theme_constant_override("separation", 16)
-	header.add_child(brand_row)
-	var brand := VBoxContainer.new()
-	brand.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	brand.add_theme_constant_override("separation", 2)
-	brand_row.add_child(brand)
-	brand.add_child(_label("OPENCAREER", 24, TEXT))
-	brand.add_child(_label("FOOTBALL CAREER SIMULATOR  •  0.6.0 PRE-ALPHA", 10, ACCENT))
-	brand_row.add_child(_label("OFFLINE CAREER", 11, MUTED))
+	var topbar := PanelContainer.new()
+	topbar.custom_minimum_size.y = 58
+	topbar.add_theme_stylebox_override("panel", _panel_style(Color("#102630"), 14))
+	main_column.add_child(topbar)
+	var topbar_row := HBoxContainer.new()
+	topbar_row.add_theme_constant_override("separation", 12)
+	topbar.add_child(topbar_row)
+	var topbar_title := VBoxContainer.new()
+	topbar_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	topbar_title.add_theme_constant_override("separation", 1)
+	topbar_row.add_child(topbar_title)
+	topbar_title.add_child(_label("CAREER HUB", 16, TEXT))
+	topbar_title.add_child(_label("YOUR CLUB. YOUR PLAYER. YOUR STORY.", 9, MUTED))
+	topbar_row.add_child(_label("FULL SCREEN EXPERIENCE", 10, ACCENT))
 
-	_main_tabs = TabBar.new()
-	_main_tabs.custom_minimum_size.y = 44
-	_main_tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_main_tabs.tab_alignment = TabBar.ALIGNMENT_LEFT
-	_main_tabs.add_tab(GameLocalization.translate_text("OVERVIEW"))
-	_main_tabs.add_tab(GameLocalization.translate_text("NEW CAREER"))
-	_main_tabs.add_tab(GameLocalization.translate_text("CLUBS"))
-	_main_tabs.add_tab(GameLocalization.translate_text("SAVED CAREERS"))
-	_main_tabs.add_tab(GameLocalization.translate_text("SETTINGS"))
-	_main_tabs.add_theme_font_size_override("font_size", 12)
-	_main_tabs.add_theme_color_override("font_selected_color", Color("#07131a"))
-	_main_tabs.add_theme_color_override("font_unselected_color", TEXT)
-	_main_tabs.add_theme_color_override("font_hovered_color", ACCENT)
-	_main_tabs.add_theme_stylebox_override("tab_selected", _panel_style(ACCENT, 8))
-	_main_tabs.add_theme_stylebox_override("tab_unselected", _panel_style(Color("#102832"), 8))
-	_main_tabs.add_theme_stylebox_override("tab_hovered", _panel_style(Color("#205046"), 8))
-	_main_tabs.tab_changed.connect(_on_main_tab_changed)
-	main_column.add_child(_main_tabs)
-
-	var separator := HSeparator.new()
-	main_column.add_child(separator)
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	main_column.add_child(scroll)
+	var page_frame := PanelContainer.new()
+	page_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	page_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page_frame.add_theme_stylebox_override("panel", _panel_style(Color("#0c1c25"), 16))
+	main_column.add_child(page_frame)
+	var page_margin := MarginContainer.new()
+	page_margin.add_theme_constant_override("margin_left", 22)
+	page_margin.add_theme_constant_override("margin_right", 22)
+	page_margin.add_theme_constant_override("margin_top", 18)
+	page_margin.add_theme_constant_override("margin_bottom", 18)
+	page_frame.add_child(page_margin)
 
 	_content = VBoxContainer.new()
 	_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_content.add_theme_constant_override("separation", 18)
-	scroll.add_child(_content)
+	_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_content.add_theme_constant_override("separation", 12)
+	page_margin.add_child(_content)
+	_select_main_tab(0)
 	_show_home()
 
 
 func _select_main_tab(index: int) -> void:
-	if _main_tabs == null or _main_tabs.current_tab == index:
-		return
-	_syncing_tabs = true
-	_main_tabs.current_tab = index
-	_syncing_tabs = false
+	for i in range(_navigation_buttons.size()):
+		var button := _navigation_buttons[i]
+		var active := i == index
+		button.add_theme_stylebox_override(
+			"normal",
+			_panel_style(Color("#214a43") if active else Color("#132a35"), 10)
+		)
+		button.add_theme_color_override("font_color", Color("#9be2bd") if active else TEXT)
 
 
 func _on_main_tab_changed(index: int) -> void:
-	if _syncing_tabs:
-		return
 	match index:
 		0:
-			_show_home()
+			if _active_profile.is_empty():
+				_show_home()
+			else:
+				_show_dashboard()
 		1:
 			_show_career_form()
 		2:
