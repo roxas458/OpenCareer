@@ -49,6 +49,7 @@ func _ready() -> void:
 	else:
 		tactical_role = "MIDFIELD"
 	var model: Dictionary = MODEL_FACTORY.create(team_color, false, shirt_number, player_name)
+	model["root"].scale = Vector3.ONE * 1.12
 	add_child(model["root"])
 	_visual = model["torso"]
 	_left_leg = model["left_leg"]
