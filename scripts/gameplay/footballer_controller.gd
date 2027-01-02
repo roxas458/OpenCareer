@@ -65,7 +65,7 @@ func _ready() -> void:
 	var model: Dictionary = MODEL_FACTORY.create(team_color, goalkeeper_mode, shirt_number, player_name)
 	var height_scale := clampf(float(height_cm) / 180.0, 0.90, 1.10)
 	var weight_scale := clampf(float(weight_kg) / 75.0, 0.88, 1.18)
-	model["root"].scale = Vector3(weight_scale, height_scale, weight_scale)
+	model["root"].scale = Vector3(weight_scale, height_scale, weight_scale) * 1.12
 	add_child(model["root"])
 	_visual = model["torso"]
 	_left_leg = model["left_leg"]
