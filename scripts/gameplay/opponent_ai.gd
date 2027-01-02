@@ -39,7 +39,6 @@ func _ready() -> void:
 	collision.shape = capsule
 	collision.position.y = 0.9
 	add_child(collision)
-	_animation_quality = int(GameSettings.get_setting("animation_quality", 2))
 	var progress := home_position.dot(attack_direction)
 	if progress > 12.0:
 		tactical_role = "ATTACK"
