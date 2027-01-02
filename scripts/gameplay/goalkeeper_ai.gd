@@ -23,6 +23,7 @@ func _ready() -> void:
 	collision.position.y = 0.95
 	add_child(collision)
 	var model: Dictionary = MODEL_FACTORY.create(team_color, true, shirt_number, player_name)
+	model["root"].scale = Vector3.ONE * 1.12
 	add_child(model["root"])
 
 
