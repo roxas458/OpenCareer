@@ -188,98 +188,86 @@ func _on_main_tab_changed(index: int) -> void:
 func _show_home() -> void:
 	_select_main_tab(0)
 	_clear_content()
+
 	var hero := _make_card(Color("#102b2e"))
+	hero.custom_minimum_size.y = 154
 	_content.add_child(hero)
 	var hero_row := HBoxContainer.new()
-	hero_row.add_theme_constant_override("separation", 22)
+	hero_row.add_theme_constant_override("separation", 20)
 	hero.add_child(hero_row)
 
 	var hero_text := VBoxContainer.new()
 	hero_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hero_text.add_theme_constant_override("separation", 12)
+	hero_text.alignment = BoxContainer.ALIGNMENT_CENTER
+	hero_text.add_theme_constant_override("separation", 7)
 	hero_row.add_child(hero_text)
-	hero_text.add_child(_label("THE ROAD STARTS HERE", 12, ACCENT))
-	hero_text.add_child(_label("YOUR CAREER.\nYOUR LEGACY.", 36, TEXT))
-	hero_text.add_child(_label(
-		"Build your player, earn your place, and write your own football story.",
-		14, MUTED
-	))
-	var primary_actions := HBoxContainer.new()
-	primary_actions.add_theme_constant_override("separation", 10)
-	hero_text.add_child(primary_actions)
-	_add_button_to(primary_actions, "NEW CAREER", _show_career_form, true, 50)
-	_add_button_to(primary_actions, "CONTINUE CAREER", _continue_latest, false, 50)
+	hero_text.add_child(_label("THE NEXT GENERATION OF FOOTBALL CAREER", 10, ACCENT))
+	hero_text.add_child(_label("BUILD YOUR LEGACY.", 31, TEXT))
+	hero_text.add_child(_label("Create a player. Earn your place. Take control on matchday.", 13, MUTED))
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 9)
+	hero_text.add_child(actions)
+	_add_button_to(actions, "START NEW CAREER", _show_career_form, true, 42)
+	_add_button_to(actions, "CONTINUE", _continue_latest, false, 42)
 
-	var visual_panel := PanelContainer.new()
-	visual_panel.custom_minimum_size = Vector2(265, 205)
-	visual_panel.add_theme_stylebox_override("panel", _panel_style(Color("#0a1c24"), 14))
-	hero_row.add_child(visual_panel)
-	var visual := VBoxContainer.new()
-	visual.alignment = BoxContainer.ALIGNMENT_CENTER
-	visual.add_theme_constant_override("separation", 8)
-	visual_panel.add_child(visual)
-	visual.add_child(_label("90:00", 42, ACCENT))
-	visual.add_child(_label("RPL 2026/27", 16, TEXT))
-	visual.add_child(_label("16 CLUBS • ONE DREAM", 10, MUTED))
-	var visual_line := HSeparator.new()
-	visual.add_child(visual_line)
-	visual.add_child(_label("PLAY. DEVELOP. BECOME A LEGEND.", 10, ACCENT))
+	var hero_stat := PanelContainer.new()
+	hero_stat.custom_minimum_size = Vector2(180, 118)
+	hero_stat.add_theme_stylebox_override("panel", _panel_style(Color("#173a3b"), 12))
+	hero_row.add_child(hero_stat)
+	var stat_box := VBoxContainer.new()
+	stat_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	stat_box.add_theme_constant_override("separation", 4)
+	hero_stat.add_child(stat_box)
+	stat_box.add_child(_label("90:00", 35, ACCENT))
+	stat_box.add_child(_label("MATCHDAY", 10, TEXT))
+	stat_box.add_child(_label("11 v 11  •  LIVE TV", 9, MUTED))
 
 	var league_card := _make_card(Color("#10232c"))
 	_content.add_child(league_card)
 	var league_body := VBoxContainer.new()
-	league_body.add_theme_constant_override("separation", 10)
+	league_body.add_theme_constant_override("separation", 8)
 	league_card.add_child(league_body)
 	var league_heading := HBoxContainer.new()
 	league_body.add_child(league_heading)
 	var league_title := _label("RUSSIAN PREMIER LEAGUE", 15, TEXT)
 	league_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	league_heading.add_child(league_title)
-	league_heading.add_child(_label("SEASON 2026/27", 11, ACCENT))
+	league_heading.add_child(_label("2026 / 27  •  16 CLUBS", 10, ACCENT))
 	var clubs_grid := GridContainer.new()
 	clubs_grid.columns = 4
 	clubs_grid.add_theme_constant_override("h_separation", 8)
-	clubs_grid.add_theme_constant_override("v_separation", 8)
+	clubs_grid.add_theme_constant_override("v_separation", 7)
 	league_body.add_child(clubs_grid)
 	for club in ClubCatalog.all():
 		var tile := _make_card(Color("#172e37"))
-		tile.custom_minimum_size = Vector2(0, 62)
+		tile.custom_minimum_size = Vector2(0, 52)
 		clubs_grid.add_child(tile)
 		var tile_row := HBoxContainer.new()
 		tile_row.add_theme_constant_override("separation", 8)
 		tile.add_child(tile_row)
 		var crest := PanelContainer.new()
-		crest.custom_minimum_size = Vector2(38, 38)
-		crest.add_theme_stylebox_override(
-			"panel",
-			_panel_style(Color(str(club.get("primary_color", "#176d58"))), 8)
-		)
+		crest.custom_minimum_size = Vector2(36, 36)
+		crest.add_theme_stylebox_override("panel", _panel_style(Color(str(club.get("primary_color", "#176d58"))), 7))
 		tile_row.add_child(crest)
-		var initials := _label(str(club.get("short", "FC")), 10, Color("#ffffff"))
+		var initials := _label(str(club.get("short", "FC")), 9, Color("#ffffff"))
 		initials.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		crest.add_child(initials)
 		var identity := VBoxContainer.new()
 		identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		identity.alignment = BoxContainer.ALIGNMENT_CENTER
+		identity.add_theme_constant_override("separation", 1)
 		tile_row.add_child(identity)
-		identity.add_child(_label(str(club.get("name", "Club")), 12, TEXT))
-		identity.add_child(_label(str(club.get("city", "")), 9, MUTED))
-	league_body.add_child(_label("NO OFFICIAL CLUB CRESTS", 9, MUTED))
+		identity.add_child(_label(str(club.get("name", "Club")), 10, TEXT))
+		identity.add_child(_label(str(club.get("city", "")), 8, MUTED))
 
-	var features := GridContainer.new()
-	features.columns = 3
-	features.add_theme_constant_override("h_separation", 12)
-	features.add_theme_constant_override("v_separation", 12)
-	_content.add_child(features)
-	_add_feature_card(features, "CAREER MODE", "Create a footballer and progress from prospect to star.")
-	_add_feature_card(features, "MATCHDAY", "Take control on the pitch in a playable 3D match.")
-	_add_feature_card(features, "REAL CLUBS", "Start your career at one of the 16 RPL clubs.")
-	var extra_actions := HBoxContainer.new()
-	extra_actions.add_theme_constant_override("separation", 10)
-	_content.add_child(extra_actions)
-	_add_button_to(extra_actions, "COOPERATIVE CAREER", _show_coop_info, false, 40)
-	_add_button_to(extra_actions, "ABOUT OPENCAREER", _show_about, false, 40)
-
+	var quick_row := GridContainer.new()
+	quick_row.columns = 3
+	quick_row.add_theme_constant_override("h_separation", 9)
+	quick_row.add_theme_constant_override("v_separation", 0)
+	_content.add_child(quick_row)
+	_add_feature_card(quick_row, "CAREER MODE", "Train, develop and earn contracts.")
+	_add_feature_card(quick_row, "MATCHDAY", "Play a full 11 v 11 match.")
+	_add_feature_card(quick_row, "CLUBS", "Explore all 16 league clubs.")
 
 func _continue_latest() -> void:
 	var profiles := ProfileStore.list_profiles()
@@ -292,37 +280,45 @@ func _continue_latest() -> void:
 func _show_clubs() -> void:
 	_select_main_tab(2)
 	_clear_content()
-	_content.add_child(_label("CLUB DIRECTORY", 12, ACCENT))
-	_content.add_child(_label("RPL 2026/27", 30, TEXT))
-	_content.add_child(_label("16 clubs of the Russian top division. Club strength and wage budgets are gameplay balancing values.", 13, MUTED))
+	var heading := HBoxContainer.new()
+	_content.add_child(heading)
+	var title_box := VBoxContainer.new()
+	title_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heading.add_child(title_box)
+	title_box.add_child(_label("CLUB DIRECTORY  /  RPL 2026–27", 10, ACCENT))
+	title_box.add_child(_label("CHOOSE YOUR DESTINATION", 26, TEXT))
+	heading.add_child(_label("16 CLUBS", 11, MUTED))
+
 	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 12)
-	grid.add_theme_constant_override("v_separation", 12)
+	grid.columns = 4
+	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
 	_content.add_child(grid)
 	for club in ClubCatalog.all():
-		var tile := _make_card()
+		var tile := _make_card(Color("#132a35"))
+		tile.custom_minimum_size = Vector2(0, 92)
 		grid.add_child(tile)
 		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 12)
+		row.add_theme_constant_override("separation", 10)
 		tile.add_child(row)
 		var crest := PanelContainer.new()
 		crest.custom_minimum_size = Vector2(54, 54)
 		crest.add_theme_stylebox_override("panel", _panel_style(Color(str(club.get("primary_color", "#176d58"))), 10))
 		row.add_child(crest)
-		var short_label := _label(str(club.get("short", "FC")), 13, Color("#ffffff"))
+		var short_label := _label(str(club.get("short", "FC")), 12, Color("#ffffff"))
 		short_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		crest.add_child(short_label)
 		var details := VBoxContainer.new()
 		details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		details.alignment = BoxContainer.ALIGNMENT_CENTER
+		details.add_theme_constant_override("separation", 2)
 		row.add_child(details)
-		details.add_child(_label(str(club.get("name", "")), 16, TEXT))
-		details.add_child(_label(str(club.get("city", "")), 11, MUTED))
-		details.add_child(_label("MANAGER  •  %s" % ClubCatalog.get_manager(str(club.get("id", ""))), 10, ACCENT))
-		details.add_child(_label("HOME GROUND  •  %s" % ClubCatalog.get_stadium(str(club.get("id", ""))), 10, MUTED))
-		details.add_child(_label("%s: %d" % [GameLocalization.translate_text("REPUTATION"), int(club.get("reputation", 65))], 10, MUTED))
-	_add_button("RETURN TO MENU", _show_home)
-
+		details.add_child(_label(str(club.get("name", "")), 12, TEXT))
+		details.add_child(_label(str(club.get("city", "")), 9, MUTED))
+		details.add_child(_label("MANAGER  •  %s" % ClubCatalog.get_manager(str(club.get("id", ""))), 8, ACCENT))
+		details.add_child(_label("GROUND  •  %s" % ClubCatalog.get_stadium(str(club.get("id", ""))), 8, MUTED))
+	_content.add_child(_label("Club data is fictionalized for gameplay. Official crests and likenesses are not included.", 9, MUTED))
 
 func _show_settings() -> void:
 	_select_main_tab(4)
@@ -710,27 +706,55 @@ func _create_player() -> void:
 func _show_profiles() -> void:
 	_select_main_tab(3)
 	_clear_content()
-	_content.add_child(_label("LOAD CAREER", 13, ACCENT))
-	_content.add_child(_label("Saved careers", 25, TEXT))
+	var heading := HBoxContainer.new()
+	_content.add_child(heading)
+	var title_box := VBoxContainer.new()
+	title_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heading.add_child(title_box)
+	title_box.add_child(_label("CAREER ARCHIVE", 10, ACCENT))
+	title_box.add_child(_label("SAVED CAREERS", 27, TEXT))
 	var profiles := ProfileStore.list_profiles()
 	if profiles.is_empty():
-		_content.add_child(_label("No career profiles found yet.", 14, MUTED))
-	else:
-		for profile in profiles:
-			var player: Dictionary = profile.get("player", {})
-			var profile_id := str(profile.get("profile_id", ""))
-			var button := Button.new()
-			button.text = GameLocalization.translate_text("%s  •  %s  •  OVR %s" % [
-				str(player.get("name", "Unknown")),
-				str(player.get("club_name", "No club")),
-				str(player.get("overall_rating", "?"))
-			])
-			button.custom_minimum_size = Vector2(0, 46)
-			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			button.pressed.connect(_load_profile.bind(profile_id))
-			_content.add_child(button)
-	_add_button("BACK", _show_home)
+		var empty := _make_card(Color("#102b2e"))
+		empty.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		_content.add_child(empty)
+		var empty_box := VBoxContainer.new()
+		empty_box.alignment = BoxContainer.ALIGNMENT_CENTER
+		empty_box.add_theme_constant_override("separation", 10)
+		empty.add_child(empty_box)
+		empty_box.add_child(_label("NO CAREERS YET", 21, TEXT))
+		empty_box.add_child(_label("Your saved players will appear here.", 12, MUTED))
+		_add_button_to(empty_box, "CREATE FIRST CAREER", _show_career_form, true, 46)
+		return
 
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	_content.add_child(grid)
+	for profile in profiles:
+		var player: Dictionary = profile.get("player", {})
+		var profile_id := str(profile.get("profile_id", ""))
+		var card := _make_card(Color("#132a35"))
+		card.custom_minimum_size = Vector2(0, 92)
+		grid.add_child(card)
+		var body := VBoxContainer.new()
+		body.add_theme_constant_override("separation", 5)
+		card.add_child(body)
+		var line := HBoxContainer.new()
+		body.add_child(line)
+		var identity := VBoxContainer.new()
+		identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line.add_child(identity)
+		identity.add_child(_label(str(player.get("name", "Unknown")), 15, TEXT))
+		identity.add_child(_label("%s  •  %s  •  AGE %s" % [
+			str(player.get("club_name", "No club")),
+			str(player.get("position", "CM")),
+			str(player.get("age", 18))
+		], 9, MUTED))
+		line.add_child(_label("%02d OVR" % int(player.get("overall_rating", 1)), 18, ACCENT))
+		_add_button_to(body, "CONTINUE CAREER", _load_profile.bind(profile_id), true, 34)
 
 func _load_profile(profile_id: String) -> void:
 	var result := ProfileStore.load_profile(profile_id)
