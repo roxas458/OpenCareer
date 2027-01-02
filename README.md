@@ -4,7 +4,7 @@
 
 OpenCareer is an independent football project focused on the journey of an individual footballer: developing a player, earning a place in a team, progressing through a career, and eventually playing together with friends in a cooperative career.
 
-> Early pre-alpha. The 0.6.0 milestone improves the presentation and establishes the Russian Premier League club foundation. Match gameplay, generated squad data, and procedural models remain in active development.
+> Early pre-alpha. Version 0.6.0 introduces a redesigned tabbed interface, a more complete player creator, English-language generated club data, and a larger matchday scene. Match simulation depth, animations, and career systems remain in active development.
 
 ## Current development
 
@@ -12,7 +12,7 @@ OpenCareer is an independent football project focused on the journey of an indiv
 **Engine:** Godot 4.4.1 · **Language:** GDScript · **Initial target:** Windows x64  
 **Build policy:** GitHub Actions is manual-only.
 
-The main menu now uses a game-style application shell with sidebar navigation, a featured career panel, a club directory, league club tiles, and dedicated settings pages. The interface defaults to Russian; English can be selected in Settings. Club names and generated squad/staff names are displayed in English.
+The main menu now uses a horizontal tabbed application shell with Overview, New Career, Clubs, Saved Careers, and Settings sections. The player creator has separate Identity, Physical, Attributes, and Starting Club tabs. The interface defaults to Russian; English can be selected in Settings. Club names and generated squad/staff names are displayed in English.
 
 ### Russian Premier League clubs
 

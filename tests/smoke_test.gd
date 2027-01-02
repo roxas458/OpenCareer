@@ -123,8 +123,8 @@ func _initialize() -> void:
 		push_error(str("RPL club catalog is missing expected clubs."))
 		quit(1)
 		return
-	if not (Clubs.get_squad("zenit").size() >= 11):
-		push_error(str("A generated RPL squad must include at least 11 players."))
+	if not (Clubs.get_squad("zenit").size() == 22):
+		push_error(str("A generated RPL squad must include 22 players."))
 		quit(1)
 		return
 	if not (not Clubs.get_by_id("eastvale").is_empty()):

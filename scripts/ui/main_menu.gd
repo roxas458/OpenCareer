@@ -79,6 +79,12 @@ func _build_interface() -> void:
 	_main_tabs.add_tab(GameLocalization.translate_text("SAVED CAREERS"))
 	_main_tabs.add_tab(GameLocalization.translate_text("SETTINGS"))
 	_main_tabs.add_theme_font_size_override("font_size", 12)
+	_main_tabs.add_theme_color_override("font_selected_color", Color("#07131a"))
+	_main_tabs.add_theme_color_override("font_unselected_color", TEXT)
+	_main_tabs.add_theme_color_override("font_hovered_color", ACCENT)
+	_main_tabs.add_theme_stylebox_override("tab_selected", _panel_style(ACCENT, 8))
+	_main_tabs.add_theme_stylebox_override("tab_unselected", _panel_style(Color("#102832"), 8))
+	_main_tabs.add_theme_stylebox_override("tab_hovered", _panel_style(Color("#205046"), 8))
 	_main_tabs.tab_changed.connect(_on_main_tab_changed)
 	main_column.add_child(_main_tabs)
 
@@ -255,6 +261,7 @@ func _show_clubs() -> void:
 		details.add_child(_label(str(club.get("name", "")), 16, TEXT))
 		details.add_child(_label(str(club.get("city", "")), 11, MUTED))
 		details.add_child(_label("MANAGER  •  %s" % ClubCatalog.get_manager(str(club.get("id", ""))), 10, ACCENT))
+		details.add_child(_label("HOME GROUND  •  %s" % ClubCatalog.get_stadium(str(club.get("id", ""))), 10, MUTED))
 		details.add_child(_label("%s: %d" % [GameLocalization.translate_text("REPUTATION"), int(club.get("reputation", 65))], 10, MUTED))
 	_add_button("RETURN TO MENU", _show_home)
 
