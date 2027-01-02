@@ -85,7 +85,7 @@ func _build_interface() -> void:
 		"SAVED CAREERS",
 		"SETTINGS"
 	]
-	var nav_icons := ["⌂", "+", "▦", "▤", "⚙"]
+	var nav_icons := ["01", "02", "03", "04", "05"]
 	for i in range(nav_labels.size()):
 		var button := Button.new()
 		button.text = "%s     %s" % [nav_icons[i], GameLocalization.translate_text(nav_labels[i])]
