@@ -309,7 +309,9 @@ func _build_players() -> void:
 		_away_team_color = Color(str(away_club_data.get("primary_color", "#e66b62")))
 	if _home_team_color.is_equal_approx(_away_team_color):
 		_away_team_color = Color(str(away_club_data.get("secondary_color", "#e66b62")))
-	_player.set("team_color", _home_team_color)
+	var player_is_goalkeeper := str(player_data.get("position", "ST")) == "GK"
+	_player.set("team_color", Color("#f2c230") if player_is_goalkeeper else _home_team_color)
+	_player.set("goalkeeper_mode", player_is_goalkeeper)
 	_player.set("shirt_number", int(player_data.get("shirt_number", 10)))
 	_player.set("player_name", str(player_data.get("name", "PLAYER")))
 	_player.set("height_cm", int(player_data.get("height_cm", 180)))
@@ -331,17 +333,18 @@ func _build_players() -> void:
 	add_child(_opponent_keeper)
 	_player.set("opponents",_away_ai + [_opponent_keeper])
 
-	_player_keeper = CharacterBody3D.new()
-	_player_keeper.name = "PlayerGoalkeeper"
-	_player_keeper.set_script(GOALKEEPER_SCRIPT)
-	_player_keeper.position = Vector3(0.0,0.0,FIELD_LENGTH/2.0-2.0)
-	_player_keeper.set("defended_goal_z",FIELD_LENGTH/2.0-1.0)
-	_player_keeper.set("clear_direction",Vector3(0.0,0.0,-1.0))
-	_player_keeper.set("team_color",Color("#f2c230"))
-	_player_keeper.set("team_id","home")
-	_player_keeper.set("shirt_number", 1)
-	_player_keeper.set("player_name", "KEEPER")
-	add_child(_player_keeper)
+	if not player_is_goalkeeper:
+		_player_keeper = CharacterBody3D.new()
+		_player_keeper.name = "PlayerGoalkeeper"
+		_player_keeper.set_script(GOALKEEPER_SCRIPT)
+		_player_keeper.position = Vector3(0.0,0.0,FIELD_LENGTH/2.0-2.0)
+		_player_keeper.set("defended_goal_z",FIELD_LENGTH/2.0-1.0)
+		_player_keeper.set("clear_direction",Vector3(0.0,0.0,-1.0))
+		_player_keeper.set("team_color",Color("#f2c230"))
+		_player_keeper.set("team_id","home")
+		_player_keeper.set("shirt_number", 1)
+		_player_keeper.set("player_name", "KEEPER")
+		add_child(_player_keeper)
 
 
 func _apply_career_attributes() -> void:
@@ -366,7 +369,8 @@ func _build_ball() -> void:
 	_player.set("ball",_ball)
 	for agent in _home_ai + _away_ai:
 		agent.set("ball",_ball)
-	_player_keeper.set("ball",_ball)
+	if _player_keeper != null:
+		_player_keeper.set("ball",_ball)
 	_opponent_keeper.set("ball",_ball)
 
 
@@ -585,7 +589,8 @@ func _reset_positions() -> void:
 		agent.global_position = agent.get("home_position")
 	_player.global_position = _player.get_meta("home_position",Vector3(0.0,0.0,9.0))
 	_opponent_keeper.global_position = Vector3(0.0,0.0,-FIELD_LENGTH/2.0+2.0)
-	_player_keeper.global_position = Vector3(0.0,0.0,FIELD_LENGTH/2.0-2.0)
+	if _player_keeper != null:
+		_player_keeper.global_position = Vector3(0.0,0.0,FIELD_LENGTH/2.0-2.0)
 	_reset_ball()
 	_reset_pending = false
 
@@ -629,7 +634,8 @@ func _finish_match() -> void:
 	_player.set("can_control",false)
 	for agent in _home_ai + _away_ai:
 		agent.set_physics_process(false)
-	_player_keeper.set_physics_process(false)
+	if _player_keeper != null:
+		_player_keeper.set_physics_process(false)
 	_opponent_keeper.set_physics_process(false)
 	var result := "FULL TIME  •  VICTORY" if _player_score > _opponent_score else ("FULL TIME  •  DEFEAT" if _player_score < _opponent_score else "FULL TIME  •  DRAW")
 	if not _career.is_empty():
@@ -659,7 +665,8 @@ func _restart_match() -> void:
 	_player.set("can_control",true)
 	for agent in _home_ai + _away_ai:
 		agent.set_physics_process(true)
-	_player_keeper.set_physics_process(true)
+	if _player_keeper != null:
+		_player_keeper.set_physics_process(true)
 	_opponent_keeper.set_physics_process(true)
 	_reset_positions()
 	_show_message("KICK-OFF")
@@ -683,9 +690,10 @@ func _set_formation(index: int) -> void:
 	_formation_index = clampi(index,0,2)
 	_formation_name = TACTICS.names()[_formation_index]
 	var spots: Array = TACTICS.positions(_formation_name)
-	var player_spot_index := _select_player_spot_index(spots)
+	var player_is_goalkeeper := str(_career.get("player", {}).get("position", "ST")) == "GK"
+	var player_spot_index := -1 if player_is_goalkeeper else _select_player_spot_index(spots)
 	if _player != null:
-		var player_spot: Vector3 = spots[player_spot_index]
+		var player_spot := Vector3(0.0, 0.0, FIELD_LENGTH / 2.0 - 2.0) if player_is_goalkeeper else spots[player_spot_index]
 		_player.position = player_spot
 		_player.set_meta("home_position",player_spot)
 	if _ball != null:
@@ -695,7 +703,7 @@ func _set_formation(index: int) -> void:
 	_home_ai.clear()
 	_away_ai.clear()
 	for index_spot in range(spots.size()):
-		if index_spot != player_spot_index:
+		if player_is_goalkeeper or index_spot != player_spot_index:
 			_spawn_ai(spots[index_spot],true)
 	for spot in spots:
 		var mirrored := Vector3(-spot.x,0.0,-spot.z)

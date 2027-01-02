@@ -21,6 +21,7 @@ var shirt_number := 10
 var player_name := "PLAYER"
 var height_cm := 180
 var weight_kg := 75
+var goalkeeper_mode := false
 var shots := 0
 var passes := 0
 var tackles := 0
@@ -58,7 +59,7 @@ func _ready() -> void:
 	add_child(collision)
 
 	_animation_quality = int(GameSettings.get_setting("animation_quality", 2))
-	var model: Dictionary = MODEL_FACTORY.create(team_color, false, shirt_number, player_name)
+	var model: Dictionary = MODEL_FACTORY.create(team_color, goalkeeper_mode, shirt_number, player_name)
 	var height_scale := clampf(float(height_cm) / 180.0, 0.90, 1.10)
 	var weight_scale := clampf(float(weight_kg) / 75.0, 0.88, 1.18)
 	model["root"].scale = Vector3(weight_scale, height_scale, weight_scale)
@@ -100,6 +101,8 @@ func _physics_process(delta: float) -> void:
 		direction = direction.normalized()
 	var speed := sprint_speed if sprinting else move_speed
 	speed *= lerpf(0.72,1.0,stamina/100.0) * lerpf(0.82,1.12,clampf(dribbling/100.0,0.0,1.0))
+	if goalkeeper_mode:
+		speed = minf(speed, 5.2 if sprinting else 3.8)
 	var target := direction * speed
 	var rate := acceleration if direction.length_squared() > 0.001 else deceleration
 	velocity.x = move_toward(velocity.x,target.x,rate * delta)
@@ -111,6 +114,7 @@ func _physics_process(delta: float) -> void:
 	if direction.length_squared() > 0.01:
 		rotation.y = lerp_angle(rotation.y, atan2(-direction.x,-direction.z), 1.0-exp(-14.0*delta))
 	move_and_slide()
+	_clamp_goalkeeper_position()
 	_stride += Vector2(velocity.x,velocity.z).length() * delta * 2.5
 	var animation_scale := 0.0 if _animation_quality <= 0 else (0.65 if _animation_quality == 1 else 1.0)
 	_visual.position.y = 1.17 + absf(sin(_stride)) * 0.035 * minf(1.0,Vector2(velocity.x,velocity.z).length()) * animation_scale
@@ -142,6 +146,13 @@ func _physics_process(delta: float) -> void:
 		elif _touch_cooldown <= 0.0 and ball.get("ball_owner") == null and direction.length_squared() > 0.1 and global_position.distance_to(ball.global_position) < 1.35 and ball.linear_velocity.length() < 7.0:
 			ball.call("receive_touch", direction)
 			_touch_cooldown = 0.22
+
+
+func _clamp_goalkeeper_position() -> void:
+	if not goalkeeper_mode:
+		return
+	global_position.x = clampf(global_position.x, -8.0, 8.0)
+	global_position.z = clampf(global_position.z, 41.5, 49.0)
 
 
 func _first_touch(movement_direction: Vector3) -> void:
