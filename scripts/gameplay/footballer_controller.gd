@@ -11,6 +11,8 @@ const MODEL_FACTORY = preload("res://scripts/gameplay/player_model_factory.gd")
 @export var shooting := 65.0
 @export var passing := 65.0
 @export var dribbling := 65.0
+@export var defending := 55.0
+@export var physical := 55.0
 
 var ball: RigidBody3D
 var team_id := "home"
@@ -81,9 +83,11 @@ func _physics_process(delta: float) -> void:
 	_tackle_cooldown = maxf(0.0, _tackle_cooldown - delta)
 	var sprinting := Input.is_action_pressed("sprint") and stamina > 1.0 and Input.get_vector("move_left","move_right","move_forward","move_back").length_squared() > 0.05
 	if sprinting:
-		stamina = maxf(0.0,stamina - 19.0*delta)
+		var sprint_drain := lerpf(22.0, 15.0, clampf(physical / 100.0, 0.0, 1.0))
+		stamina = maxf(0.0, stamina - sprint_drain * delta)
 	else:
-		stamina = minf(100.0,stamina + 11.0*delta)
+		var recovery_rate := lerpf(9.0, 14.0, clampf(physical / 100.0, 0.0, 1.0))
+		stamina = minf(100.0, stamina + recovery_rate * delta)
 	if not can_control:
 		velocity.x = move_toward(velocity.x,0.0,deceleration * delta)
 		velocity.z = move_toward(velocity.z,0.0,deceleration * delta)
@@ -229,7 +233,8 @@ func _tackle_ball() -> void:
 		return
 	_tackle_cooldown = 1.1
 	stamina = maxf(0.0,stamina-5.0)
-	if global_position.distance_to(ball.global_position) > 2.4:
+	var tackle_reach := 2.2 + clampf(defending, 1.0, 99.0) * 0.004
+	if global_position.distance_to(ball.global_position) > tackle_reach:
 		return
 	var current_owner = ball.get("ball_owner")
 	if current_owner != null and current_owner != self and str(current_owner.get("team_id")) != team_id:

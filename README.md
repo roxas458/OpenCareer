@@ -4,36 +4,36 @@
 
 OpenCareer is an independent football project focused on the journey of an individual footballer: developing a player, earning a place in a team, progressing through a career, and eventually playing together with friends in a cooperative career.
 
-> Early pre-alpha. The 0.5.0 milestone improves the presentation and establishes the Russian Premier League club foundation. Match gameplay, generated squad data, and procedural models remain in active development.
+> Early pre-alpha. The 0.6.0 milestone improves the presentation and establishes the Russian Premier League club foundation. Match gameplay, generated squad data, and procedural models remain in active development.
 
 ## Current development
 
-**Milestone:** 0.5.0 — Presentation, Russian Localization & RPL Foundation  
+**Milestone:** 0.6.0 — Presentation, Russian Localization & RPL Foundation  
 **Engine:** Godot 4.4.1 · **Language:** GDScript · **Initial target:** Windows x64  
 **Build policy:** GitHub Actions is manual-only.
 
-The main menu now uses a game-style application shell with sidebar navigation, a featured career panel, a club directory, league club tiles, and dedicated settings pages. The default interface language is Russian; English can be selected in Settings.
+The main menu now uses a game-style application shell with sidebar navigation, a featured career panel, a club directory, league club tiles, and dedicated settings pages. The interface defaults to Russian; English can be selected in Settings. Club names and generated squad/staff names are displayed in English.
 
 ### Russian Premier League clubs
 
 The club catalog contains the 16 clubs listed for the 2026/27 Russian Premier League season:
 
-1. Акрон — Тольятти
-2. Ахмат — Грозный
-3. Балтика — Калининград
-4. Динамо-Махачкала — Махачкала
-5. Динамо-Москва — Москва
-6. Зенит — Санкт-Петербург
-7. Краснодар — Краснодар
-8. Крылья Советов — Самара
-9. Локомотив — Москва
-10. Оренбург — Оренбург
-11. ПФК ЦСКА — Москва
-12. Родина — Москва
-13. Ростов — Ростов-на-Дону
-14. Рубин — Казань
-15. Спартак-Москва — Москва
-16. Факел — Воронеж
+1. Akron Tolyatti — Tolyatti
+2. Akhmat Grozny — Grozny
+3. Baltika — Kaliningrad
+4. Dynamo Makhachkala — Makhachkala
+5. Dynamo Moscow — Moscow
+6. Zenit — Saint Petersburg
+7. Krasnodar — Krasnodar
+8. Krylia Sovetov — Samara
+9. Lokomotiv Moscow — Moscow
+10. Orenburg — Orenburg
+11. CSKA Moscow — Moscow
+12. Rodina Moscow — Moscow
+13. Rostov — Rostov-on-Don
+14. Rubin Kazan — Kazan
+15. Spartak Moscow — Moscow
+16. Fakel Voronezh — Voronezh
 
 The participant list follows the Russian Football Union's 2026/27 competition document: [РФС — регламент и участники сезона](https://www.rfs.ru/subject/1/documents/preview?documentId=2226).
 
@@ -43,17 +43,18 @@ The five fictional clubs from 0.4.0 remain in the legacy catalog only so existin
 
 ### Career system
 
-- Player creation and position-based attributes.
+- Four-tab player creator with identity, age, height, weight, preferred foot, shirt number, position, club and editable attributes.
+- Position-weighted overall ratings and a 430-point creation budget.
 - Player overall rating and training-point progression.
 - Six training plans and age-dependent development.
 - Fitness, morale, form, injury recovery, and a 38-week season calendar.
 - Contract renewal, wage negotiation, transfers, and transfer history.
 - Deterministic weekly fixtures and match-stat progression.
-- Versioned local JSON saves (schema v4), validation, interrupted-write backup recovery, and backward-compatible migration.
+- Versioned local JSON saves (schema v5; v4 saves migrate automatically), validation, interrupted-write backup recovery, and backward-compatible migration.
 
 ### Match prototype
 
-The playable 3D match creates two 11-player sides, with selectable 4-4-2, 4-3-3, and 4-2-3-1 formations. It includes a possession-based ball carrier, dribbling, tackles, charged shots, passing, through balls, crosses, stamina, basic attacking and pressing AI, throw-in/corner/goal-kick placement, a full-size pitch, stands, and floodlights.
+The playable 3D match creates two 11-player sides with shirt numbers and name decals, with selectable 4-4-2, 4-3-3, and 4-2-3-1 formations. It includes a possession-based ball carrier, dribbling, tackles, charged shots, passing, through balls, crosses, stamina, basic attacking and pressing AI, throw-in/corner/goal-kick placement, a full-size pitch, tiered stands, roof structures, LED boards, technical areas, coaches, and floodlights. Four camera presets can be cycled with Tab.
 
 The new procedural player model is assembled from a jersey, shorts, neck, head, arms, legs, socks, and boots. Team shirt colours follow the selected club palette. These models are still original procedural placeholders: they do not yet use professional skeletal rigs, motion-capture animation, or official player likenesses.
 
@@ -129,7 +130,7 @@ OpenCareer/
 
 ## Validation status
 
-The career regression suite and Godot headless script checks are defined in the manual Windows export workflow. The 0.5.0 workflow has not yet been run, so runtime rendering, visual layout, and gameplay still require a Windows playtest.
+The career regression suite and Godot headless script checks are defined in the manual Windows export workflow. The 0.6.0 workflow has not yet been run, so runtime rendering, visual layout, and gameplay still require a Windows playtest.
 
 ## Build policy
 

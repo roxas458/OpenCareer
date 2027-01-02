@@ -242,8 +242,8 @@ func _build_stadium_details() -> void:
 		_add_box("DugoutRoof", Vector3(side * 36.3, 2.2, 0.0), Vector3(3.4, 0.25, 12.4), Color("#182b35"), false)
 		for seat in range(5):
 			_add_box("DugoutSeat", Vector3(side * 36.3, 1.0, -4.5 + float(seat) * 2.25), Vector3(2.2, 0.7, 1.5), Color("#315765"), false)
-	_add_staff_figure(Vector3(-35.5, 0.0, 7.5), Color("#172a38"), "HOME MANAGER")
-	_add_staff_figure(Vector3(35.5, 0.0, -7.5), Color("#252934"), "AWAY MANAGER")
+	_add_staff_figure(Vector3(-35.5, 0.0, 7.5), Color("#172a38"), CLUB_CATALOG.get_manager(_home_club_id))
+	_add_staff_figure(Vector3(35.5, 0.0, -7.5), Color("#252934"), CLUB_CATALOG.get_manager(_away_club_id))
 	_add_box("ScoreboardFrame", Vector3(0.0, 15.0, -58.0), Vector3(16.0, 5.2, 1.0), Color("#142a36"), false)
 	_add_box("ScoreboardScreen", Vector3(0.0, 15.0, -57.42), Vector3(14.2, 3.5, 0.12), Color("#193e48"), false)
 
@@ -351,6 +351,8 @@ func _apply_career_attributes() -> void:
 	_player.set("shooting",float(attributes.get("shooting",65)))
 	_player.set("passing",float(attributes.get("passing",65)))
 	_player.set("dribbling",float(attributes.get("dribbling",65)))
+	_player.set("defending",float(attributes.get("defending",55)))
+	_player.set("physical",float(attributes.get("physical",55)))
 	_player.set("move_speed",5.2 + float(attributes.get("pace",65))*0.018)
 	_player.set("sprint_speed",7.0 + float(attributes.get("pace",65))*0.022)
 
@@ -441,7 +443,7 @@ func _build_hud() -> void:
 	layer.add_child(_hud_stamina)
 
 	var controls := Label.new()
-	controls.text = GameLocalization.translate_text("WASD MOVE  SHIFT SPRINT  SPACE SHOT  E PASS  V THROUGH BALL  C CROSS  F TACKLE  1/2/3 FORMATION")
+	controls.text = GameLocalization.translate_text("WASD MOVE  SHIFT SPRINT  SPACE SHOT  E PASS  V THROUGH BALL  C CROSS  F TACKLE  1/2/3 FORMATION  TAB CAMERA")
 	controls.position = Vector2(24.0,104.0)
 	controls.add_theme_font_size_override("font_size",11)
 	controls.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

@@ -50,7 +50,7 @@ jobs:
       - name: Upload Windows build
         uses: actions/upload-artifact@v4
         with:
-          name: OpenCareer-0.5.0-Windows-x64
+          name: OpenCareer-0.6.0-Windows-x64
           path: build/Windows/
           if-no-files-found: error
           retention-days: 30

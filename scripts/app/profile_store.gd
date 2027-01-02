@@ -282,8 +282,6 @@ static func _validate_profile(profile: Dictionary) -> bool:
 		var value := int(attributes[key])
 		if value < 1 or value > CareerRules.MAX_ATTRIBUTE:
 			return false
-	if CareerRules.attribute_points_used(attributes) > CareerRules.ATTRIBUTE_BUDGET:
-		return false
 	if int(player.get("height_cm", 0)) < 150 or int(player.get("height_cm", 0)) > 210:
 		return false
 	if int(player.get("weight_kg", 0)) < 45 or int(player.get("weight_kg", 0)) > 120:

@@ -54,7 +54,7 @@ OpenCareer is in early pre-alpha. Roadmap items are plans unless marked complete
 - [ ] Replace procedural placeholders with authored models, skeletons, and animation clips.
 - [ ] Runtime validation, performance profiling, and gameplay balancing.
 
-## 0.5.0 — Presentation, Localization & RPL Foundation
+## 0.6.0 — Presentation, Localization & RPL Foundation
 - [x] Rebuild the main menu with a game-style shell, sidebar navigation, featured home screen, and club directory.
 - [x] Add Russian and English interface languages with Russian as the default.
 - [x] Add persistent graphics and display settings, including render scale, FXAA, shadows, pitch/model/animation detail, VSync, resolution, FPS cap, and FPS counter.

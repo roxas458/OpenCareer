@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.6.0] — Player Creator, English Squad Data & Match Presentation
+
+### Added
+- Replaced the basic player form with a four-tab creator: identity, physical profile, attributes, and starting club.
+- Added age, height, weight, preferred foot, shirt number, editable core attributes, and a 430-point starting-attribute budget.
+- Upgraded local career saves to schema v5 with automatic migration from existing v4 careers.
+- Changed RPL club display names, cities, initials, generated squad members, and generated coaching staff to English.
+- Expanded generated fictional squads to 22 players with shirt numbers, positions, age, body metrics, foot preference, and ratings.
+- Added club manager and home-ground details to the club directory and career management screen.
+- Added shirt-number/name decals and player body proportions to procedural footballer models.
+- Improved stadium dressing with tiered stands, roof structures, LED boards, dugouts, technical areas, corner flags, and staff figures.
+- Added four switchable match-camera presets, cycled with Tab.
+- Connected physical and defending attributes to stamina economy and tackle reach.
+
+### Compatibility
+- Existing v4 career saves are migrated with default physical details and shirt numbers.
+- The Windows export workflow remains manual-only.
+- Generated player names, managers, and stadium names are fictional gameplay data, not official rosters or staff.
+
+
 ## [0.5.0] — Presentation, Russian Localization & RPL Foundation
 
 ### Added
